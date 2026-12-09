@@ -83,3 +83,47 @@
   6. **被リンク**（この記事を参照している記事一覧）
   7. **前後の記事** ナビゲーション
   8. **出典（`source`）** と最終更新日（`updated_at`）
+
+---
+
+## 8. ローカル開発・動作確認手順
+
+### 8.1 静的ビルド結果のプレビュー（本番同一構成）
+
+```powershell
+cd site
+npm run build
+npm run preview
+```
+
+- ブラウザで `http://localhost:4321/shinlapedia/` を開く（`base: '/shinlapedia/'` が付与される）。
+- 主な確認ポイント:
+  - トップページから各記事への日本語 URL 遷移が正常に動作すること
+  - カクヨム記法のルビ（`<ruby>`）・傍点（`.bouten`）が正しく描画されること
+  - 公開済み記事への内部リンク（`[[...]]`・`[...](*.md)`）が有効であり、未作成リンクが通常テキストとして自然に読めること
+  - 被リンク一覧・類義語/対義語・前後記事ナビ・出典・最終更新日が表示されること
+
+### 8.2 開発サーバー（ホットリロード）
+
+```powershell
+cd site
+npm run dev
+```
+
+- 同じく `http://localhost:4321/shinlapedia/` で変更を即時確認できる。
+
+### 8.3 自動検証コマンド
+
+```powershell
+# サイト側の型チェック・テスト・ビルド
+cd site
+npm run check
+npm test
+npm run build
+
+# リポジトリルート側のデータ検証・統計・全テスト
+npm run validate
+npm run stats
+npm test
+```
+

@@ -6,9 +6,9 @@
 
 ## 概要
 
-* **Wiki（メイン機能）**: Astro による静的 HTML 生成。Obsidian 互換の `[[見出し語]]` 内部リンク、カクヨム記法のルビ・傍点、被リンク、未作成リンク一覧、クライアントサイド全文検索を備えます。
+* **Wiki（メイン機能）**: Astro による静的 HTML 生成。Obsidian 互換の `[[見出し語]]`・Markdown 相対リンク、カクヨム記法のルビ・傍点（`novelaid-ruby`）、被リンク、クライアントサイド全文検索を備えます。
 * **名前ジェネレーター（補助機能）**: React アイランドによる人名・地名の絞り込み・ランダム生成（ロック付き振り直し）・横断検索・コピー機能を備えます。
-* **AI タスク運用**: 未作成リンクや不足データをもとに AI タスクが下書きを作成し、自動検証 CI を通じて継続的に育てていく設計を採用します。
+* **AI タスク運用**: `npm run stats` で集計される未作成リンク優先キューや不足データをもとに AI タスクが下書きを作成し、自動検証 CI を通じて継続的に育てていく設計を採用します。
 
 ## ディレクトリ構成
 
@@ -18,18 +18,66 @@
 | `docs/manual/` | サイト利用者向けマニュアル |
 | `making/logs/` | 日次作業ログ・プロンプト記録（`YYYY-MM-DD.md`） |
 | `making/notes/` | 開発メイキング連載記事（[目次](./making/notes/index.md)） |
-| `site/` | 公開サイト本体（Astro + React アイランド）※Phase 2 で構築 |
-| `content/` | Wiki 記事の正データ（`wiki.yaml`、`entries/*.md`）※Phase 1 で構築 |
+| `site/` | 公開サイト本体（Astro + React アイランド） |
+| `content/` | Wiki 記事の正データ（`wiki.yaml`、`entries/*.md`） |
 | `data/names/` | 人名・地名データ（JSONL）※Phase 4 で統合 |
-| `schema/` | Zod スキーマ定義 ※Phase 1 で構築 |
-| `scripts/` | 取り込み・検証・統計スクリプト ※Phase 1 で構築 |
+| `schema/` | Zod スキーマ・リンク抽出の共通定義 |
+| `scripts/` | 取り込み・検証・統計スクリプト |
 | `tasks/` | AI タスク手順書 ※Phase 6 で整備 |
 | `reports/` | AI タスク実行レポート ※Phase 6 で整備 |
+
+## ローカルでの開発・動作確認方法
+
+### 初回セットアップ
+
+```powershell
+# ルート（データ検証・統計・インポート用）
+npm install
+
+# サイト本体（Astro + React）
+cd site
+npm install
+```
+
+### サイトのローカル確認（ブラウザ）
+
+```powershell
+# 1. 本番（GitHub Pages）と同じ静的ビルド結果をプレビュー確認
+cd site
+npm run build
+npm run preview
+
+# 2. 記事や CSS を編集しながら即時反映（開発サーバー）
+cd site
+npm run dev
+```
+
+起動後、ブラウザで以下を開いて確認します（`base: '/shinlapedia/'` が付与されます）：
+
+* **トップページ**: `http://localhost:4321/shinlapedia/`
+* **個別記事ページ**: `http://localhost:4321/shinlapedia/entries/<記事ID>/`
+
+### データ検証・統計・テスト（CLI）
+
+```powershell
+# リポジトリルートで実行
+npm run validate    # content/wiki.yaml・全記事の Zod スキーマ・重複・画像検証
+npm run stats       # 記事数・カテゴリ分布・被リンク上位・未作成リンク優先キュー集計
+npm run typecheck   # schema/・scripts/ の型チェック
+npm test            # 全ユニットテスト（ルート + site コア）
+
+# site/ 配下で実行
+cd site
+npm run check       # Astro 型・テンプレートチェック
+npm test            # site コアロジックのユニットテスト
+```
 
 ## ドキュメント・メイキング連載
 
 * [開発仕様書インデックス](./docs/dev/index.md)
   * [ShinLapedia 公開サイト仕様 v1.2](./docs/dev/spec-for-antigravity-v1.2.md)
   * [00_開発計画書](./docs/dev/00_開発計画書.md)
+  * [01_コンテンツデータ仕様と取り込み設計](./docs/dev/01_コンテンツデータ仕様と取り込み設計.md)
+  * [02_サイトアーキテクチャとWiki表示仕様](./docs/dev/02_サイトアーキテクチャとWiki表示仕様.md)
 * [開発メイキング連載 目次](./making/notes/index.md)
 * [ワークスペースルール（GEMINI.md）](./GEMINI.md)
