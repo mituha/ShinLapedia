@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { entryUrl } from '../lib/paths.js';
+import { loadWikiData } from '../lib/wiki-data.js';
+
+const { wiki, entries } = await loadWikiData();
+---
+
+<BaseLayout wiki={wiki}>
+  <section class="hero-box">
+    <h1>{wiki.title}</h1>
+    <p class="hero-desc">{wiki.description}</p>
+    <p class="hero-stats">収録項目数: {entries.length} 件（読み順一覧）</p>
+  </section>
+
+  <section aria-label="収録項目一覧">
+    <ul class="entry-grid">
+      {entries.map((entry) => (
+        <li class="entry-card">
+          {entry.frontmatter.reading && (
+            <span class="entry-card-reading">{entry.frontmatter.reading}</span>
+          )}
+          <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="entry-card-link">
+            {entry.frontmatter.lemma}
+          </a>
+          <div class="entry-card-meta">
+            <span>{entry.frontmatter.category}</span>
+            {entry.backlinks.length > 0 && <span>被リンク {entry.backlinks.length}</span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

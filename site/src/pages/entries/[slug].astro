@@ -1,0 +1,151 @@
+---
+import { isAiSource, normalizeEntryId } from '../../../../schema/entry.js';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renderEntryMarkdown } from '../../lib/markdown.js';
+import { entryUrl, homeUrl } from '../../lib/paths.js';
+import { loadWikiData, type WikiEntry } from '../../lib/wiki-data.js';
+
+export async function getStaticPaths() {
+  const data = await loadWikiData();
+  return data.entries.map((entry) => ({
+    params: { slug: entry.frontmatter.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: WikiEntry;
+}
+
+const { entry } = Astro.props;
+const { wiki, publishedIds } = await loadWikiData();
+const fm = entry.frontmatter;
+
+const bodyHtml = renderEntryMarkdown(entry.body, {
+  lemma: fm.lemma,
+  publishedIds,
+  basePath: wiki.base_path,
+});
+
+const aiSource = isAiSource(fm.source) ? fm.source : null;
+const importSource = fm.source && !isAiSource(fm.source) ? fm.source : null;
+---
+
+<BaseLayout wiki={wiki} pageTitle={fm.lemma}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href={homeUrl(wiki.base_path)}>トップ</a>
+    <span>/</span>
+    <span>{fm.category}</span>
+    <span>/</span>
+    <span>{fm.lemma}</span>
+  </nav>
+
+  <article>
+    <header class="entry-header">
+      {fm.reading && <p class="entry-reading">{fm.reading}</p>}
+      <h1 class="entry-lemma">{fm.lemma}</h1>
+
+      <div class="entry-meta-row">
+        <span class="category-badge">{fm.category}</span>
+        {fm.tags.map((tag) => (
+          <span class="tag-chip">#{tag}</span>
+        ))}
+      </div>
+
+      {aiSource && (
+        <div class="ai-badge" role="note">
+          <strong>AI 生成記事</strong> — 生成元: {aiSource.generator} / モデル: {aiSource.model}
+          {aiSource.prompt_version && ` (prompt: ${aiSource.prompt_version})`}
+        </div>
+      )}
+    </header>
+
+    <div class="entry-body" set:html={bodyHtml} />
+
+    {fm.synonyms.length > 0 && (
+      <section class="entry-section" aria-label="類義語・関連語">
+        <h2 class="entry-section-title">類義語・関連語</h2>
+        <ul class="inline-term-list">
+          {fm.synonyms.map((term) => {
+            const targetId = normalizeEntryId(term);
+            return (
+              <li>
+                {publishedIds.has(targetId) ? (
+                  <a href={entryUrl(targetId, wiki.base_path)} class="wiki-link">{term}</a>
+                ) : (
+                  <span>{term}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
+    {fm.antonyms.length > 0 && (
+      <section class="entry-section" aria-label="対義語">
+        <h2 class="entry-section-title">対義語</h2>
+        <ul class="inline-term-list">
+          {fm.antonyms.map((term) => {
+            const targetId = normalizeEntryId(term);
+            return (
+              <li>
+                {publishedIds.has(targetId) ? (
+                  <a href={entryUrl(targetId, wiki.base_path)} class="wiki-link">{term}</a>
+                ) : (
+                  <span>{term}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
+    {entry.backlinks.length > 0 && (
+      <section class="entry-section" aria-label="被リンク">
+        <h2 class="entry-section-title">この記事を参照している項目（{entry.backlinks.length} 件）</h2>
+        <ul class="backlink-list">
+          {entry.backlinks.map((ref) => (
+            <li class="backlink-item">
+              <a href={entryUrl(ref.id, wiki.base_path)}>{ref.lemma}</a>
+              <span class="backlink-cat">{ref.category}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <nav class="entry-pager" aria-label="前後の項目">
+      <div>
+        {entry.prevEntry && (
+          <a href={entryUrl(entry.prevEntry.id, wiki.base_path)} class="pager-link">
+            <span class="pager-label">← 前の項目</span>
+            <span class="pager-title">{entry.prevEntry.lemma}</span>
+          </a>
+        )}
+      </div>
+      <div>
+        {entry.nextEntry && (
+          <a href={entryUrl(entry.nextEntry.id, wiki.base_path)} class="pager-link pager-next">
+            <span class="pager-label">次の項目 →</span>
+            <span class="pager-title">{entry.nextEntry.lemma}</span>
+          </a>
+        )}
+      </div>
+    </nav>
+
+    <aside class="entry-source-box" aria-label="出典・更新情報">
+      <div>
+        {importSource && (
+          <span>出典: {importSource.repo} ({importSource.path})</span>
+        )}
+        {aiSource && (
+          <span>出典: AI 生成 ({aiSource.generator} / {aiSource.model})</span>
+        )}
+        {!fm.source && <span>出典: 編纂者記述</span>}
+      </div>
+      <div>最終更新: {fm.updated_at}</div>
+    </aside>
+  </article>
+</BaseLayout>

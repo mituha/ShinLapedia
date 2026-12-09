@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import type { WikiConfig } from '../../../schema/wiki.js';
+import { homeUrl } from '../lib/paths.js';
+
+interface Props {
+  wiki: WikiConfig;
+  pageTitle?: string;
+  description?: string;
+}
+
+const { wiki, pageTitle, description } = Astro.props;
+const fullTitle = pageTitle ? `${pageTitle} | ${wiki.title}` : wiki.title;
+const metaDesc = description ?? wiki.description;
+const rootHref = homeUrl(wiki.base_path);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDesc} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href={rootHref} class="site-brand">
+          <p class="site-title">{wiki.title}</p>
+          {wiki.subtitle && <p class="site-subtitle">{wiki.subtitle}</p>}
+        </a>
+        <nav class="site-nav" aria-label="メインナビゲーション">
+          <a href={rootHref}>辞典トップ</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p>編纂: {wiki.author.name}</p>
+        <p>{wiki.title} — 静的辞典 Wiki</p>
+      </div>
+    </footer>
+  </body>
+</html>
