@@ -1,0 +1,7 @@
+title: ShinLapedia（万象言海）
+subtitle: 小説執筆のための設定辞典＆名前ジェネレーター
+description: 小説執筆のための世界観・用語・キャラクター設定を辞典形式で編纂し、人名・地名ジェネレーターを併設する静的 Wiki サイトです。
+author:
+  name: 水城みつは
+  description: 小説執筆・創作支援ツールの編纂者
+base_path: /shinlapedia/
