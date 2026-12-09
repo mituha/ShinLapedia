@@ -13,11 +13,13 @@
 
 | 回 | タイトル | 主な内容 |
 | :---: | :--- | :--- |
-| 第1回 | [ShinLapedia（万象言海）の構想と、開発と同時に記事が育つメイキング自動化環境の構築](./01_ShinLapedia構想とメイキング自動化環境の構築.md) | 確定仕様 v1.2 の全体像、コンテキスト分離の設計、`GEMINI.md`・Hooks・`making-note-writer` による自動記録基盤の整備 |
+| 第1回 | [ShinLapedia（万象言海）の構想と、開発と同時に記事が育つメイキング自動化環境の構築](./01_ShinLapedia構想とメイキング自動化環境の構築.md) | 確定仕様 v1.2 の全体像、コンテキスト分離の設計、`GEMINI.md`・Hooks・`making-note-writer` による自動記録基盤、Phase 0〜6 の全体開発計画 |
 
 ---
 
 ## 📖 関連ドキュメント・開発ログ
 
-* [開発仕様書：ShinLapedia 公開サイト仕様 v1.2](../../docs/dev/spec-for-antigravity-v1.2.md)
+* [開発仕様書インデックス](../../docs/dev/index.md)
+  * [ShinLapedia 公開サイト仕様 v1.2](../../docs/dev/spec-for-antigravity-v1.2.md)
+  * [00_開発計画書](../../docs/dev/00_開発計画書.md)
 * [日次作業ログ（2026-12-09）](../logs/2026-12-09.md)
