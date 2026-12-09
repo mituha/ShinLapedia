@@ -13,6 +13,7 @@ describe('scripts/lib/legacy-parser', () => {
 ## 類義語
 - [[道具]]
 - [[消費アイテム]]
+- [[|彼津高《かづこう》]]
 
 ---
 #ダンジョンアイテム #探索 #ポーション
@@ -27,7 +28,7 @@ describe('scripts/lib/legacy-parser', () => {
     expect(parsed.frontmatter.id).toBe('アイテム');
     expect(parsed.frontmatter.reading).toBe('アイテム');
     expect(parsed.frontmatter.category).toBe('道具・アイテム');
-    expect(parsed.frontmatter.synonyms).toEqual(['道具', '消費アイテム']);
+    expect(parsed.frontmatter.synonyms).toEqual(['道具', '消費アイテム', '彼津高']);
     expect(parsed.frontmatter.tags).toEqual(['ダンジョンアイテム', '探索', 'ポーション']);
     expect(parsed.body).not.toContain('#ダンジョンアイテム');
 
@@ -59,5 +60,19 @@ tags:
     expect(parsed.frontmatter.category).toBe('人物');
     expect(parsed.frontmatter.tags).toEqual(['主人公', '魔道具師']);
     expect(parsed.frontmatter.status).toBe('published');
+  });
+
+  it('H1 にカクヨム記法ルビを含む記事からクリーンな lemma と id を生成する', () => {
+    const raw = `# |王立《おうりつ》エルディア|魔導学園《まどうがくえん》\n\n学園の設定本文。`;
+    const parsed = parseLegacyMarkdown(raw, {
+      fileName: '王立エルディア魔導学園.md',
+      repo: 'Novel-HelloWorld',
+      sourcePath: '00_設定/設定/組織・社会/王立エルディア魔導学園.md',
+      updatedAt: '2026-12-09',
+    });
+
+    expect(parsed.frontmatter.lemma).toBe('王立エルディア魔導学園');
+    expect(parsed.frontmatter.id).toBe('王立エルディア魔導学園');
+    expect(parsed.frontmatter.category).toBe('組織');
   });
 });

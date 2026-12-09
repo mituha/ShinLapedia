@@ -22,7 +22,17 @@ export interface ParsedLegacyEntry {
   detectedPartOfSpeech?: string;
 }
 
-const ADMIN_TAGS = new Set(['draft', 'character', 'wip']);
+const ADMIN_TAGS = new Set(['draft', 'character', 'wip', 'system']);
+
+/**
+ * カクヨム記法のルビ（|親文字《よみ》 / 親文字《よみ》）と傍点（《《...》》）を除去し、プレーンテキストを得る
+ */
+export function stripKakuyomuRuby(text: string): string {
+  return text
+    .replace(/《《([^》]+)》》/g, '$1')
+    .replace(/[|｜]([^《\r\n]+)《[^》]+》/g, '$1')
+    .replace(/《[^》]+》/g, '');
+}
 
 /**
  * 旧 partOfSpeech・ディレクトリパス・見出し語・タグから統制カテゴリを初期推定する
@@ -85,9 +95,20 @@ function extractSectionListItems(body: string, headingName: string): string[] {
     const bullet = line.match(/^\s*[-*]\s+(.+?)\s*$/);
     if (!bullet) continue;
     let raw = bullet[1].trim();
-    const wiki = raw.match(/^\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]$/);
+    const wiki = raw.match(/^\[\[(.+?)\]\]$/);
     if (wiki) {
-      raw = wiki[1].trim();
+      let inner = wiki[1].trim();
+      // 先頭の「|」（カクヨム記法ルビ開始記号）を除去しつつ、通常の [[対象|別名]] は左側を採用
+      if (inner.startsWith('|')) {
+        inner = inner.slice(1);
+      } else if (inner.includes('|')) {
+        inner = inner.split('|')[0];
+      }
+      if (inner.includes('#')) {
+        inner = inner.split('#')[0];
+      }
+      // カクヨム記法ルビ 《...》 を除去して見出し語本体を得る
+      raw = inner.replace(/《[^》]*》/g, '').trim();
     } else {
       const md = raw.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (md) {
@@ -147,10 +168,11 @@ export function parseLegacyMarkdown(raw: string, options: LegacyParseOptions): P
   const existingData = (parsed.data ?? {}) as Record<string, unknown>;
   const rawBody = parsed.content.replace(/\r\n/g, '\n').trim();
 
-  // 1. 見出し語（H1 優先、なければファイル名）
+  // 1. 見出し語（H1 優先・カクヨム記法ルビを除去、なければファイル名）
   const h1Match = rawBody.match(/^#\s+(.+?)\s*$/m);
   const fallbackLemma = options.fileName.replace(/\.md$/i, '').normalize('NFC').trim();
-  const lemma = (h1Match ? h1Match[1] : fallbackLemma).normalize('NFC').trim();
+  const rawLemma = h1Match ? stripKakuyomuRuby(h1Match[1]) : fallbackLemma;
+  const lemma = rawLemma.normalize('NFC').trim();
   const id = normalizeEntryId(lemma);
 
   // 2. 読み・品詞行（例: *かづのだいさんだんじょん* 【固有名詞】）

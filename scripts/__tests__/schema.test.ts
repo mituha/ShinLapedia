@@ -81,8 +81,8 @@ describe('schema/entry', () => {
     ).toThrow();
   });
 
-  it('normalizeEntryId が NFC 正規化と禁止文字置換を行う', () => {
-    expect(normalizeEntryId(' 迷宮/コア '.normalize('NFD'))).toBe('迷宮-コア');
+  it('normalizeEntryId が NFC 正規化と複数の禁止文字置換を行う', () => {
+    expect(normalizeEntryId(' 迷宮/コア:第1 '.normalize('NFD'))).toBe('迷宮-コア-第1');
   });
 });
 

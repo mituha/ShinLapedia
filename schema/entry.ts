@@ -30,7 +30,7 @@ export function normalizeEntryId(raw: string): string {
   return raw
     .normalize('NFC')
     .trim()
-    .replace(FORBIDDEN_ID_CHARS_REGEX, '-');
+    .replace(new RegExp(FORBIDDEN_ID_CHARS_REGEX.source, 'g'), '-');
 }
 
 /**
