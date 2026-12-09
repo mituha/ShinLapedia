@@ -20,8 +20,24 @@ const rootHref = homeUrl(wiki.base_path);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDesc} />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('shinlapedia-theme');
+          if (saved === 'paper' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+            return;
+          }
+          const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = preferDark ? 'dark' : 'paper';
+        } catch {
+          // localStorage 利用不可環境では CSS フォールバックに任せる
+        }
+      })();
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -32,6 +48,15 @@ const rootHref = homeUrl(wiki.base_path);
         </a>
         <nav class="site-nav" aria-label="メインナビゲーション">
           <a href={rootHref}>辞典トップ</a>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle"
+            aria-label="表示テーマを切り替え"
+            aria-pressed="false"
+          >
+            ダーク
+          </button>
         </nav>
       </div>
     </header>
@@ -46,5 +71,36 @@ const rootHref = homeUrl(wiki.base_path);
         <p>{wiki.title} — 静的辞典 Wiki</p>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        const sync = (theme) => {
+          const isDark = theme === 'dark';
+          btn.textContent = isDark ? '紙面テーマ' : 'ダークテーマ';
+          btn.setAttribute('aria-pressed', String(isDark));
+          btn.setAttribute(
+            'aria-label',
+            isDark ? '生成り紙面テーマへ切り替え' : 'ダークテーマへ切り替え',
+          );
+        };
+        const current =
+          document.documentElement.dataset.theme ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'paper');
+        sync(current);
+
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'paper' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('shinlapedia-theme', next);
+          } catch {
+            // 無視
+          }
+          sync(next);
+        });
+      })();
+    </script>
   </body>
 </html>

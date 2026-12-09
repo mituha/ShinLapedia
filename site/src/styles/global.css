@@ -1,18 +1,78 @@
 :root {
+  color-scheme: light;
   --bg-paper: #faf8f3;
+  --bg-header: rgba(250, 248, 243, 0.92);
   --bg-card: #ffffff;
+  --bg-card-hover: #f7f4ec;
   --bg-subtle: #f3efe5;
+  --bg-code-block: #2b2926;
+  --text-code-block: #f4f1ea;
+  --border-code-block: #2b2926;
   --text-main: #23211e;
   --text-muted: #5f5a50;
   --border-color: #dfd9cc;
+  --border-strong: #23211e;
+  --badge-bg: #23211e;
+  --badge-text: #faf8f3;
   --accent-link: #24476e;
   --accent-link-hover: #17314f;
+  --accent-link-underline: rgba(36, 71, 110, 0.35);
   --accent-crimson: #7c3636;
   --accent-ai-bg: #f6ece6;
   --accent-ai-border: #d7b7a6;
   --font-serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
   --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
   --content-width: 46rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-paper: #13161c;
+  --bg-header: rgba(19, 22, 28, 0.92);
+  --bg-card: #1b1f27;
+  --bg-card-hover: #222733;
+  --bg-subtle: #1e232d;
+  --bg-code-block: #0d0f14;
+  --text-code-block: #e6e2d8;
+  --border-code-block: #2a303d;
+  --text-main: #e6e2d8;
+  --text-muted: #a4a096;
+  --border-color: #303746;
+  --border-strong: #8d94a3;
+  --badge-bg: #2c3444;
+  --badge-text: #e6e2d8;
+  --accent-link: #7ab3ef;
+  --accent-link-hover: #a3cdf7;
+  --accent-link-underline: rgba(122, 179, 239, 0.42);
+  --accent-crimson: #d98a7c;
+  --accent-ai-bg: #2b1f21;
+  --accent-ai-border: #6e4449;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="paper"]) {
+    color-scheme: dark;
+    --bg-paper: #13161c;
+    --bg-header: rgba(19, 22, 28, 0.92);
+    --bg-card: #1b1f27;
+    --bg-card-hover: #222733;
+    --bg-subtle: #1e232d;
+    --bg-code-block: #0d0f14;
+    --text-code-block: #e6e2d8;
+    --border-code-block: #2a303d;
+    --text-main: #e6e2d8;
+    --text-muted: #a4a096;
+    --border-color: #303746;
+    --border-strong: #8d94a3;
+    --badge-bg: #2c3444;
+    --badge-text: #e6e2d8;
+    --accent-link: #7ab3ef;
+    --accent-link-hover: #a3cdf7;
+    --accent-link-underline: rgba(122, 179, 239, 0.42);
+    --accent-crimson: #d98a7c;
+    --accent-ai-bg: #2b1f21;
+    --accent-ai-border: #6e4449;
+  }
 }
 
 *,
@@ -38,7 +98,7 @@ body {
 a {
   color: var(--accent-link);
   text-decoration: underline;
-  text-decoration-color: rgba(36, 71, 110, 0.35);
+  text-decoration-color: var(--accent-link-underline);
   text-underline-offset: 0.2em;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
@@ -51,7 +111,7 @@ a:hover {
 /* Header & Footer */
 .site-header {
   border-bottom: 1px solid var(--border-color);
-  background: rgba(250, 248, 243, 0.92);
+  background: var(--bg-header);
 }
 
 .site-header-inner,
@@ -92,8 +152,34 @@ a:hover {
 
 .site-nav {
   display: flex;
+  align-items: center;
   gap: 1rem;
   font-size: 0.9rem;
+}
+
+.theme-toggle {
+  appearance: none;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0.28rem 0.78rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-link);
+  background: var(--bg-card-hover);
+  color: var(--accent-link);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent-link);
+  outline-offset: 2px;
 }
 
 .site-main {
@@ -132,7 +218,7 @@ a:hover {
 }
 
 .entry-header {
-  border-bottom: 2px solid var(--text-main);
+  border-bottom: 2px solid var(--border-strong);
   padding-bottom: 1rem;
   margin-bottom: 2rem;
 }
@@ -167,8 +253,8 @@ a:hover {
   font-weight: 600;
   padding: 0.15rem 0.65rem;
   border-radius: 999px;
-  background: var(--text-main);
-  color: var(--bg-paper);
+  background: var(--badge-bg);
+  color: var(--badge-text);
   letter-spacing: 0.04em;
 }
 
@@ -250,8 +336,9 @@ a:hover {
   padding: 1rem;
   overflow-x: auto;
   border-radius: 6px;
-  background: #2b2926;
-  color: #f4f1ea;
+  background: var(--bg-code-block);
+  color: var(--text-code-block);
+  border: 1px solid var(--border-code-block);
   font-size: 0.88rem;
   line-height: 1.6;
 }
@@ -388,7 +475,7 @@ ruby rt {
 .hero-box {
   padding-bottom: 1.5rem;
   margin-bottom: 2rem;
-  border-bottom: 2px solid var(--text-main);
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .hero-box h1 {
