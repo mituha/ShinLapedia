@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Astro / Vite / TypeScript build artifacts
+site/dist/
+site/.astro/
+dist/
+build/
+*.tsbuildinfo
+
+# Generated static data (built at build time; never commit per spec §9)
+site/public/search-index.json
+site/public/data/
+
+# Logs & local environment
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.code-workspace
+.obsidian/
+.novelaid/
+
+# Temporary / scratch
+scratch/
+coverage/
