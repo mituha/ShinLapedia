@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import {
+  entryFrontmatterSchema,
+  isAiSource,
+  normalizeEntryId,
+} from '../../schema/entry.js';
+import { wikiConfigSchema } from '../../schema/wiki.js';
+
+describe('schema/entry', () => {
+  it('日本語 ID・取り込み出典の正常な frontmatter をパースできる', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: 'ダンジョンコア',
+      lemma: 'ダンジョンコア',
+      reading: 'だんじょんこあ',
+      category: '概念',
+      tags: ['ダンジョン', '中核'],
+      synonyms: ['迷宮核'],
+      antonyms: [],
+      status: 'published',
+      source: {
+        repo: 'Novel-DungeonPedia',
+        path: '00_ダンジョン辞典/ダンジョンコア.md',
+      },
+      updated_at: '2026-12-09',
+    });
+
+    expect(parsed.id).toBe('ダンジョンコア');
+    expect(isAiSource(parsed.source)).toBe(false);
+  });
+
+  it('AI 生成出典と YAML Date オブジェクトの updated_at を受け付ける', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: '迷宮核',
+      lemma: '迷宮核',
+      category: '概念',
+      status: 'draft',
+      source: {
+        generator: 'antigravity',
+        model: 'gemini-2.5-pro',
+        prompt_version: 'v1',
+      },
+      updated_at: new Date('2026-12-09T00:00:00Z'),
+    });
+
+    expect(parsed.updated_at).toBe('2026-12-09');
+    expect(isAiSource(parsed.source)).toBe(true);
+  });
+
+  it('NFD（濁点分解）の id や禁止文字を含む id を拒否する', () => {
+    const nfd = 'ダンジョン'.normalize('NFD');
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: nfd,
+        lemma: 'ダンジョン',
+        category: '地名',
+        status: 'published',
+        updated_at: '2026-12-09',
+      }),
+    ).toThrow();
+
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: '迷宮/第一',
+        lemma: '迷宮/第一',
+        category: '地名',
+        status: 'published',
+        updated_at: '2026-12-09',
+      }),
+    ).toThrow();
+  });
+
+  it('統制外カテゴリを拒否する', () => {
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: 'テスト',
+        lemma: 'テスト',
+        category: '未定義カテゴリ',
+        status: 'draft',
+        updated_at: '2026-12-09',
+      }),
+    ).toThrow();
+  });
+
+  it('normalizeEntryId が NFC 正規化と禁止文字置換を行う', () => {
+    expect(normalizeEntryId(' 迷宮/コア '.normalize('NFD'))).toBe('迷宮-コア');
+  });
+});
+
+describe('schema/wiki', () => {
+  it('有効な wiki.yaml をパースできる', () => {
+    const parsed = wikiConfigSchema.parse({
+      title: 'ShinLapedia（万象言海）',
+      description: '小説執筆のための設定辞典',
+      author: { name: '水城みつは' },
+      base_path: '/shinlapedia/',
+    });
+    expect(parsed.base_path).toBe('/shinlapedia/');
+  });
+
+  it('前後スラッシュのない base_path を拒否する', () => {
+    expect(() =>
+      wikiConfigSchema.parse({
+        title: 'ShinLapedia',
+        description: '説明',
+        author: { name: '水城みつは' },
+        base_path: 'shinlapedia',
+      }),
+    ).toThrow();
+  });
+});
