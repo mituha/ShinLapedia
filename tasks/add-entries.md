@@ -2,7 +2,7 @@
 
 - 対象ファイル: `content/entries/<日本語ID>.md`
 - 実行レポート出力先: `reports/YYYY-MM-DD_add-entries.md`
-- **1 回あたりの上限: 最大 5 件**
+- **1 回あたりの上限: 最大 5 件**（方式 B の定期自動運用では **最大 3 件 / 回、毎日の目安 1〜2 件**）
 - 共通ルール: [tasks/README.md](./README.md) を必ず先に確認すること
 
 ---
@@ -30,7 +30,7 @@
 - **`category`**: 以下の統制語彙（11 種）から 1 つを選択
   - `作品` / `人物` / `組織` / `地名` / `種族・生物` / `道具・アイテム` / `技能・魔法` / `現象・出来事` / `概念` / `書物・媒体` / `その他`
 - **`tags`**: URL セグメントとして安全な日本語タグ（カクヨム記法ルビや禁止文字を含めない）
-- **`status`**: 新規追加時は原則 **`draft`**
+- **`status`**: 方式 B の定期自動運用では機械検証通過を前提に **`published`**（試行実行・開発者確認を待ちたい保留項目のみ **`draft`**）
 - **`updated_at`**: `YYYY-MM-DD` 形式
 
 ### Frontmatter テンプレート（AI 新規生成時）
@@ -47,9 +47,9 @@ tags:
 synonyms:
   - 能力値
 antonyms: []
-status: draft
+status: published
 source:
-  generator: antigravity
+  generator: muse
   model: gemini-2.5-pro
   prompt_version: v1
 updated_at: "2026-12-10"
@@ -82,6 +82,10 @@ updated_at: "2026-12-10"
 - [[関連用語2]]
 ```
 
+### 著者・文体ルール
+- **新規記事の文体は執筆する AI エージェント側に委ねます**: 異なる AI エージェントが執筆する場合も想定し、本手順書では特定キャラクターの語調へ固定しません。各タスクの実行プロンプトや執筆エージェント自身のキャラクター設定・文体に従って記述してください。
+- **既存記事の文体は変更しない**: 初期取り込み記事（猫乃わん太による「〜わん」語尾など）をはじめ、他の著者・エージェントが執筆した既存記事の文体は書き換えず、新規記事側も既存記事の文体へ無理に合わせる必要はありません。
+
 ### 本文執筆時の注意点
 - 既存記事へのリンクは `[[既存ID]]` を使用します。
 - 記事内で新たな未作成リンクを増やしすぎないよう、本当に独立項目として立てる価値のある重要語に絞って `[[...]]` を付与します。
@@ -97,5 +101,5 @@ updated_at: "2026-12-10"
    npm test
    npm --prefix site run build
    ```
-2. `status: draft` で追加した記事が `site/dist/entries/` および `site/dist/search-index.json` に出力されていないことを確認します。
+2. `status: draft` として保留した記事がある場合は、`site/dist/entries/` および `site/dist/search-index.json` に出力されていないことを確認します（`status: published` の場合は正常に生成・索引登録されていることを確認します）。
 3. [reports/TEMPLATE.md](../reports/TEMPLATE.md) をコピーし、`reports/YYYY-MM-DD_add-entries.md` に追加ファイル一覧・選定理由・検証結果・レビュー観点を記録します。
