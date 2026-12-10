@@ -1147,6 +1147,60 @@ ruby rt {
   margin-top: 0.75rem;
 }
 
+.gen-format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.gen-wiki-links {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.gen-wiki-link {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--accent-link);
+  color: var(--accent-link);
+  font-size: 0.74rem;
+  text-decoration: none;
+}
+
+.gen-wiki-link:hover {
+  background: var(--accent-link);
+  color: #ffffff;
+}
+
+/* Global Notice Banner */
+.site-notice {
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.site-notice-inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+}
+
+.site-notice p {
+  margin: 0;
+}
+
 @media (max-width: 600px) {
   .entry-pager {
     grid-template-columns: 1fr;

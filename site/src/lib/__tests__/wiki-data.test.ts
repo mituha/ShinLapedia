@@ -18,6 +18,7 @@ function makeEntry(overrides: Partial<RawWikiEntry['frontmatter']> & { id: strin
       synonyms: [],
       antonyms: [],
       status: 'published',
+      sources: [],
       updated_at: '2026-12-09',
       ...overrides,
     },

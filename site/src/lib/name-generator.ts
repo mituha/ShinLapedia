@@ -116,14 +116,79 @@ export function searchNameRecords(
   return matched.slice(0, limit);
 }
 
+export type CopyFormat = 'kakuyomu' | 'plain' | 'reading';
+
 /**
- * 人名候補のコピー用文字列を整形する
+ * カクヨム記法のルビ付き文字列（パイプあり）へ整形する
+ */
+export function formatKakuyomuRuby(text: string, reading: string): string {
+  if (!reading) return text;
+  return `|${text}《${reading}》`;
+}
+
+/**
+ * 人名候補のコピー用文字列を整形する（既定: カクヨム記法ルビ）
  */
 export function formatPersonCopyText(
   candidate: PersonCandidate,
-  withReading: boolean,
+  format: CopyFormat = 'kakuyomu',
 ): string {
+  if (format === 'kakuyomu') {
+    return `${formatKakuyomuRuby(candidate.surname.text, candidate.surname.reading)} ${formatKakuyomuRuby(candidate.givenName.text, candidate.givenName.reading)}`;
+  }
   const full = `${candidate.surname.text} ${candidate.givenName.text}`;
-  if (!withReading) return full;
-  return `${full}（${candidate.surname.reading} ${candidate.givenName.reading}）`;
+  if (format === 'reading') {
+    return `${full}（${candidate.surname.reading} ${candidate.givenName.reading}）`;
+  }
+  return full;
+}
+
+/**
+ * 地名・単体レコードのコピー用文字列を整形する（既定: カクヨム記法ルビ）
+ */
+export function formatSingleCopyText(
+  record: Pick<NameRecord, 'text' | 'reading'>,
+  format: CopyFormat = 'kakuyomu',
+): string {
+  if (format === 'kakuyomu') {
+    return formatKakuyomuRuby(record.text, record.reading);
+  }
+  if (format === 'reading') {
+    return `${record.text}（${record.reading}）`;
+  }
+  return record.text;
+}
+
+/**
+ * 単体の表記が公開 Wiki 記事と一致するか判定し、一致する記事 ID を返す
+ */
+export function findMatchingWikiId(
+  text: string,
+  wikiEntryIds: ReadonlySet<string>,
+): string | null {
+  const norm = text.normalize('NFC').trim();
+  return wikiEntryIds.has(norm) ? norm : null;
+}
+
+/**
+ * 人名候補（フルネーム・中黒結合・姓・名）と一致する公開 Wiki 記事 ID 一覧を返す
+ */
+export function findMatchingWikiIdsForPerson(
+  candidate: PersonCandidate,
+  wikiEntryIds: ReadonlySet<string>,
+): string[] {
+  const tries = [
+    `${candidate.surname.text}${candidate.givenName.text}`,
+    `${candidate.surname.text}・${candidate.givenName.text}`,
+    candidate.surname.text,
+    candidate.givenName.text,
+  ];
+  const matched: string[] = [];
+  for (const t of tries) {
+    const id = findMatchingWikiId(t, wikiEntryIds);
+    if (id && !matched.includes(id)) {
+      matched.push(id);
+    }
+  }
+  return matched;
 }

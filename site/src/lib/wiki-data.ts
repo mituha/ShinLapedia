@@ -5,6 +5,8 @@ import matter from 'gray-matter';
 import YAML from 'yaml';
 import {
   entryFrontmatterSchema,
+  getEntrySources,
+  isAiSource,
   normalizeEntryId,
   type EntryFrontmatter,
 } from '../../../schema/entry.js';
@@ -23,8 +25,15 @@ export interface EntryRef {
   category: EntryFrontmatter['category'];
 }
 
+export interface ResolvedWorkSource {
+  workEntry: EntryRef | null;
+  url?: string;
+  label: string;
+}
+
 export interface WikiEntry extends RawWikiEntry {
   backlinks: EntryRef[];
+  resolvedWorks: ResolvedWorkSource[];
   prevEntry: EntryRef | null;
   nextEntry: EntryRef | null;
 }
@@ -67,12 +76,31 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
     .sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'ja'));
 
   const publishedIds = new Set(published.map((e) => e.frontmatter.id));
+  const refById = new Map<string, EntryRef>(published.map((e) => [e.frontmatter.id, toEntryRef(e)]));
   const backlinkMap = new Map<string, EntryRef[]>();
   const missingMap = new Map<string, EntryRef[]>();
 
+  // category === '作品' の記事から repo -> 作品ページ・カクヨム URL マップを構築
+  const repoToWork = new Map<string, { workEntry: EntryRef; url?: string }>();
+  const workUrlById = new Map<string, string>();
   for (const e of published) {
     backlinkMap.set(e.frontmatter.id, []);
+    if (e.frontmatter.category === '作品') {
+      const workRef = toEntryRef(e);
+      for (const src of getEntrySources(e.frontmatter)) {
+        if (!isAiSource(src)) {
+          if (src.url) {
+            workUrlById.set(e.frontmatter.id, src.url);
+          }
+          if (src.repo) {
+            repoToWork.set(src.repo, { workEntry: workRef, url: src.url });
+          }
+        }
+      }
+    }
   }
+
+  const resolvedWorksMap = new Map<string, ResolvedWorkSource[]>();
 
   for (const e of published) {
     const refs = extractReferences(e.body);
@@ -81,6 +109,50 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
       ...e.frontmatter.synonyms.map((s) => normalizeEntryId(s)),
       ...e.frontmatter.antonyms.map((a) => normalizeEntryId(a)),
     ]);
+
+    // 記事の出典を作品ページ・カクヨム URL へ解決（Private リポジトリ名・内部パスは非露出）
+    const resolvedWorks: ResolvedWorkSource[] = [];
+    const seenWorkKeys = new Set<string>();
+    for (const src of getEntrySources(e.frontmatter)) {
+      if (isAiSource(src)) continue;
+      let workEntry: EntryRef | null = null;
+      let url: string | undefined = src.url;
+
+      if (src.work) {
+        const workId = normalizeEntryId(src.work);
+        workEntry = refById.get(workId) ?? null;
+        if (!url && workEntry) {
+          url = workUrlById.get(workEntry.id);
+        }
+      } else if (src.repo && repoToWork.has(src.repo)) {
+        const mapped = repoToWork.get(src.repo)!;
+        // 作品ページ自身への自己出典ループは除外
+        if (mapped.workEntry.id !== e.frontmatter.id) {
+          workEntry = mapped.workEntry;
+        }
+        if (!url) {
+          url = mapped.url;
+        }
+      }
+
+      if (workEntry) {
+        uniqueTargets.add(workEntry.id);
+      }
+
+      if (workEntry || url) {
+        const key = `${workEntry?.id ?? ''}|${url ?? ''}`;
+        if (!seenWorkKeys.has(key)) {
+          seenWorkKeys.add(key);
+          resolvedWorks.push({
+            workEntry,
+            url,
+            label: workEntry ? workEntry.lemma : 'カクヨム公開作品',
+          });
+        }
+      }
+    }
+    resolvedWorksMap.set(e.frontmatter.id, resolvedWorks);
+
     uniqueTargets.delete(e.frontmatter.id);
 
     const selfRef = toEntryRef(e);
@@ -98,6 +170,7 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
   const entries: WikiEntry[] = published.map((e, idx) => ({
     ...e,
     backlinks: backlinkMap.get(e.frontmatter.id) ?? [],
+    resolvedWorks: resolvedWorksMap.get(e.frontmatter.id) ?? [],
     prevEntry: idx > 0 ? toEntryRef(published[idx - 1]) : null,
     nextEntry: idx < published.length - 1 ? toEntryRef(published[idx + 1]) : null,
   }));

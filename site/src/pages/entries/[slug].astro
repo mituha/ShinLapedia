@@ -1,5 +1,5 @@
 ---
-import { isAiSource, normalizeEntryId } from '../../../../schema/entry.js';
+import { getEntrySources, isAiSource, normalizeEntryId } from '../../../../schema/entry.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { renderEntryMarkdown } from '../../lib/markdown.js';
 import { categoryUrl, entryUrl, homeUrl, tagUrl } from '../../lib/paths.js';
@@ -27,8 +27,9 @@ const bodyHtml = renderEntryMarkdown(entry.body, {
   basePath: wiki.base_path,
 });
 
-const aiSource = isAiSource(fm.source) ? fm.source : null;
-const importSource = fm.source && !isAiSource(fm.source) ? fm.source : null;
+const allSources = getEntrySources(fm);
+const aiSources = allSources.filter(isAiSource);
+const aiSource = aiSources[0] ?? null;
 ---
 
 <BaseLayout wiki={wiki} pageTitle={fm.lemma}>
@@ -136,14 +137,35 @@ const importSource = fm.source && !isAiSource(fm.source) ? fm.source : null;
     </nav>
 
     <aside class="entry-source-box" aria-label="出典・更新情報">
-      <div>
-        {importSource && (
-          <span>出典: {importSource.repo} ({importSource.path})</span>
+      <div class="entry-sources-col">
+        {entry.resolvedWorks.length > 0 && (
+          <span>
+            出典:{' '}
+            {entry.resolvedWorks.map((w, idx) => (
+              <>
+                {idx > 0 && ' / '}
+                {w.workEntry ? (
+                  <a href={entryUrl(w.workEntry.id, wiki.base_path)}>{w.workEntry.lemma}</a>
+                ) : (
+                  <span>{w.label}</span>
+                )}
+                {w.url && (
+                  <>
+                    {' '}
+                    (<a href={w.url} target="_blank" rel="noopener noreferrer">カクヨムで読む ↗</a>)
+                  </>
+                )}
+              </>
+            ))}
+          </span>
         )}
         {aiSource && (
-          <span>出典: AI 生成 ({aiSource.generator} / {aiSource.model})</span>
+          <span>
+            {entry.resolvedWorks.length > 0 ? ' · ' : '出典: '}
+            AI 生成 ({aiSource.generator} / {aiSource.model})
+          </span>
         )}
-        {!fm.source && <span>出典: 編纂者記述</span>}
+        {entry.resolvedWorks.length === 0 && !aiSource && <span>出典: 編纂者記述</span>}
       </div>
       <div>最終更新: {fm.updated_at}</div>
     </aside>

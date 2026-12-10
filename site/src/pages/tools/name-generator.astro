@@ -4,13 +4,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { homeUrl, nameDataUrl } from '../../lib/paths.js';
 import { loadWikiData } from '../../lib/wiki-data.js';
 
-const { wiki } = await loadWikiData();
+const { wiki, publishedIds } = await loadWikiData();
+const wikiEntryIds = [...publishedIds];
 ---
 
 <BaseLayout
   wiki={wiki}
   pageTitle="人名・地名ジェネレーター"
-  description="小説執筆向けの人名・地名ジェネレーター（和風現代）。性別・種別・タグ絞り込み、姓/名ロック振り直し、横断検索に対応します。"
+  description="小説執筆向けの人名・地名ジェネレーター（和風現代）。性別・種別・タグ絞り込み、姓/名ロック振り直し、カクヨム記法ルビコピー、Wiki 連携リンク、横断検索に対応します。"
 >
   <nav class="breadcrumb" aria-label="パンくずリスト">
     <a href={homeUrl(wiki.base_path)}>トップ</a>
@@ -21,11 +22,16 @@ const { wiki } = await loadWikiData();
   <section class="hero-box">
     <h1>人名・地名ジェネレーター</h1>
     <p class="hero-desc">
-      和風現代の姓・名・地名を条件絞り込み・ランダム抽選・横断検索できる創作支援ツールです。姓・名を個別に固定して片方だけ振り直すこともできます。
+      和風現代の姓・名・地名を条件絞り込み・ランダム抽選・横断検索できる創作支援ツールです。カクヨム記法ルビ付きコピーや、既存 Wiki 項目との連携リンクにも対応しています。
     </p>
   </section>
 
-  <NameGenerator client:load dataUrl={nameDataUrl(wiki.base_path)} />
+  <NameGenerator
+    client:load
+    dataUrl={nameDataUrl(wiki.base_path)}
+    basePath={wiki.base_path}
+    wikiEntryIds={wikiEntryIds}
+  />
   <noscript>
     <p class="search-noscript">
       名前ジェネレーターの利用には JavaScript を有効にしてください。

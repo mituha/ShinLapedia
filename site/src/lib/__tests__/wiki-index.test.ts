@@ -19,11 +19,13 @@ function makeWikiEntry(
       synonyms: [],
       antonyms: [],
       status: 'published',
+      sources: [],
       updated_at: '2026-12-09',
       ...overrides,
     },
     body: '',
     backlinks: [],
+    resolvedWorks: [],
     prevEntry: null,
     nextEntry: null,
   };

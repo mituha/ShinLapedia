@@ -10,34 +10,48 @@ import {
   type PlaceType,
 } from '../../../schema/name.js';
 import type { NameDataset } from '../lib/name-data.js';
+import { entryUrl } from '../lib/paths.js';
 import {
   filterPlaces,
+  findMatchingWikiId,
+  findMatchingWikiIdsForPerson,
   formatPersonCopyText,
+  formatSingleCopyText,
   generatePerson,
   pickRandom,
   searchNameRecords,
+  type CopyFormat,
   type PersonCandidate,
 } from '../lib/name-generator.js';
 
 interface NameGeneratorProps {
   dataUrl: string;
+  basePath: string;
+  wikiEntryIds: string[];
 }
 
 type ActiveTab = 'person' | 'place' | 'search';
 
-export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
+const COPY_FORMAT_LABELS: Record<CopyFormat, string> = {
+  kakuyomu: 'カクヨム記法ルビ（|漢字《よみ》）',
+  plain: '通常表記のみ',
+  reading: '括弧読み付き（漢字（よみ））',
+};
+
+export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameGeneratorProps) {
+  const wikiEntrySet = useMemo(() => new Set(wikiEntryIds), [wikiEntryIds]);
   const [dataset, setDataset] = useState<NameDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('person');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyFormat, setCopyFormat] = useState<CopyFormat>('kakuyomu');
 
   // 人名タブ状態
   const [gender, setGender] = useState<NameGender | 'all'>('all');
   const [personTags, setPersonTags] = useState<string[]>([]);
   const [lockSurname, setLockSurname] = useState(false);
   const [lockGivenName, setLockGivenName] = useState(false);
-  const [withReadingCopy, setWithReadingCopy] = useState(false);
   const [currentPerson, setCurrentPerson] = useState<PersonCandidate | null>(null);
   const [batchPersons, setBatchPersons] = useState<PersonCandidate[]>([]);
 
@@ -138,6 +152,22 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
 
   return (
     <div className="name-gen">
+      <div className="gen-format-bar" aria-label="コピー形式設定">
+        <span className="gen-filter-label">コピー形式:</span>
+        <div className="gen-chip-group">
+          {(['kakuyomu', 'plain', 'reading'] as CopyFormat[]).map((fmt) => (
+            <button
+              key={fmt}
+              type="button"
+              className={`gen-chip ${copyFormat === fmt ? 'is-selected' : ''}`}
+              onClick={() => setCopyFormat(fmt)}
+            >
+              {COPY_FORMAT_LABELS[fmt]}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="gen-tabs" role="tablist" aria-label="ジェネレーター機能切替">
         <button
           type="button"
@@ -293,7 +323,7 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
                     className="gen-btn"
                     onClick={() =>
                       void copyText(
-                        formatPersonCopyText(currentPerson, withReadingCopy),
+                        formatPersonCopyText(currentPerson, copyFormat),
                         'main-person',
                       )
                     }
@@ -302,14 +332,24 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
                   </button>
                 </div>
 
-                <label className="gen-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={withReadingCopy}
-                    onChange={(e) => setWithReadingCopy(e.target.checked)}
-                  />
-                  読み付きでコピーする（例: 彼津野 蒼真（かづの そうま））
-                </label>
+                {(() => {
+                  const matchedWiki = findMatchingWikiIdsForPerson(currentPerson, wikiEntrySet);
+                  if (matchedWiki.length === 0) return null;
+                  return (
+                    <div className="gen-wiki-links">
+                      <span className="gen-filter-label">関連 Wiki 項目:</span>
+                      {matchedWiki.map((id) => (
+                        <a
+                          key={id}
+                          href={entryUrl(id, basePath)}
+                          className="gen-wiki-link"
+                        >
+                          Wiki: {id}
+                        </a>
+                      ))}
+                    </div>
+                  );
+                })()}
               </>
             ) : (
               <p className="gen-status">選択した条件に一致する候補が見つかりませんでした。タグや性別を緩めてお試しください。</p>
@@ -322,6 +362,7 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
               <ul className="gen-candidate-list">
                 {batchPersons.map((cand, idx) => {
                   const key = `batch-${idx}-${cand.surname.id}-${cand.givenName.id}`;
+                  const matchedWiki = findMatchingWikiIdsForPerson(cand, wikiEntrySet);
                   return (
                     <li key={key} className="gen-candidate-item">
                       <div>
@@ -331,12 +372,21 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
                         <span className="gen-cand-reading">
                           （{cand.surname.reading} {cand.givenName.reading}）
                         </span>
+                        {matchedWiki.map((id) => (
+                          <a
+                            key={id}
+                            href={entryUrl(id, basePath)}
+                            className="gen-wiki-link"
+                          >
+                            Wiki: {id}
+                          </a>
+                        ))}
                       </div>
                       <button
                         type="button"
                         className="gen-copy-mini"
                         onClick={() =>
-                          void copyText(formatPersonCopyText(cand, withReadingCopy), key)
+                          void copyText(formatPersonCopyText(cand, copyFormat), key)
                         }
                       >
                         {copiedId === key ? '済' : 'コピー'}
@@ -419,12 +469,7 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
                   type="button"
                   className="gen-btn"
                   onClick={() =>
-                    void copyText(
-                      withReadingCopy
-                        ? `${pickedPlace.text}（${pickedPlace.reading}）`
-                        : pickedPlace.text,
-                      'picked-place',
-                    )
+                    void copyText(formatSingleCopyText(pickedPlace, copyFormat), 'picked-place')
                   }
                 >
                   {copiedId === 'picked-place' ? 'コピーしました' : '抽出結果をコピー'}
@@ -441,34 +486,48 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
                   {pickedPlace.tags.map((t) => `#${t}`).join(' ')}
                   {pickedPlace.note && ` — ${pickedPlace.note}`}
                 </p>
+                {(() => {
+                  const wikiId = findMatchingWikiId(pickedPlace.text, wikiEntrySet);
+                  if (!wikiId) return null;
+                  return (
+                    <div className="gen-wiki-links">
+                      <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
+                        Wiki で見る: {wikiId}
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </div>
 
           <h3 className="gen-sub-title">該当する地名一覧（{filteredPlaces.length} 件）</h3>
           <ul className="gen-candidate-list">
-            {filteredPlaces.map((p) => (
-              <li key={p.id} className="gen-candidate-item">
-                <div>
-                  <span className="gen-cand-name">{p.text}</span>
-                  <span className="gen-cand-reading">（{p.reading}）</span>
-                  <span className="gen-cand-badge">{PLACE_TYPE_LABELS[p.place_type]}</span>
-                  {p.note && <p className="gen-cand-note">{p.note}</p>}
-                </div>
-                <button
-                  type="button"
-                  className="gen-copy-mini"
-                  onClick={() =>
-                    void copyText(
-                      withReadingCopy ? `${p.text}（${p.reading}）` : p.text,
-                      p.id,
-                    )
-                  }
-                >
-                  {copiedId === p.id ? '済' : 'コピー'}
-                </button>
-              </li>
-            ))}
+            {filteredPlaces.map((p) => {
+              const wikiId = findMatchingWikiId(p.text, wikiEntrySet);
+              return (
+                <li key={p.id} className="gen-candidate-item">
+                  <div>
+                    <span className="gen-cand-name">{p.text}</span>
+                    <span className="gen-cand-reading">（{p.reading}）</span>
+                    <span className="gen-cand-badge">{PLACE_TYPE_LABELS[p.place_type]}</span>
+                    {wikiId && (
+                      <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
+                        Wiki
+                      </a>
+                    )}
+                    {p.note && <p className="gen-cand-note">{p.note}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    className="gen-copy-mini"
+                    onClick={() => void copyText(formatSingleCopyText(p, copyFormat), p.id)}
+                  >
+                    {copiedId === p.id ? '済' : 'コピー'}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -508,22 +567,25 @@ export default function NameGenerator({ dataUrl }: NameGeneratorProps) {
                       : rec.kind === 'given_name'
                         ? `名・${NAME_GENDER_LABELS[rec.gender]}`
                         : `地名・${PLACE_TYPE_LABELS[rec.place_type]}`;
+                  const wikiId = findMatchingWikiId(rec.text, wikiEntrySet);
                   return (
                     <li key={rec.id} className="gen-candidate-item">
                       <div>
                         <span className="gen-cand-name">{rec.text}</span>
                         <span className="gen-cand-reading">（{rec.reading}）</span>
                         <span className="gen-cand-badge">{kindLabel}</span>
+                        {wikiId && (
+                          <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
+                            Wiki
+                          </a>
+                        )}
                         {rec.note && <p className="gen-cand-note">{rec.note}</p>}
                       </div>
                       <button
                         type="button"
                         className="gen-copy-mini"
                         onClick={() =>
-                          void copyText(
-                            withReadingCopy ? `${rec.text}（${rec.reading}）` : rec.text,
-                            `s-${rec.id}`,
-                          )
+                          void copyText(formatSingleCopyText(rec, copyFormat), `s-${rec.id}`)
                         }
                       >
                         {copiedId === `s-${rec.id}` ? '済' : 'コピー'}

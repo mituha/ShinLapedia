@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterPlaces,
+  findMatchingWikiId,
+  findMatchingWikiIdsForPerson,
   formatPersonCopyText,
+  formatSingleCopyText,
   generatePerson,
   searchNameRecords,
 } from '../name-generator.js';
@@ -113,10 +116,18 @@ describe('site/src/lib/name-generator', () => {
     const hits = searchNameRecords(mockDataset, 'ソウゲツ');
     expect(hits.map((h) => h.id)).toEqual(['pl-002']);
 
-    const copyWithReading = formatPersonCopyText(
-      { surname: mockDataset.surnames[0], givenName: mockDataset.givenNames[0] },
-      true,
-    );
-    expect(copyWithReading).toBe('彼津野 蒼真（かづの そうま）');
+    const cand = { surname: mockDataset.surnames[0], givenName: mockDataset.givenNames[0] };
+    expect(formatPersonCopyText(cand, 'kakuyomu')).toBe('|彼津野《かづの》 |蒼真《そうま》');
+    expect(formatPersonCopyText(cand, 'plain')).toBe('彼津野 蒼真');
+    expect(formatPersonCopyText(cand, 'reading')).toBe('彼津野 蒼真（かづの そうま）');
+
+    expect(formatSingleCopyText(mockDataset.places[0], 'kakuyomu')).toBe('|宮浜市《みやはまし》');
+    expect(formatSingleCopyText(mockDataset.places[0], 'plain')).toBe('宮浜市');
+    expect(formatSingleCopyText(mockDataset.places[0], 'reading')).toBe('宮浜市（みやはまし）');
+
+    const wikiIds = new Set(['彼津野蒼真', '彼津野', '宮浜市']);
+    expect(findMatchingWikiIdsForPerson(cand, wikiIds)).toEqual(['彼津野蒼真', '彼津野']);
+    expect(findMatchingWikiId('宮浜市', wikiIds)).toBe('宮浜市');
+    expect(findMatchingWikiId('未登録地名', wikiIds)).toBeNull();
   });
 });
