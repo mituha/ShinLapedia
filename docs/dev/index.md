@@ -18,4 +18,4 @@ ShinLapedia（万象言海）の設計・仕様ドキュメント一覧です。
 | Phase 3 | [03_Wiki索引・検索仕様.md](./03_Wiki索引・検索仕様.md) | トップ索引・MiniSearch 日本語全文検索・カテゴリ/タグ一覧（※利用条件ページは保留） | 完了 |
 | Phase 4 | [04_人名地名データとジェネレーター仕様.md](./04_人名地名データとジェネレーター仕様.md) | 名前データ 280 件・Zod スキーマ・React アイランドジェネレーター | 完了 |
 | Phase 5 | [05_ビルド・CI・GitHubPages公開仕様.md](./05_ビルド・CI・GitHubPages公開仕様.md) | GitHub Actions 検証 CI・Pages 自動デプロイ・`/ShinLapedia/` ベースパス統一 | 完了 |
-| Phase 6 | [06_AIタスク運用仕様.md](./06_AIタスク運用仕様.md) | `tasks/` 手順書・件数上限・`reports/`・AI 生成運用契約 | 進行中 |
+| Phase 6 | [06_AIタスク運用仕様.md](./06_AIタスク運用仕様.md) | `tasks/` 手順書・件数上限・`reports/`・AI 生成運用契約 | 完了 |

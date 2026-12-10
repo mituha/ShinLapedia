@@ -23,8 +23,8 @@
 | `data/names/` | 人名・地名データ（JSONL 280 件・統制タグ 22 種） |
 | `schema/` | Zod スキーマ・リンク抽出の共通定義 |
 | `scripts/` | 取り込み・検証・統計スクリプト |
-| `tasks/` | AI タスク手順書 ※Phase 6 で整備 |
-| `reports/` | AI タスク実行レポート ※Phase 6 で整備 |
+| `tasks/` | AI タスク手順書（[一覧](./tasks/README.md)） |
+| `reports/` | AI タスク実行レポート（[一覧](./reports/README.md)） |
 
 ## ローカルでの開発・動作確認方法
 
@@ -82,6 +82,8 @@ npm test            # site コアロジックのユニットテスト
   * [03_Wiki索引・検索仕様](./docs/dev/03_Wiki索引・検索仕様.md)
   * [04_人名地名データとジェネレーター仕様](./docs/dev/04_人名地名データとジェネレーター仕様.md)
   * [05_ビルド・CI・GitHubPages公開仕様](./docs/dev/05_ビルド・CI・GitHubPages公開仕様.md)
+  * [06_AIタスク運用仕様](./docs/dev/06_AIタスク運用仕様.md)
+* [AI タスク手順書（tasks/README.md）](./tasks/README.md)
 * [利用者マニュアル：サイト利用ガイド](./docs/manual/01_サイト利用ガイド.md)
 * [利用者マニュアル：名前ジェネレーター利用ガイド](./docs/manual/02_名前ジェネレーター利用ガイド.md)
 * [開発メイキング連載 目次](./making/notes/index.md)
