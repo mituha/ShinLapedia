@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { entryUrl, homeUrl } from '../../lib/paths.js';
+import { loadWikiData, type WikiEntry } from '../../lib/wiki-data.js';
+import { groupEntriesByTag } from '../../lib/wiki-index.js';
+
+export async function getStaticPaths() {
+  const { entries } = await loadWikiData();
+  const groups = groupEntriesByTag(entries);
+  return groups.map((g) => ({
+    params: { tag: g.tag },
+    props: { tag: g.tag, entries: g.entries },
+  }));
+}
+
+interface Props {
+  tag: string;
+  entries: WikiEntry[];
+}
+
+const { tag, entries } = Astro.props;
+const { wiki } = await loadWikiData();
+---
+
+<BaseLayout wiki={wiki} pageTitle={`タグ: #${tag}`}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href={homeUrl(wiki.base_path)}>トップ</a>
+    <span>/</span>
+    <span>タグ</span>
+    <span>/</span>
+    <span>#{tag}</span>
+  </nav>
+
+  <section class="hero-box">
+    <h1>タグ：#{tag}</h1>
+    <p class="hero-stats">該当項目数: {entries.length} 件（読み順）</p>
+  </section>
+
+  <ul class="entry-grid">
+    {entries.map((entry) => (
+      <li class="entry-card">
+        {entry.frontmatter.reading && (
+          <span class="entry-card-reading">{entry.frontmatter.reading}</span>
+        )}
+        <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="entry-card-link">
+          {entry.frontmatter.lemma}
+        </a>
+        <div class="entry-card-meta">
+          <span>{entry.frontmatter.category}</span>
+          {entry.backlinks.length > 0 && <span>被リンク {entry.backlinks.length}</span>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

@@ -2,7 +2,7 @@
 import { isAiSource, normalizeEntryId } from '../../../../schema/entry.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { renderEntryMarkdown } from '../../lib/markdown.js';
-import { entryUrl, homeUrl } from '../../lib/paths.js';
+import { categoryUrl, entryUrl, homeUrl, tagUrl } from '../../lib/paths.js';
 import { loadWikiData, type WikiEntry } from '../../lib/wiki-data.js';
 
 export async function getStaticPaths() {
@@ -35,7 +35,7 @@ const importSource = fm.source && !isAiSource(fm.source) ? fm.source : null;
   <nav class="breadcrumb" aria-label="パンくずリスト">
     <a href={homeUrl(wiki.base_path)}>トップ</a>
     <span>/</span>
-    <span>{fm.category}</span>
+    <a href={categoryUrl(fm.category, wiki.base_path)}>{fm.category}</a>
     <span>/</span>
     <span>{fm.lemma}</span>
   </nav>
@@ -46,9 +46,9 @@ const importSource = fm.source && !isAiSource(fm.source) ? fm.source : null;
       <h1 class="entry-lemma">{fm.lemma}</h1>
 
       <div class="entry-meta-row">
-        <span class="category-badge">{fm.category}</span>
+        <a href={categoryUrl(fm.category, wiki.base_path)} class="category-badge">{fm.category}</a>
         {fm.tags.map((tag) => (
-          <span class="tag-chip">#{tag}</span>
+          <a href={tagUrl(tag, wiki.base_path)} class="tag-chip">#{tag}</a>
         ))}
       </div>
 

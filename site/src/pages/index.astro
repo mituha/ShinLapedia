@@ -1,32 +1,125 @@
 ---
+import WikiSearch from '../components/WikiSearch.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { entryUrl } from '../lib/paths.js';
+import { categoryUrl, entryUrl, searchIndexUrl, tagUrl } from '../lib/paths.js';
 import { loadWikiData } from '../lib/wiki-data.js';
+import {
+  getRecentEntries,
+  groupEntriesByCategory,
+  groupEntriesByGojuon,
+  groupEntriesByTag,
+} from '../lib/wiki-index.js';
 
 const { wiki, entries } = await loadWikiData();
+const categoryGroups = groupEntriesByCategory(entries);
+const gojuonGroups = groupEntriesByGojuon(entries);
+const tagGroups = groupEntriesByTag(entries);
+const recentEntries = getRecentEntries(entries, 10);
 ---
 
 <BaseLayout wiki={wiki}>
   <section class="hero-box">
     <h1>{wiki.title}</h1>
     <p class="hero-desc">{wiki.description}</p>
-    <p class="hero-stats">収録項目数: {entries.length} 件（読み順一覧）</p>
+    <p class="hero-stats">
+      収録項目数: {entries.length} 件 / カテゴリ: {categoryGroups.length} 種 / タグ: {tagGroups.length} 種
+    </p>
+
+    <WikiSearch
+      client:idle
+      indexUrl={searchIndexUrl(wiki.base_path)}
+      basePath={wiki.base_path}
+    />
+    <noscript>
+      <p class="search-noscript">
+        JavaScript が無効な環境では、下のカテゴリ一覧・五十音索引・タグ一覧から記事を閲覧できます。
+      </p>
+    </noscript>
   </section>
 
-  <section aria-label="収録項目一覧">
-    <ul class="entry-grid">
-      {entries.map((entry) => (
-        <li class="entry-card">
-          {entry.frontmatter.reading && (
-            <span class="entry-card-reading">{entry.frontmatter.reading}</span>
-          )}
-          <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="entry-card-link">
+  <section class="index-section" aria-labelledby="heading-categories">
+    <h2 id="heading-categories" class="index-section-title">カテゴリ一覧</h2>
+    <ul class="pill-list">
+      {categoryGroups.map((group) => (
+        <li>
+          <a href={categoryUrl(group.category, wiki.base_path)} class="pill-link">
+            <span>{group.category}</span>
+            <span class="pill-count">{group.entries.length}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="index-section" aria-labelledby="heading-gojuon">
+    <h2 id="heading-gojuon" class="index-section-title">五十音・読み索引</h2>
+    <nav class="gojuon-bar" aria-label="五十音行ジャンプ">
+      {gojuonGroups.map((group) =>
+        group.entries.length > 0 ? (
+          <a href={`#gojuon-${group.row}`} class="gojuon-jump">
+            {group.row}
+          </a>
+        ) : (
+          <span class="gojuon-jump is-empty" aria-disabled="true">
+            {group.row}
+          </span>
+        ),
+      )}
+    </nav>
+
+    <div class="gojuon-groups">
+      {gojuonGroups
+        .filter((g) => g.entries.length > 0)
+        .map((group) => (
+          <div id={`gojuon-${group.row}`} class="gojuon-group">
+            <h3 class="gojuon-heading">
+              {group.row}
+              <span class="gojuon-count">（{group.entries.length} 件）</span>
+            </h3>
+            <ul class="gojuon-list">
+              {group.entries.map((entry) => (
+                <li class="gojuon-item">
+                  <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="gojuon-link">
+                    {entry.frontmatter.lemma}
+                  </a>
+                  {entry.frontmatter.reading && (
+                    <span class="gojuon-reading">{entry.frontmatter.reading}</span>
+                  )}
+                  <span class="gojuon-cat">{entry.frontmatter.category}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+    </div>
+  </section>
+
+  <section class="index-section" aria-labelledby="heading-tags">
+    <h2 id="heading-tags" class="index-section-title">タグ一覧</h2>
+    <ul class="pill-list">
+      {tagGroups.map((group) => (
+        <li>
+          <a href={tagUrl(group.tag, wiki.base_path)} class="tag-pill-link">
+            <span>#{group.tag}</span>
+            <span class="pill-count">{group.entries.length}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="index-section" aria-labelledby="heading-recent">
+    <h2 id="heading-recent" class="index-section-title">最近の更新</h2>
+    <ul class="recent-list">
+      {recentEntries.map((entry) => (
+        <li class="recent-item">
+          <time class="recent-date" datetime={entry.frontmatter.updated_at}>
+            {entry.frontmatter.updated_at}
+          </time>
+          <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="recent-link">
             {entry.frontmatter.lemma}
           </a>
-          <div class="entry-card-meta">
-            <span>{entry.frontmatter.category}</span>
-            {entry.backlinks.length > 0 && <span>被リンク {entry.backlinks.length}</span>}
-          </div>
+          <span class="recent-cat">{entry.frontmatter.category}</span>
         </li>
       ))}
     </ul>
