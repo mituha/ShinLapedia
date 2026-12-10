@@ -4,6 +4,7 @@ import { z } from 'zod';
  * 統制カテゴリ一覧（仕様 §4・詳細仕様書 §4.2）
  */
 export const ENTRY_CATEGORIES = [
+  '作品',
   '人物',
   '組織',
   '地名',
@@ -50,12 +51,20 @@ export const entryIdSchema = z
   });
 
 /**
- * 既存リポジトリからの取り込み出典
+ * 自作品からの取り込み出典
+ * - repo / path は Private リポジトリ管理用の裏側データ（公開画面には非表示）
+ * - work / url は閲覧者向けの作品ページ ID およびカクヨム公開作品ページ URL
  */
-export const importSourceSchema = z.object({
-  repo: z.string().min(1, 'source.repo は必須です'),
-  path: z.string().min(1, 'source.path は必須です'),
-});
+export const importSourceSchema = z
+  .object({
+    work: z.string().min(1).optional(),
+    url: z.string().url('source.url は有効な URL を指定してください').optional(),
+    repo: z.string().min(1).optional(),
+    path: z.string().min(1).optional(),
+  })
+  .refine((v) => Boolean(v.work || v.url || v.repo), {
+    message: '出典には work / url / repo のいずれか 1 つ以上を指定してください',
+  });
 
 /**
  * AI タスクによる生成出典（仕様 §7・Q7）
@@ -112,6 +121,7 @@ export const entryFrontmatterSchema = z.object({
   antonyms: z.array(z.string().min(1)).optional().default([]),
   status: z.enum(['published', 'draft']).default('draft'),
   source: entrySourceSchema.optional(),
+  sources: z.array(entrySourceSchema).optional().default([]),
   updated_at: dateStringSchema,
 });
 
@@ -124,4 +134,20 @@ export function isAiSource(
   source: EntrySource | undefined,
 ): source is z.infer<typeof aiSourceSchema> {
   return source !== undefined && 'generator' in source;
+}
+
+/**
+ * 単一 source と複数 sources を統一配列として取得する
+ */
+export function getEntrySources(
+  frontmatter: Pick<EntryFrontmatter, 'source' | 'sources'>,
+): EntrySource[] {
+  const list: EntrySource[] = [];
+  if (frontmatter.source) {
+    list.push(frontmatter.source);
+  }
+  if (frontmatter.sources && frontmatter.sources.length > 0) {
+    list.push(...frontmatter.sources);
+  }
+  return list;
 }

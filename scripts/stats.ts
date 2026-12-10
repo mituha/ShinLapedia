@@ -1,4 +1,4 @@
-import { isAiSource, normalizeEntryId } from '../schema/entry.js';
+import { getEntrySources, isAiSource, normalizeEntryId } from '../schema/entry.js';
 import { NAME_GENDER_LABELS, PLACE_TYPE_LABELS } from '../schema/name.js';
 import { loadAllEntries } from './lib/content-loader.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
@@ -34,12 +34,17 @@ async function main() {
 
     categoryCounts.set(fm.category, (categoryCounts.get(fm.category) ?? 0) + 1);
 
-    const srcLabel = !fm.source
-      ? '(出典なし)'
-      : isAiSource(fm.source)
-        ? `AI:${fm.source.generator}/${fm.source.model}`
-        : fm.source.repo;
-    sourceCounts.set(srcLabel, (sourceCounts.get(srcLabel) ?? 0) + 1);
+    const entrySources = getEntrySources(fm);
+    if (entrySources.length === 0) {
+      sourceCounts.set('(出典なし)', (sourceCounts.get('(出典なし)') ?? 0) + 1);
+    } else {
+      for (const src of entrySources) {
+        const srcLabel = isAiSource(src)
+          ? `AI:${src.generator}/${src.model}`
+          : (src.work ?? src.repo ?? src.url ?? '(出典)');
+        sourceCounts.set(srcLabel, (sourceCounts.get(srcLabel) ?? 0) + 1);
+      }
+    }
 
     for (const tag of fm.tags) {
       tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);

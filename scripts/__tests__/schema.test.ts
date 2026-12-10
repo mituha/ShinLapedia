@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   entryFrontmatterSchema,
+  getEntrySources,
   isAiSource,
   normalizeEntryId,
 } from '../../schema/entry.js';
@@ -83,6 +84,22 @@ describe('schema/entry', () => {
 
   it('normalizeEntryId が NFC 正規化と複数の禁止文字置換を行う', () => {
     expect(normalizeEntryId(' 迷宮/コア:第1 '.normalize('NFD'))).toBe('迷宮-コア-第1');
+  });
+
+  it('作品カテゴリと複数出典（sources）を受け付け、getEntrySources で統一取得できる', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: '魔法',
+      lemma: '魔法',
+      category: '作品',
+      status: 'published',
+      sources: [
+        { work: 'ダンジョン辞典（作品）', url: 'https://kakuyomu.jp/users/mituha/works' },
+        { work: '僕は「鑑定」が使いたい（仮）', repo: 'Novel-HelloWorld' },
+      ],
+      updated_at: '2026-12-10',
+    });
+
+    expect(getEntrySources(parsed)).toHaveLength(2);
   });
 });
 
