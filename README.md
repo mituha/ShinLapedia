@@ -20,7 +20,7 @@
 | `making/notes/` | 開発メイキング連載記事（[目次](./making/notes/index.md)） |
 | `site/` | 公開サイト本体（Astro + React アイランド） |
 | `content/` | Wiki 記事の正データ（`wiki.yaml`、`entries/*.md`） |
-| `data/names/` | 人名・地名データ（JSONL）※Phase 4 で統合 |
+| `data/names/` | 人名・地名データ（JSONL 280 件・統制タグ 22 種） |
 | `schema/` | Zod スキーマ・リンク抽出の共通定義 |
 | `scripts/` | 取り込み・検証・統計スクリプト |
 | `tasks/` | AI タスク手順書 ※Phase 6 で整備 |
@@ -80,7 +80,9 @@ npm test            # site コアロジックのユニットテスト
   * [01_コンテンツデータ仕様と取り込み設計](./docs/dev/01_コンテンツデータ仕様と取り込み設計.md)
   * [02_サイトアーキテクチャとWiki表示仕様](./docs/dev/02_サイトアーキテクチャとWiki表示仕様.md)
   * [03_Wiki索引・検索仕様](./docs/dev/03_Wiki索引・検索仕様.md)
+  * [04_人名地名データとジェネレーター仕様](./docs/dev/04_人名地名データとジェネレーター仕様.md)
   * [05_ビルド・CI・GitHubPages公開仕様](./docs/dev/05_ビルド・CI・GitHubPages公開仕様.md)
 * [利用者マニュアル：サイト利用ガイド](./docs/manual/01_サイト利用ガイド.md)
+* [利用者マニュアル：名前ジェネレーター利用ガイド](./docs/manual/02_名前ジェネレーター利用ガイド.md)
 * [開発メイキング連載 目次](./making/notes/index.md)
 * [ワークスペースルール（GEMINI.md）](./GEMINI.md)
