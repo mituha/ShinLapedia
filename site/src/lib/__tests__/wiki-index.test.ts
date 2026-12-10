@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import {
+  getGojuonRow,
+  getRecentEntries,
+  groupEntriesByCategory,
+  groupEntriesByGojuon,
+  groupEntriesByTag,
+} from '../wiki-index.js';
+import type { WikiEntry } from '../wiki-data.js';
+
+function makeWikiEntry(
+  overrides: Partial<WikiEntry['frontmatter']> & { id: string; lemma: string },
+): WikiEntry {
+  return {
+    frontmatter: {
+      reading: '',
+      category: '概念',
+      tags: [],
+      synonyms: [],
+      antonyms: [],
+      status: 'published',
+      updated_at: '2026-12-09',
+      ...overrides,
+    },
+    body: '',
+    backlinks: [],
+    prevEntry: null,
+    nextEntry: null,
+  };
+}
+
+describe('site/src/lib/wiki-index', () => {
+  it('ひらがな・カタカナ・濁音・英字を正しい五十音行へ分類する', () => {
+    expect(getGojuonRow('アイテム')).toBe('あ');
+    expect(getGojuonRow('かづのだいさんだんじょん')).toBe('か');
+    expect(getGojuonRow('ダンジョンコア')).toBe('た');
+    expect(getGojuonRow('ポーション')).toBe('は');
+    expect(getGojuonRow('MP')).toBe('その他');
+    expect(getGojuonRow('王立エルディア魔導学園')).toBe('その他');
+  });
+
+  it('五十音・カテゴリ・タグ・更新履歴のグルーピングが正しく動作する', () => {
+    const entries = [
+      makeWikiEntry({
+        id: 'アイテム',
+        lemma: 'アイテム',
+        reading: 'あいてむ',
+        category: '道具・アイテム',
+        tags: ['探索', '装備'],
+        updated_at: '2026-12-08',
+      }),
+      makeWikiEntry({
+        id: 'ダンジョンコア',
+        lemma: 'ダンジョンコア',
+        reading: 'だんじょんこあ',
+        category: '概念',
+        tags: ['探索'],
+        updated_at: '2026-12-10',
+      }),
+    ];
+
+    const gojuon = groupEntriesByGojuon(entries);
+    expect(gojuon.find((g) => g.row === 'あ')?.entries.map((e) => e.frontmatter.id)).toEqual(['アイテム']);
+    expect(gojuon.find((g) => g.row === 'た')?.entries.map((e) => e.frontmatter.id)).toEqual(['ダンジョンコア']);
+
+    const cats = groupEntriesByCategory(entries);
+    expect(cats.map((c) => c.category)).toEqual(['道具・アイテム', '概念']);
+
+    const tags = groupEntriesByTag(entries);
+    expect(tags.map((t) => ({ tag: t.tag, count: t.entries.length }))).toEqual([
+      { tag: '探索', count: 2 },
+      { tag: '装備', count: 1 },
+    ]);
+
+    const recent = getRecentEntries(entries, 1);
+    expect(recent.map((e) => e.frontmatter.id)).toEqual(['ダンジョンコア']);
+  });
+});

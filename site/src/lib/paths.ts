@@ -23,3 +23,26 @@ export function entryUrl(id: string, basePath?: string): string {
   const normalized = id.normalize('NFC').trim();
   return `${getBasePath(basePath)}entries/${encodeURIComponent(normalized)}/`;
 }
+
+/**
+ * カテゴリ別一覧ページの URL
+ */
+export function categoryUrl(category: string, basePath?: string): string {
+  const normalized = category.normalize('NFC').trim();
+  return `${getBasePath(basePath)}categories/${encodeURIComponent(normalized)}/`;
+}
+
+/**
+ * タグ別一覧ページの URL
+ */
+export function tagUrl(tag: string, basePath?: string): string {
+  const normalized = tag.normalize('NFC').trim();
+  return `${getBasePath(basePath)}tags/${encodeURIComponent(normalized)}/`;
+}
+
+/**
+ * 検索インデックス JSON の URL
+ */
+export function searchIndexUrl(basePath?: string): string {
+  return `${getBasePath(basePath)}search-index.json`;
+}
