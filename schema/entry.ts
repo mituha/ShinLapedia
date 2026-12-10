@@ -86,6 +86,16 @@ const dateStringSchema = z.preprocess(
 );
 
 /**
+ * 記事タグスキーマ（URL セグメントとして安全であること）
+ */
+export const entryTagSchema = z
+  .string()
+  .min(1, 'tag は空にできません')
+  .refine((v) => !FORBIDDEN_ID_CHARS_REGEX.test(v), {
+    message: 'tag にファイル名・URL 禁止文字（/ \\ : * ? " < > | 等）は使用できません',
+  });
+
+/**
  * 記事 frontmatter スキーマ
  */
 export const entryFrontmatterSchema = z.object({
@@ -97,7 +107,7 @@ export const entryFrontmatterSchema = z.object({
       message: `category は統制語彙（${ENTRY_CATEGORIES.join(' / ')}）のいずれかを指定してください`,
     }),
   }),
-  tags: z.array(z.string().min(1)).optional().default([]),
+  tags: z.array(entryTagSchema).optional().default([]),
   synonyms: z.array(z.string().min(1)).optional().default([]),
   antonyms: z.array(z.string().min(1)).optional().default([]),
   status: z.enum(['published', 'draft']).default('draft'),

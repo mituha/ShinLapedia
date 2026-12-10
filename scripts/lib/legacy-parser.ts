@@ -184,13 +184,17 @@ export function parseLegacyMarkdown(raw: string, options: LegacyParseOptions): P
   const synonyms = extractSectionListItems(rawBody, '類義語');
   const antonyms = extractSectionListItems(rawBody, '対義語');
 
-  // 4. タグ（既存 frontmatter + 末尾 #タグ行を統合し、管理用タグは除外）
+  // 4. タグ（既存 frontmatter + 末尾 #タグ行を統合し、ルビ記号・管理用タグを整理）
   const { tags: trailingTags, cleanedBody } = extractAndStripTrailingHashtags(rawBody);
   const existingTags = Array.isArray(existingData.tags)
-    ? existingData.tags.map((t) => String(t).normalize('NFC').trim()).filter(Boolean)
+    ? existingData.tags.map((t) => String(t)).filter(Boolean)
     : [];
   const mergedTags = Array.from(
-    new Set([...existingTags, ...trailingTags].filter((t) => !ADMIN_TAGS.has(t.toLowerCase()))),
+    new Set(
+      [...existingTags, ...trailingTags]
+        .map((t) => normalizeEntryId(stripKakuyomuRuby(t)))
+        .filter((t) => t.length > 0 && !ADMIN_TAGS.has(t.toLowerCase())),
+    ),
   );
 
   // 5. 統制カテゴリ推定
