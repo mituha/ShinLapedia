@@ -8,6 +8,7 @@
     "validate": "tsx scripts/validate.ts",
     "stats": "tsx scripts/stats.ts",
     "import": "tsx scripts/import.ts",
+    "promote": "tsx scripts/promote-draft.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
