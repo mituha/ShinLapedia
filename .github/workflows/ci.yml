@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ci-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install site dependencies
+        run: npm --prefix site ci
+
+      - name: Validate content data
+        run: npm run validate
+
+      - name: Typecheck workspace scripts and schema
+        run: npm run typecheck
+
+      - name: Typecheck Astro site
+        run: npm --prefix site run check
+
+      - name: Run all unit tests
+        run: npm test
+
+      - name: Build static Astro site
+        run: npm --prefix site run build
+
+      - name: Smoke test build output
+        run: |
+          test -f site/dist/index.html
+          test -f site/dist/search-index.json
+          test -f site/dist/.nojekyll
+          test ! -e site/dist/docs
+          test ! -e site/dist/making
+          grep -q "/ShinLapedia/" site/dist/index.html
+          ! grep -q "/shinlapedia/" site/dist/index.html
+          echo "Build smoke test passed."
