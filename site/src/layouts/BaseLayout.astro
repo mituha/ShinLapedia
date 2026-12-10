@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import type { WikiConfig } from '../../../schema/wiki.js';
-import { homeUrl } from '../lib/paths.js';
+import { homeUrl, nameGeneratorUrl } from '../lib/paths.js';
 
 interface Props {
   wiki: WikiConfig;
@@ -13,6 +13,7 @@ const { wiki, pageTitle, description } = Astro.props;
 const fullTitle = pageTitle ? `${pageTitle} | ${wiki.title}` : wiki.title;
 const metaDesc = description ?? wiki.description;
 const rootHref = homeUrl(wiki.base_path);
+const generatorHref = nameGeneratorUrl(wiki.base_path);
 ---
 
 <!doctype html>
@@ -48,6 +49,7 @@ const rootHref = homeUrl(wiki.base_path);
         </a>
         <nav class="site-nav" aria-label="メインナビゲーション">
           <a href={rootHref}>辞典トップ</a>
+          <a href={generatorHref}>名前生成</a>
           <button
             type="button"
             id="theme-toggle"

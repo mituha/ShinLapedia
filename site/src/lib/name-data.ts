@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
@@ -18,6 +19,21 @@ export interface NameDataset {
   surnames: SurnameRecord[];
   givenNames: GivenNameRecord[];
   places: PlaceRecord[];
+}
+
+function resolveRepoRoot(): string {
+  const candidates = [
+    process.cwd(),
+    path.resolve(process.cwd(), '..'),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..'),
+  ];
+  for (const dir of candidates) {
+    if (existsSync(path.join(dir, 'data', 'names', 'tags.yaml'))) {
+      return dir;
+    }
+  }
+  return path.resolve(process.cwd(), '..');
 }
 
 async function readJsonl<T>(filePath: string, parse: (raw: unknown) => T): Promise<T[]> {
@@ -42,8 +58,7 @@ export function loadNameDataset(repoRoot?: string): Promise<NameDataset> {
   }
 
   const loader = (async () => {
-    const resolvedRoot =
-      repoRoot ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+    const resolvedRoot = repoRoot ?? resolveRepoRoot();
     const namesDir = path.join(resolvedRoot, 'data', 'names');
 
     const rawTags = await fs.readFile(path.join(namesDir, 'tags.yaml'), 'utf-8');

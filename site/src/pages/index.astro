@@ -1,7 +1,7 @@
 ---
 import WikiSearch from '../components/WikiSearch.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { categoryUrl, entryUrl, searchIndexUrl, tagUrl } from '../lib/paths.js';
+import { categoryUrl, entryUrl, nameGeneratorUrl, searchIndexUrl, tagUrl } from '../lib/paths.js';
 import { loadWikiData } from '../lib/wiki-data.js';
 import {
   getRecentEntries,
@@ -23,6 +23,8 @@ const recentEntries = getRecentEntries(entries, 10);
     <p class="hero-desc">{wiki.description}</p>
     <p class="hero-stats">
       収録項目数: {entries.length} 件 / カテゴリ: {categoryGroups.length} 種 / タグ: {tagGroups.length} 種
+      {' · '}
+      <a href={nameGeneratorUrl(wiki.base_path)}>人名・地名ジェネレーターを使う →</a>
     </p>
 
     <WikiSearch

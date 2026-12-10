@@ -1,0 +1,40 @@
+---
+import NameGenerator from '../../components/NameGenerator.tsx';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { homeUrl, nameDataUrl } from '../../lib/paths.js';
+import { loadWikiData } from '../../lib/wiki-data.js';
+
+const { wiki } = await loadWikiData();
+---
+
+<BaseLayout
+  wiki={wiki}
+  pageTitle="人名・地名ジェネレーター"
+  description="小説執筆向けの人名・地名ジェネレーター（和風現代）。性別・種別・タグ絞り込み、姓/名ロック振り直し、横断検索に対応します。"
+>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href={homeUrl(wiki.base_path)}>トップ</a>
+    <span>/</span>
+    <span>人名・地名ジェネレーター</span>
+  </nav>
+
+  <section class="hero-box">
+    <h1>人名・地名ジェネレーター</h1>
+    <p class="hero-desc">
+      和風現代の姓・名・地名を条件絞り込み・ランダム抽選・横断検索できる創作支援ツールです。姓・名を個別に固定して片方だけ振り直すこともできます。
+    </p>
+  </section>
+
+  <NameGenerator client:load dataUrl={nameDataUrl(wiki.base_path)} />
+  <noscript>
+    <p class="search-noscript">
+      名前ジェネレーターの利用には JavaScript を有効にしてください。
+    </p>
+  </noscript>
+
+  <aside class="entry-source-box" aria-label="データ保守について">
+    <div>
+      本ツールの人名・地名データ（和風現代 種データ 280 件・統制タグ 22 種）は、AI タスクによって継続的に追加・保守されています。
+    </div>
+  </aside>
+</BaseLayout>
