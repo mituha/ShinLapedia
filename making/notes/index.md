@@ -4,8 +4,8 @@
 
 「小説の設定資料を辞典のようにリンクで辿りながら育てていく体験」を静的サイト（Astro + React アイランド）と AI タスク運用でどのように形にしていくか、実際のプロンプトや設計判断の試行錯誤を含めて記録していきます。
 
-> 🌐 **公開予定サイト**
-> * **GitHub Pages（予定）**: https://mituha.github.io/shinlapedia/
+> 🌐 **公開サイト**
+> * **GitHub Pages**: https://mituha.github.io/ShinLapedia/
 
 ---
 
@@ -17,6 +17,7 @@
 | 第2回 | [日本語 ID で統一する Wiki スキーマ設計と、既存小説設定 46 件の初期取り込み](./02_コンテンツスキーマ設計と初期記事取り込み.md) | 日本語 ID＋NFC 正規化の判断、Zod スキーマ、2 種内部リンク抽出、実データ取り込みで見つかったエッジケース修正、`validate`/`stats` 結果 |
 | 第3回 | [Astro 静的サイト基盤の立ち上げ――`novelaid-ruby` 統合と「未作成リンク」の割り切り設計](./03_Astroサイト基盤とルビ変換・記事静的生成.md) | `novelaid-ruby` 採用、未作成リンク案 A（本文プレーンテキスト＋裏側キュー）、SSG ルビ保護ラッパー、辞典風記事ページ 47 件生成 |
 | 第4回 | [五十音・カテゴリ・タグ索引と、`novelaid-ruby`×MiniSearch で作る日本語全文検索](./04_Wiki索引と日本語全文検索の実装.md) | 日本語 2-gram＋ルビ読み検索（`/search-index.json`）、React 検索 UI、カテゴリ/タグ別一覧 127 ページ生成、ルビ付きタグ検証強化 |
+| 第5回 | [GitHub Actions 検証 CI と GitHub Pages 自動公開――リポジトリ名の大文字・小文字の落とし穴を防ぐ](./05_GitHubActions検証CIとGitHubPages公開基盤.md) | リポジトリ名 `ShinLapedia` に合わせたベースパス統一、`.nojekyll`、`ci.yml` スモーク検証、`pages.yml` 自動デプロイ |
 
 ---
 
@@ -29,5 +30,6 @@
   * [01_コンテンツデータ仕様と取り込み設計](../../docs/dev/01_コンテンツデータ仕様と取り込み設計.md)
   * [02_サイトアーキテクチャとWiki表示仕様](../../docs/dev/02_サイトアーキテクチャとWiki表示仕様.md)
   * [03_Wiki索引・検索仕様](../../docs/dev/03_Wiki索引・検索仕様.md)
+  * [05_ビルド・CI・GitHubPages公開仕様](../../docs/dev/05_ビルド・CI・GitHubPages公開仕様.md)
 * [日次作業ログ（2026-12-09）](../logs/2026-12-09.md)
 * [日次作業ログ（2026-12-10）](../logs/2026-12-10.md)
