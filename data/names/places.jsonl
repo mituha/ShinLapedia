@@ -58,3 +58,5 @@
 {"id":"pl-058","kind":"place","text":"西汐地方","reading":"にししおちほう","culture":"ja-modern","place_type":"region","tags":["海辺","歴史"],"note":"古くから貿易港として栄えた西の地域","status":"published"}
 {"id":"pl-059","kind":"place","text":"天霧郡","reading":"あまぎりぐん","culture":"ja-modern","place_type":"region","tags":["山間","伝承"],"note":"深い森と古い伝承が残る山間郡部","status":"published"}
 {"id":"pl-060","kind":"place","text":"星野広域圏","reading":"ほしのこういきけん","culture":"ja-modern","place_type":"region","tags":["都会的","星・空"],"note":"複数の学園都市が連なる都市圏","status":"published"}
+{"id":"pl-061","kind":"place","text":"栗坂町","reading":"くりさかちょう","culture":"ja-modern","place_type":"district","tags":["庶民的","自然"],"note":"栗の木が並ぶ坂道沿いの、商店街のある住宅地区","status":"published"}
+{"id":"pl-062","kind":"place","text":"月見台駅","reading":"つきみだいえき","culture":"ja-modern","place_type":"station","tags":["星・空","学園"],"note":"高台から月が見える、通学路の最寄り駅","status":"published"}
