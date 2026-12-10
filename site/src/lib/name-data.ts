@@ -1,0 +1,70 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
+import {
+  givenNameRecordSchema,
+  nameTagsConfigSchema,
+  placeRecordSchema,
+  surnameRecordSchema,
+  type GivenNameRecord,
+  type NameTagDefinition,
+  type PlaceRecord,
+  type SurnameRecord,
+} from '../../../schema/name.js';
+
+export interface NameDataset {
+  tags: NameTagDefinition[];
+  surnames: SurnameRecord[];
+  givenNames: GivenNameRecord[];
+  places: PlaceRecord[];
+}
+
+async function readJsonl<T>(filePath: string, parse: (raw: unknown) => T): Promise<T[]> {
+  const content = await fs.readFile(filePath, 'utf-8');
+  const results: T[] = [];
+  for (const line of content.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    results.push(parse(JSON.parse(trimmed)));
+  }
+  return results;
+}
+
+let cachedDataset: Promise<NameDataset> | null = null;
+
+/**
+ * リポジトリルートの data/names/ から公開済み（status === 'published'）の名前データを読み込む
+ */
+export function loadNameDataset(repoRoot?: string): Promise<NameDataset> {
+  if (!repoRoot && cachedDataset) {
+    return cachedDataset;
+  }
+
+  const loader = (async () => {
+    const resolvedRoot =
+      repoRoot ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+    const namesDir = path.join(resolvedRoot, 'data', 'names');
+
+    const rawTags = await fs.readFile(path.join(namesDir, 'tags.yaml'), 'utf-8');
+    const tagsConfig = nameTagsConfigSchema.parse(YAML.parse(rawTags));
+
+    const [surnames, givenNames, places] = await Promise.all([
+      readJsonl(path.join(namesDir, 'surnames.jsonl'), (o) => surnameRecordSchema.parse(o)),
+      readJsonl(path.join(namesDir, 'given-names.jsonl'), (o) => givenNameRecordSchema.parse(o)),
+      readJsonl(path.join(namesDir, 'places.jsonl'), (o) => placeRecordSchema.parse(o)),
+    ]);
+
+    return {
+      tags: tagsConfig.tags,
+      surnames: surnames.filter((r) => r.status === 'published'),
+      givenNames: givenNames.filter((r) => r.status === 'published'),
+      places: places.filter((r) => r.status === 'published'),
+    };
+  })();
+
+  if (!repoRoot) {
+    cachedDataset = loader;
+  }
+  return loader;
+}

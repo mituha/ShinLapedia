@@ -46,3 +46,17 @@ export function tagUrl(tag: string, basePath?: string): string {
 export function searchIndexUrl(basePath?: string): string {
   return `${getBasePath(basePath)}search-index.json`;
 }
+
+/**
+ * 名前ジェネレーターページの URL
+ */
+export function nameGeneratorUrl(basePath?: string): string {
+  return `${getBasePath(basePath)}tools/name-generator/`;
+}
+
+/**
+ * 名前データ配布 JSON の URL
+ */
+export function nameDataUrl(basePath?: string): string {
+  return `${getBasePath(basePath)}data/names.json`;
+}
