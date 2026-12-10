@@ -1,4 +1,4 @@
-const DEFAULT_BASE_PATH = '/shinlapedia/';
+const DEFAULT_BASE_PATH = '/ShinLapedia/';
 
 /**
  * 末尾スラッシュ付きのベースパスを取得する

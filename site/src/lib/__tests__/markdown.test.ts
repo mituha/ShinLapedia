@@ -25,14 +25,14 @@ describe('site/src/lib/markdown', () => {
     const html = renderEntryMarkdown(body, {
       lemma: 'テスト',
       publishedIds,
-      basePath: '/shinlapedia/',
+      basePath: '/ShinLapedia/',
     });
 
     expect(html).toContain(
-      `href="/shinlapedia/entries/${encodeURIComponent('迷宮核')}/"`,
+      `href="/ShinLapedia/entries/${encodeURIComponent('迷宮核')}/"`,
     );
     expect(html).toContain(
-      `href="/shinlapedia/entries/${encodeURIComponent('迷宮再構築')}/"`,
+      `href="/ShinLapedia/entries/${encodeURIComponent('迷宮再構築')}/"`,
     );
     expect(html).toContain('<ruby>迷宮<rt>ダンジョン</rt></ruby>');
     // 未作成リンクは <a> にも <span> にもならず通常テキストになる

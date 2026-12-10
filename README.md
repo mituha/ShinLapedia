@@ -2,7 +2,7 @@
 
 小説執筆のための設定検討用 Wiki サイトおよび人名・地名ジェネレーター **「ShinLapedia（万象言海）」** のリポジトリです。
 
-* 🌐 **公開予定サイト（GitHub Pages）**: https://mituha.github.io/shinlapedia/
+* 🌐 **公開サイト（GitHub Pages）**: https://mituha.github.io/ShinLapedia/
 
 ## 概要
 
@@ -52,10 +52,10 @@ cd site
 npm run dev
 ```
 
-起動後、ブラウザで以下を開いて確認します（`base: '/shinlapedia/'` が付与されます）：
+起動後、ブラウザで以下を開いて確認します（`base: '/ShinLapedia/'` が付与されます）：
 
-* **トップページ**: `http://localhost:4321/shinlapedia/`
-* **個別記事ページ**: `http://localhost:4321/shinlapedia/entries/<記事ID>/`
+* **トップページ**: `http://localhost:4321/ShinLapedia/`
+* **個別記事ページ**: `http://localhost:4321/ShinLapedia/entries/<記事ID>/`
 
 ### データ検証・統計・テスト（CLI）
 
@@ -79,5 +79,8 @@ npm test            # site コアロジックのユニットテスト
   * [00_開発計画書](./docs/dev/00_開発計画書.md)
   * [01_コンテンツデータ仕様と取り込み設計](./docs/dev/01_コンテンツデータ仕様と取り込み設計.md)
   * [02_サイトアーキテクチャとWiki表示仕様](./docs/dev/02_サイトアーキテクチャとWiki表示仕様.md)
+  * [03_Wiki索引・検索仕様](./docs/dev/03_Wiki索引・検索仕様.md)
+  * [05_ビルド・CI・GitHubPages公開仕様](./docs/dev/05_ビルド・CI・GitHubPages公開仕様.md)
+* [利用者マニュアル：サイト利用ガイド](./docs/manual/01_サイト利用ガイド.md)
 * [開発メイキング連載 目次](./making/notes/index.md)
 * [ワークスペースルール（GEMINI.md）](./GEMINI.md)

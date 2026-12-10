@@ -92,9 +92,9 @@ describe('schema/wiki', () => {
       title: 'ShinLapedia（万象言海）',
       description: '小説執筆のための設定辞典',
       author: { name: '水城みつは' },
-      base_path: '/shinlapedia/',
+      base_path: '/ShinLapedia/',
     });
-    expect(parsed.base_path).toBe('/shinlapedia/');
+    expect(parsed.base_path).toBe('/ShinLapedia/');
   });
 
   it('前後スラッシュのない base_path を拒否する', () => {

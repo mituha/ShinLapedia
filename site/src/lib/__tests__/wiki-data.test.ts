@@ -6,7 +6,7 @@ const dummyWiki = {
   subtitle: '',
   description: 'テスト用 Wiki',
   author: { name: '水城みつは', description: '' },
-  base_path: '/shinlapedia/',
+  base_path: '/ShinLapedia/',
 };
 
 function makeEntry(overrides: Partial<RawWikiEntry['frontmatter']> & { id: string; lemma: string }, body = ''): RawWikiEntry {

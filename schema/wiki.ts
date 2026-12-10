@@ -15,9 +15,9 @@ export const wikiConfigSchema = z.object({
     .string()
     .min(1)
     .refine((v) => v.startsWith('/') && v.endsWith('/'), {
-      message: 'base_path は先頭と末尾を "/" で囲んでください（例: /shinlapedia/）',
+      message: 'base_path は先頭と末尾を "/" で囲んでください（例: /ShinLapedia/）',
     })
-    .default('/shinlapedia/'),
+    .default('/ShinLapedia/'),
 });
 
 export type WikiConfig = z.infer<typeof wikiConfigSchema>;

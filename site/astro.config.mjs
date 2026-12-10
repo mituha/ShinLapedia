@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   site: 'https://mituha.github.io',
-  base: '/shinlapedia/',
+  base: '/ShinLapedia/',
   output: 'static',
   integrations: [react()],
 });
