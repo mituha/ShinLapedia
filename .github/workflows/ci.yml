@@ -22,6 +22,22 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Guard AI task branch paths (content/, data/names/, reports/ only)
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'ai/')
+        run: |
+          CHANGED_FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          echo "Changed files on AI branch:"
+          echo "$CHANGED_FILES"
+          INVALID=$(echo "$CHANGED_FILES" | grep -vE '^(content/|data/names/|reports/)' || true)
+          if [ -n "$INVALID" ]; then
+            echo "::error::AI task branch modified forbidden paths:"
+            echo "$INVALID"
+            exit 1
+          fi
+          echo "AI branch path guard passed."
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

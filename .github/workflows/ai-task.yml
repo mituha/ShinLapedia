@@ -1,0 +1,138 @@
+name: AI Task
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "実行する AI タスク"
+        required: true
+        default: "add-entries"
+        type: choice
+        options:
+          - add-entries
+          - add-names
+          - maintain-names
+      max_items:
+        description: "今回の生成・更新件数上限（tasks/ の上限以内）"
+        required: false
+        default: "3"
+        type: string
+  # 初回の手動テスト（workflow_dispatch）で動作確認できたら、以下の schedule を有効化してください。
+  # schedule:
+  #   - cron: "0 0 * * 0" # 毎週日曜 00:00 UTC (09:00 JST)
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: "ai-task-${{ github.event.inputs.task || 'add-entries' }}"
+  cancel-in-progress: false
+
+jobs:
+  run-ai-task:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check GEMINI_API_KEY secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY が GitHub Secrets に設定されていません。Settings > Secrets and variables > Actions で登録してください。"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix site ci
+
+      - name: Create working branch
+        id: branch
+        env:
+          TASK_NAME: ${{ github.event.inputs.task || 'add-entries' }}
+        run: |
+          DATE_STR=$(date -u +"%Y-%m-%d")
+          BRANCH_NAME="ai/${TASK_NAME}-${DATE_STR}"
+          if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+            BRANCH_NAME="${BRANCH_NAME}-$(date -u +"%H%M")"
+          fi
+          git checkout -b "$BRANCH_NAME"
+          echo "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
+          echo "date_str=$DATE_STR" >> "$GITHUB_OUTPUT"
+
+      - name: Run Gemini CLI headless task
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TASK_NAME: ${{ github.event.inputs.task || 'add-entries' }}
+          MAX_ITEMS: ${{ github.event.inputs.max_items || '3' }}
+          DATE_STR: ${{ steps.branch.outputs.date_str }}
+        run: |
+          PROMPT=$(cat <<EOF
+          リポジトリ内の tasks/README.md と tasks/${TASK_NAME}.md を最初に読み込み、全ルールを厳守してタスクを実行してください。
+          - 変更してよいのは content/・data/names/・reports/ のみ（site/・schema/・scripts/・.github/ には一切触れないこと）。
+          - 今回の件数上限は最大 ${MAX_ITEMS} 件とする。
+          - 新規追加データは必ず status: draft にすること。
+          - 実行レポートを reports/${DATE_STR}_${TASK_NAME}.md に作成すること（既存なら連番付与）。
+          - git commit や git push は行わず、ファイル作成・編集と検証確認までを行うこと。
+          EOF
+          )
+          npx --yes @google/gemini-cli --yolo -p "$PROMPT"
+
+      - name: Guard modified paths (content/, data/names/, reports/ only)
+        run: |
+          CHANGED=$(git status --porcelain | awk '{print $2}')
+          if [ -z "$CHANGED" ]; then
+            echo "変更ファイルがありません。PR 作成をスキップします。"
+            echo "has_changes=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "Changed files:"
+          echo "$CHANGED"
+          INVALID=$(echo "$CHANGED" | grep -vE '^(content/|data/names/|reports/)' || true)
+          if [ -n "$INVALID" ]; then
+            echo "::error::AI タスクが許可外パスを変更しました:"
+            echo "$INVALID"
+            exit 1
+          fi
+          echo "has_changes=true" >> "$GITHUB_ENV"
+
+      - name: Validate, test, and build
+        if: env.has_changes == 'true'
+        run: |
+          npm run validate
+          npm test
+          npm --prefix site run build
+
+      - name: Commit, push, and open Pull Request
+        if: env.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ steps.branch.outputs.branch_name }}
+          TASK_NAME: ${{ github.event.inputs.task || 'add-entries' }}
+          DATE_STR: ${{ steps.branch.outputs.date_str }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/ data/names/ reports/
+          git commit -m "chore(ai): ${TASK_NAME} 定期実行結果を追加 (${DATE_STR})"
+          git push -u origin "$BRANCH_NAME"
+          gh pr create \
+            --base main \
+            --head "$BRANCH_NAME" \
+            --title "AI Task (${TASK_NAME}): ${DATE_STR}" \
+            --body "自動実行ワークフロー（\`${TASK_NAME}\`）による下書きデータ追加 PR です。\`reports/\` の実行レポートと CI 結果を確認のうえレビューしてください。"
