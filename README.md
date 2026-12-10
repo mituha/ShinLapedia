@@ -61,8 +61,9 @@ npm run dev
 
 ```powershell
 # リポジトリルートで実行
-npm run validate    # content/wiki.yaml・全記事の Zod スキーマ・重複・画像検証
+npm run validate    # content/wiki.yaml・全記事・名前データの Zod スキーマ・重複・画像検証
 npm run stats       # 記事数・カテゴリ分布・被リンク上位・未作成リンク優先キュー集計
+npm run promote -- --list  # draft 状態の Wiki 記事・名前データ一覧表示（昇格補助）
 npm run typecheck   # schema/・scripts/ の型チェック
 npm test            # 全ユニットテスト（ルート + site コア）
 
@@ -83,6 +84,7 @@ npm test            # site コアロジックのユニットテスト
   * [04_人名地名データとジェネレーター仕様](./docs/dev/04_人名地名データとジェネレーター仕様.md)
   * [05_ビルド・CI・GitHubPages公開仕様](./docs/dev/05_ビルド・CI・GitHubPages公開仕様.md)
   * [06_AIタスク運用仕様](./docs/dev/06_AIタスク運用仕様.md)
+  * [07_AI自動生成・定期実行運用ガイド](./docs/dev/07_AI自動生成・定期実行運用ガイド.md)
 * [AI タスク手順書（tasks/README.md）](./tasks/README.md)
 * [利用者マニュアル：サイト利用ガイド](./docs/manual/01_サイト利用ガイド.md)
 * [利用者マニュアル：名前ジェネレーター利用ガイド](./docs/manual/02_名前ジェネレーター利用ガイド.md)
