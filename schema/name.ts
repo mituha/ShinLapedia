@@ -1,0 +1,97 @@
+import { z } from 'zod';
+
+export const NAME_KINDS = ['surname', 'given_name', 'place'] as const;
+export type NameKind = (typeof NAME_KINDS)[number];
+
+export const NAME_GENDERS = ['male', 'female', 'neutral'] as const;
+export type NameGender = (typeof NAME_GENDERS)[number];
+
+export const NAME_GENDER_LABELS: Record<NameGender, string> = {
+  male: '男性',
+  female: '女性',
+  neutral: '中性',
+};
+
+export const PLACE_TYPES = [
+  'city',
+  'district',
+  'station',
+  'nature',
+  'facility',
+  'region',
+] as const;
+export type PlaceType = (typeof PLACE_TYPES)[number];
+
+export const PLACE_TYPE_LABELS: Record<PlaceType, string> = {
+  city: '都市・市区町村',
+  district: '町・地区',
+  station: '駅・交通',
+  nature: '自然・地形',
+  facility: '施設・ランドマーク',
+  region: '架空県・地方',
+};
+
+export const NAME_CULTURES = ['ja-modern'] as const;
+export type NameCulture = (typeof NAME_CULTURES)[number];
+
+/**
+ * data/names/tags.yaml スキーマ（統制タグ定義）
+ */
+export const nameTagDefinitionSchema = z.object({
+  name: z.string().min(1),
+  group: z.string().min(1),
+  description: z.string().min(1),
+});
+
+export const nameTagsConfigSchema = z.object({
+  tags: z.array(nameTagDefinitionSchema).min(1),
+});
+
+export type NameTagDefinition = z.infer<typeof nameTagDefinitionSchema>;
+export type NameTagsConfig = z.infer<typeof nameTagsConfigSchema>;
+
+const baseNameFields = {
+  id: z
+    .string()
+    .regex(/^[a-z]{2}-\d{3,}$/, 'id は "sn-001" / "gn-001" / "pl-001" 形式で指定してください'),
+  text: z
+    .string()
+    .min(1, 'text は必須です')
+    .refine((v) => v === v.normalize('NFC').trim(), 'text は NFC 正規化済み・前後空白なしにしてください'),
+  reading: z
+    .string()
+    .min(1, 'reading は必須です')
+    .regex(/^[\u3041-\u3096ー]+$/, 'reading はひらがな（長音含む）で指定してください'),
+  culture: z.enum(NAME_CULTURES).default('ja-modern'),
+  tags: z.array(z.string().min(1)).min(1, 'tags は 1 つ以上指定してください'),
+  note: z.string().optional().default(''),
+  status: z.enum(['published', 'draft']).default('published'),
+};
+
+export const surnameRecordSchema = z.object({
+  ...baseNameFields,
+  kind: z.literal('surname'),
+});
+
+export const givenNameRecordSchema = z.object({
+  ...baseNameFields,
+  kind: z.literal('given_name'),
+  gender: z.enum(NAME_GENDERS),
+});
+
+export const placeRecordSchema = z.object({
+  ...baseNameFields,
+  kind: z.literal('place'),
+  place_type: z.enum(PLACE_TYPES),
+});
+
+export const nameRecordSchema = z.discriminatedUnion('kind', [
+  surnameRecordSchema,
+  givenNameRecordSchema,
+  placeRecordSchema,
+]);
+
+export type SurnameRecord = z.infer<typeof surnameRecordSchema>;
+export type GivenNameRecord = z.infer<typeof givenNameRecordSchema>;
+export type PlaceRecord = z.infer<typeof placeRecordSchema>;
+export type NameRecord = z.infer<typeof nameRecordSchema>;

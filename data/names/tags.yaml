@@ -1,0 +1,72 @@
+tags:
+  # 印象・雰囲気（10種）
+  - name: 古風
+    group: 印象・雰囲気
+    description: 伝統的・和風古典の趣がある響きや表記
+  - name: 現代的
+    group: 印象・雰囲気
+    description: 現代日本の日常や青春小説に自然に馴染む印象
+  - name: 知的
+    group: 印象・雰囲気
+    description: 冷静・理知的・研究者や秀才に似合う響き
+  - name: 凛々しい
+    group: 印象・雰囲気
+    description: 芯の強さ・誠実さ・端正さを感じさせる印象
+  - name: 穏やか
+    group: 印象・雰囲気
+    description: 柔らかく親しみやすい・優しい雰囲気
+  - name: 華やか
+    group: 印象・雰囲気
+    description: 目を惹く美しさ・明るさ・存在感のある印象
+  - name: ミステリアス
+    group: 印象・雰囲気
+    description: 影や謎めいた気配・非日常を帯びた響き
+  - name: 庶民的
+    group: 印象・雰囲気
+    description: 身近で生活感があり等身大の人物・街並みに合う
+  - name: 名家
+    group: 印象・雰囲気
+    description: 旧家・財閥・由緒ある家柄を感じさせる表記
+  - name: 都会的
+    group: 印象・雰囲気
+    description: 洗練された都市・モダンな印象
+
+  # 自然・情景（6種）
+  - name: 自然
+    group: 自然・情景
+    description: 森林・風・光・大地など自然界を想起させる要素
+  - name: 季節
+    group: 自然・情景
+    description: 春夏秋冬や移ろう季節感を含む表記
+  - name: 水辺
+    group: 自然・情景
+    description: 川・湖・泉・雨など水にまつわる情景
+  - name: 山間
+    group: 自然・情景
+    description: 山・峠・渓谷・高原など山の情景
+  - name: 海辺
+    group: 自然・情景
+    description: 海・湾・港・潮風など海沿いの情景
+  - name: 星・空
+    group: 自然・情景
+    description: 空・雲・星・月・夜明けなど天体のモチーフ
+
+  # 舞台・モチーフ（6種）
+  - name: 花・植物
+    group: 舞台・モチーフ
+    description: 花木・草葉・実りなど植物のモチーフ
+  - name: 歴史
+    group: 舞台・モチーフ
+    description: 城下町・宿場・旧跡など歴史的背景を感じさせる
+  - name: 伝承
+    group: 舞台・モチーフ
+    description: 神社・祭祀・怪異・伝承に縁のある響き
+  - name: 学園
+    group: 舞台・モチーフ
+    description: 学園小説・青春群像劇の舞台や生徒に似合う
+  - name: 繁華街
+    group: 舞台・モチーフ
+    description: 商業地区・駅前・ネオンなど賑わいのある都市空間
+  - name: 静寂
+    group: 舞台・モチーフ
+    description: 静けさ・隠れ里・夜の書斎のような落ち着いた空気感

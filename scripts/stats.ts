@@ -1,5 +1,7 @@
 import { isAiSource, normalizeEntryId } from '../schema/entry.js';
+import { NAME_GENDER_LABELS, PLACE_TYPE_LABELS } from '../schema/name.js';
 import { loadAllEntries } from './lib/content-loader.js';
+import { loadAndValidateNameData } from './lib/name-loader.js';
 
 function sortCountMap(map: Map<string, number>, limit?: number): [string, number][] {
   const sorted = [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
@@ -91,6 +93,36 @@ async function main() {
   console.log(`\n[未作成リンク（AI 生成キュー）総数: ${missingLinkCounts.size} 件 / 上位 20]`);
   for (const [target, count] of sortCountMap(missingLinkCounts, 20)) {
     console.log(`  - ${target}: ${count} 記事から参照`);
+  }
+
+  // 人名・地名データ統計
+  const nameData = await loadAndValidateNameData(rootDir);
+  const surnames = nameData.records.filter((r) => r.kind === 'surname');
+  const givenNames = nameData.records.filter((r) => r.kind === 'given_name');
+  const places = nameData.records.filter((r) => r.kind === 'place');
+
+  const genderCounts = new Map<string, number>();
+  for (const g of givenNames) {
+    const label = NAME_GENDER_LABELS[g.gender];
+    genderCounts.set(label, (genderCounts.get(label) ?? 0) + 1);
+  }
+  const placeTypeCounts = new Map<string, number>();
+  for (const p of places) {
+    const label = PLACE_TYPE_LABELS[p.place_type];
+    placeTypeCounts.set(label, (placeTypeCounts.get(label) ?? 0) + 1);
+  }
+
+  console.log('\n=== 人名・地名データ統計 ===');
+  console.log(
+    `総数: ${nameData.records.length} 件 (姓 ${surnames.length} / 名 ${givenNames.length} / 地名 ${places.length} / 統制タグ ${nameData.tagsConfig?.tags.length ?? 0} 種)`,
+  );
+  console.log('[名の性別分布]');
+  for (const [label, count] of sortCountMap(genderCounts)) {
+    console.log(`  - ${label}: ${count} 件`);
+  }
+  console.log('[地名の種別分布]');
+  for (const [label, count] of sortCountMap(placeTypeCounts)) {
+    console.log(`  - ${label}: ${count} 件`);
   }
 }
 

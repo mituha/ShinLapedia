@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeEntryId } from '../schema/entry.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
+import { loadAndValidateNameData } from './lib/name-loader.js';
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {
@@ -100,7 +101,19 @@ async function main() {
     }
   }
 
-  // 5. 結果サマリー出力
+  // 5. 人名・地名データ（data/names/）の検証
+  const nameResult = await loadAndValidateNameData(rootDir);
+  for (const err of nameResult.errors) {
+    errors.push(err);
+  }
+  const surnameCount = nameResult.records.filter((r) => r.kind === 'surname').length;
+  const givenCount = nameResult.records.filter((r) => r.kind === 'given_name').length;
+  const placeCount = nameResult.records.filter((r) => r.kind === 'place').length;
+  console.log(
+    `✓ 名前データ検証対象: ${nameResult.records.length} 件 (姓 ${surnameCount} / 名 ${givenCount} / 地名 ${placeCount} / 統制タグ ${nameResult.tagsConfig?.tags.length ?? 0} 種)`,
+  );
+
+  // 6. 結果サマリー出力
   console.log(
     `✓ 記事検証対象: ${entries.length} 件 / 内部リンク延べ ${totalLinks} 件 / 未作成リンク（生成キュー）: ${missingLinkSet.size} 件`,
   );
