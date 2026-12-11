@@ -216,3 +216,4 @@
 {"id":"gn-216","kind":"given_name","text":"白","reading":"しろ","gender":"male","culture":"ja-modern","tags":["静寂","ミステリアス"],"note":"色の名をそのまま付けた白髪の少年に似合う名。短編集『迷宮絶滅危惧種探索者記』の真神白の名","status":"published"}
 {"id":"gn-217","kind":"given_name","text":"六巳","reading":"むつみ","gender":"male","culture":"ja-modern","tags":["ミステリアス","現代的"],"note":"蛇の干支「巳」を含む珍しい名。短編『ヰ エッグゐケットゥÐデュエル ヰ』の蟒蛇六巳の名","status":"published"}
 {"id":"gn-218","kind":"given_name","text":"わん太","reading":"わんた","gender":"male","culture":"ja-modern","tags":["穏やか","現代的"],"note":"犬の鳴き声を含む愛らしい名。ぬいぐるみ系VTuber・猫乃わん太の名","status":"published"}
+{"id":"gn-219","kind":"given_name","text":"アリウス","reading":"ありうす","gender":"male","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮"],"note":"異世界の村で育った少年に似合う名。短編『エデン育ちの探索者』の主人公","status":"published"}
