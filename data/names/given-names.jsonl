@@ -120,3 +120,4 @@
 {"id":"gn-120","kind":"given_name","text":"綴","reading":"つづり","culture":"ja-modern","gender":"neutral","tags":["知的","静寂"],"note":"言葉を紡ぐ雰囲気を持つ創作向けの名","status":"published"}
 {"id":"gn-121","kind":"given_name","text":"柚月","reading":"ゆづき","culture":"ja-modern","gender":"female","tags":["季節","華やか"],"note":"冬の柚子の香りと月の明るさを重ねた、凛とした印象","status":"published"}
 {"id":"gn-122","kind":"given_name","text":"燈","reading":"あかり","culture":"ja-modern","gender":"neutral","tags":["静寂","古風"],"note":"夜道にともる小さな灯りのような、温かく芯のある印象","status":"published"}
+{"id":"gn-123","kind":"given_name","text":"彩花","reading":"さいか","culture":"ja-modern","gender":"female","tags":["花・植物","華やか"],"note":"色鮮やかに咲く花のような、明るい印象","status":"published"}
