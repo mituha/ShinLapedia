@@ -99,3 +99,6 @@
 {"id":"sn-099","kind":"surname","text":"宵宮","reading":"よいみや","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"祭りの前夜のような情緒がある","status":"published"}
 {"id":"sn-100","kind":"surname","text":"澄川","reading":"すみかわ","culture":"ja-modern","tags":["水辺","静寂"],"note":"清らかで静かな印象","status":"published"}
 {"id":"sn-101","kind":"surname","text":"栗森","reading":"くりもり","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗の木立に囲まれた里山を思わせる、温かみのある響き","status":"published"}
+{"id":"sn-102","kind":"surname","text":"真神","reading":"まがみ","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"神に連なる由緒を思わせる、重みのある響き","status":"published"}
+{"id":"sn-103","kind":"surname","text":"黒瀬","reading":"くろせ","culture":"ja-modern","tags":["水辺","ミステリアス"],"note":"深い淵の流れを思わせる、影のある響き","status":"published"}
+{"id":"sn-104","kind":"surname","text":"冬木","reading":"ふゆき","culture":"ja-modern","tags":["季節","静寂"],"note":"冬の木立の静けさを思わせる、凛とした響き","status":"published"}

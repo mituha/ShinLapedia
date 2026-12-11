@@ -60,3 +60,4 @@
 {"id":"pl-060","kind":"place","text":"星野広域圏","reading":"ほしのこういきけん","culture":"ja-modern","place_type":"region","tags":["都会的","星・空"],"note":"複数の学園都市が連なる都市圏","status":"published"}
 {"id":"pl-061","kind":"place","text":"栗坂町","reading":"くりさかちょう","culture":"ja-modern","place_type":"district","tags":["庶民的","自然"],"note":"栗の木が並ぶ坂道沿いの、商店街のある住宅地区","status":"published"}
 {"id":"pl-062","kind":"place","text":"月見台駅","reading":"つきみだいえき","culture":"ja-modern","place_type":"station","tags":["星・空","学園"],"note":"高台から月が見える、通学路の最寄り駅","status":"published"}
+{"id":"pl-063","kind":"place","text":"星屑町","reading":"ほしくずまち","culture":"ja-modern","place_type":"district","tags":["星・空","穏やか"],"note":"夜空の星屑が降るような、静かな住宅地区","status":"published"}
