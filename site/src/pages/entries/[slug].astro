@@ -6,38 +6,64 @@ import {
   normalizeEntryId,
 } from '../../../../schema/entry.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RedirectLayout from '../../layouts/RedirectLayout.astro';
 import { renderEntryMarkdown } from '../../lib/markdown.js';
 import { categoryUrl, entryUrl, homeUrl, tagUrl } from '../../lib/paths.js';
-import { loadWikiData, type WikiEntry } from '../../lib/wiki-data.js';
+import {
+  collectSynonymRedirects,
+  loadWikiData,
+  type SynonymRedirect,
+  type WikiEntry,
+} from '../../lib/wiki-data.js';
 
 export async function getStaticPaths() {
   const data = await loadWikiData();
-  return data.entries.map((entry) => ({
+  const entryPaths = data.entries.map((entry) => ({
     params: { slug: entry.frontmatter.id },
-    props: { entry },
+    props: { entry, redirect: null as SynonymRedirect | null },
   }));
+
+  const redirectPaths = collectSynonymRedirects(data.entries, data.publishedIds).map((redirect) => ({
+    params: { slug: redirect.synonymSlug },
+    props: { entry: null as WikiEntry | null, redirect },
+  }));
+
+  return [...entryPaths, ...redirectPaths];
 }
 
 interface Props {
-  entry: WikiEntry;
+  entry: WikiEntry | null;
+  redirect: SynonymRedirect | null;
 }
 
-const { entry } = Astro.props;
+const { entry, redirect } = Astro.props;
 const { wiki, publishedIds } = await loadWikiData();
-const fm = entry.frontmatter;
 
-const bodyHtml = renderEntryMarkdown(entry.body, {
-  lemma: fm.lemma,
-  publishedIds,
-  basePath: wiki.base_path,
-});
+const fm = entry?.frontmatter ?? null;
+const bodyHtml =
+  entry && fm
+    ? renderEntryMarkdown(entry.body, {
+        lemma: fm.lemma,
+        publishedIds,
+        basePath: wiki.base_path,
+      })
+    : '';
 
-const allSources = getEntrySources(fm);
+const allSources = fm ? getEntrySources(fm) : [];
 const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
-const authorLabel = fm.author ? ENTRY_AUTHOR_LABELS[fm.author] : null;
+const authorLabel = fm?.author ? ENTRY_AUTHOR_LABELS[fm.author] : null;
+const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path) : '';
 ---
 
+{redirect ? (
+  <RedirectLayout
+    synonymSlug={redirect.synonymSlug}
+    targetLemma={redirect.targetLemma}
+    targetUrl={redirectTargetUrl}
+    siteTitle={wiki.title}
+  />
+) : entry && fm ? (
 <BaseLayout wiki={wiki} pageTitle={fm.lemma}>
   <nav class="breadcrumb" aria-label="パンくずリスト">
     <a href={homeUrl(wiki.base_path)}>トップ</a>
@@ -196,3 +222,4 @@ const authorLabel = fm.author ? ENTRY_AUTHOR_LABELS[fm.author] : null;
     </aside>
   </article>
 </BaseLayout>
+) : null}

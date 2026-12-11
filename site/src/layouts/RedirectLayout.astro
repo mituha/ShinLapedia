@@ -1,0 +1,27 @@
+---
+interface Props {
+  synonymSlug: string;
+  targetLemma: string;
+  targetUrl: string;
+  siteTitle: string;
+}
+
+const { synonymSlug, targetLemma, targetUrl, siteTitle } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${targetUrl}`} />
+    <link rel="canonical" href={targetUrl} />
+    <title>{synonymSlug} → {targetLemma} | {siteTitle}</title>
+  </head>
+  <body>
+    <p>
+      「{synonymSlug}」は <a href={targetUrl}>{targetLemma}</a> へ移動しました。
+    </p>
+  </body>
+</html>

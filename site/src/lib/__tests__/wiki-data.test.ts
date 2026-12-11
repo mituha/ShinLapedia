@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWikiIndex, type RawWikiEntry } from '../wiki-data.js';
+import { buildWikiIndex, collectSynonymRedirects, type RawWikiEntry } from '../wiki-data.js';
 
 const dummyWiki = {
   title: 'ShinLapedia（万象言海）',
@@ -54,5 +54,26 @@ describe('site/src/lib/wiki-data', () => {
 
     // 未作成（および draft 対象）リンクが missingLinks に集計される
     expect(data.missingLinks.map((m) => m.target)).toEqual(['下書き記事', '迷宮']);
+  });
+
+  it('collectSynonymRedirects は既存記事 ID と衝突する synonym を除外し、安全な別名のみリダイレクト対象にする', () => {
+    const data = buildWikiIndex(dummyWiki, [
+      makeEntry({ id: '迷宮核', lemma: '迷宮核', reading: 'めいきゅうかく' }),
+      makeEntry({
+        id: 'ダンジョンコア',
+        lemma: 'ダンジョンコア',
+        reading: 'だんじょんこあ',
+        synonyms: ['迷宮核', '迷宮の核', '不正/スラッシュ'],
+      }),
+    ]);
+
+    const redirects = collectSynonymRedirects(data.entries, data.publishedIds);
+    expect(redirects).toEqual([
+      {
+        synonymSlug: '迷宮の核',
+        targetId: 'ダンジョンコア',
+        targetLemma: 'ダンジョンコア',
+      },
+    ]);
   });
 });

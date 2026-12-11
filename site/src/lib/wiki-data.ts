@@ -5,6 +5,7 @@ import matter from 'gray-matter';
 import YAML from 'yaml';
 import {
   entryFrontmatterSchema,
+  FORBIDDEN_ID_CHARS_REGEX,
   getEntrySources,
   isAiSource,
   normalizeEntryId,
@@ -185,6 +186,47 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
     publishedIds,
     missingLinks,
   };
+}
+
+export interface SynonymRedirect {
+  synonymSlug: string;
+  targetId: string;
+  targetLemma: string;
+}
+
+/**
+ * 公開記事の synonyms から、既存記事 ID と衝突せず URL 安全なリダイレクト一覧を収集する
+ */
+export function collectSynonymRedirects(
+  entries: Pick<WikiEntry, 'frontmatter'>[],
+  publishedIds: ReadonlySet<string>,
+): SynonymRedirect[] {
+  const occupiedLower = new Set<string>();
+  for (const id of publishedIds) {
+    occupiedLower.add(id.normalize('NFC').toLowerCase());
+  }
+
+  const redirects: SynonymRedirect[] = [];
+  for (const entry of entries) {
+    const targetId = entry.frontmatter.id;
+    const targetLemma = entry.frontmatter.lemma;
+    for (const rawSyn of entry.frontmatter.synonyms) {
+      const syn = rawSyn.normalize('NFC').trim();
+      if (!syn) continue;
+      if (FORBIDDEN_ID_CHARS_REGEX.test(syn)) continue;
+      if (syn === '.' || syn === '..') continue;
+      const lower = syn.toLowerCase();
+      if (occupiedLower.has(lower)) continue;
+      occupiedLower.add(lower);
+      redirects.push({
+        synonymSlug: syn,
+        targetId,
+        targetLemma,
+      });
+    }
+  }
+
+  return redirects;
 }
 
 let cachedData: Promise<WikiSiteData> | null = null;
