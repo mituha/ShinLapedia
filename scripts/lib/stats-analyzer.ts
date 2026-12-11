@@ -22,6 +22,28 @@ export interface MissingLinkAliasCandidate extends MissingLinkStat {
   }>;
 }
 
+export interface NameWikiLinkStats {
+  unlinkedNames: Array<{
+    id: string;
+    kind: 'surname' | 'given_name';
+    text: string;
+    reading: string;
+    culture: string;
+  }>;
+  unlinkedPersonEntries: Array<{
+    id: string;
+    lemma: string;
+    reading: string;
+  }>;
+  readingLinkCandidates: Array<{
+    nameId: string;
+    kind: 'surname' | 'given_name';
+    text: string;
+    reading: string;
+    matchedEntries: Array<{ id: string; lemma: string }>;
+  }>;
+}
+
 export interface WorkspaceStatsJson {
   entries: {
     total: number;
@@ -47,6 +69,7 @@ export interface WorkspaceStatsJson {
       affixes: number;
     };
   };
+  nameWikiLinks: NameWikiLinkStats;
 }
 
 export interface AnalyzedStats {
@@ -220,6 +243,63 @@ export function analyzeWorkspaceStats(
     placeTypeCounts.set(label, (placeTypeCounts.get(label) ?? 0) + 1);
   }
 
+  // 名前⇔記事の未連携一覧と読み一致連携候補（表示には使わず参考情報のみ）
+  const personNameRecords = [...surnames, ...givenNames];
+  const personNameTexts = new Set(personNameRecords.map((r) => normalizeEntryId(r.text)));
+
+  const unlinkedNames: NameWikiLinkStats['unlinkedNames'] = [];
+  const readingLinkCandidates: NameWikiLinkStats['readingLinkCandidates'] = [];
+
+  for (const rec of personNameRecords) {
+    const normText = normalizeEntryId(rec.text);
+    const exactLinked =
+      existingIds.has(normText) ||
+      existingLemmas.has(normText) ||
+      synonymIndex.has(normText);
+
+    if (!exactLinked) {
+      unlinkedNames.push({
+        id: rec.id,
+        kind: rec.kind,
+        text: rec.text,
+        reading: rec.reading,
+        culture: rec.culture,
+      });
+
+      const readHits = readingIndex.get(normalizeForMatch(rec.reading)) ?? [];
+      if (readHits.length > 0) {
+        readingLinkCandidates.push({
+          nameId: rec.id,
+          kind: rec.kind,
+          text: rec.text,
+          reading: rec.reading,
+          matchedEntries: readHits,
+        });
+      }
+    }
+  }
+
+  const unlinkedPersonEntries: NameWikiLinkStats['unlinkedPersonEntries'] = [];
+  for (const e of entries) {
+    const fm = e.frontmatter;
+    if (fm.category !== '人物') continue;
+    const parts = [
+      fm.id,
+      fm.lemma,
+      ...fm.synonyms,
+      ...fm.lemma.split(/[・\s　]+/).filter(Boolean),
+    ].map((s) => normalizeEntryId(s));
+
+    const hasNameMatch = parts.some((p) => personNameTexts.has(p));
+    if (!hasNameMatch) {
+      unlinkedPersonEntries.push({
+        id: fm.id,
+        lemma: fm.lemma,
+        reading: fm.reading,
+      });
+    }
+  }
+
   return {
     json: {
       entries: {
@@ -249,6 +329,11 @@ export function analyzeWorkspaceStats(
               },
             }
           : {}),
+      },
+      nameWikiLinks: {
+        unlinkedNames,
+        unlinkedPersonEntries,
+        readingLinkCandidates,
       },
     },
     sourceCounts,

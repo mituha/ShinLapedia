@@ -100,6 +100,27 @@ async function main() {
   for (const [label, count] of Object.entries(json.names.byPlaceType)) {
     console.log(`  - ${label}: ${count} 件`);
   }
+
+  console.log('\n=== 名前⇔記事 連携状況 ===');
+  console.log(
+    `未連携の人名データ（記事なし姓・名）: ${json.nameWikiLinks.unlinkedNames.length} 件`,
+  );
+  console.log(
+    `未連携の人物記事（名前データなし）: ${json.nameWikiLinks.unlinkedPersonEntries.length} 件`,
+  );
+  for (const p of json.nameWikiLinks.unlinkedPersonEntries.slice(0, 15)) {
+    console.log(`  - ${p.id} (${p.reading || '読み未設定'})`);
+  }
+  if (json.nameWikiLinks.readingLinkCandidates.length > 0) {
+    console.log(
+      `読み一致による連携候補（参考のみ・表示非使用）: ${json.nameWikiLinks.readingLinkCandidates.length} 件`,
+    );
+    for (const c of json.nameWikiLinks.readingLinkCandidates.slice(0, 10)) {
+      console.log(
+        `  - ${c.text}（${c.reading}） -> ${c.matchedEntries.map((m) => m.id).join(', ')}`,
+      );
+    }
+  }
 }
 
 main().catch((err) => {

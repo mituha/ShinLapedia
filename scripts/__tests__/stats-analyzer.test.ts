@@ -82,4 +82,50 @@ describe('scripts/lib/stats-analyzer', () => {
       matchedBy: 'reading',
     });
   });
+
+  it('名前⇔記事の未連携一覧と読み一致連携候補を算出できる', () => {
+    const entries: LoadedEntry[] = [
+      makeEntry({
+        id: '真神',
+        reading: 'まがみ',
+        category: '概念',
+        synonyms: ['真神家'],
+      }),
+      makeEntry({
+        id: '未登録太郎',
+        reading: 'みとうろくたろう',
+        category: '人物',
+      }),
+    ];
+    const names = [
+      {
+        id: 'sn-102',
+        kind: 'surname' as const,
+        text: '真神',
+        reading: 'まがみ',
+        culture: 'ja-modern' as const,
+        tags: ['伝承'],
+        note: '',
+        status: 'published' as const,
+      },
+      {
+        id: 'sn-200',
+        kind: 'surname' as const,
+        text: '魔神',
+        reading: 'まがみ',
+        culture: 'ja-modern' as const,
+        tags: ['伝承'],
+        note: '',
+        status: 'published' as const,
+      },
+    ];
+
+    const analyzed = analyzeWorkspaceStats(entries, names, 26, null);
+    expect(analyzed.json.nameWikiLinks.unlinkedNames.map((n) => n.id)).toEqual(['sn-200']);
+    expect(analyzed.json.nameWikiLinks.unlinkedPersonEntries.map((p) => p.id)).toEqual([
+      '未登録太郎',
+    ]);
+    expect(analyzed.json.nameWikiLinks.readingLinkCandidates).toHaveLength(1);
+    expect(analyzed.json.nameWikiLinks.readingLinkCandidates[0]?.matchedEntries[0]?.id).toBe('真神');
+  });
 });
