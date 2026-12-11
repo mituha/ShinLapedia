@@ -9,6 +9,7 @@
     "stats": "tsx scripts/stats.ts",
     "import": "tsx scripts/import.ts",
     "promote": "tsx scripts/promote-draft.ts",
+    "report": "tsx scripts/create-report.ts",
     "submit": "tsx scripts/submit.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
