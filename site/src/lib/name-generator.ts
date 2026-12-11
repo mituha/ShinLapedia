@@ -1,12 +1,19 @@
 import type {
   GivenNameRecord,
+  NameCulture,
   NameGender,
   NameRecord,
+  PlaceAffix,
+  PlacePartsConfig,
   PlaceRecord,
+  PlaceStem,
   PlaceType,
   SurnameRecord,
 } from '../../../schema/name.js';
 import type { NameDataset } from './name-data.js';
+
+export type PersonCultureFilter = NameCulture | 'all' | 'ja-western-mix';
+export type PlaceCultureFilter = NameCulture | 'all';
 
 export interface PersonCandidate {
   surname: SurnameRecord;
@@ -14,13 +21,25 @@ export interface PersonCandidate {
 }
 
 export interface PersonFilter {
+  culture?: PersonCultureFilter;
   gender?: NameGender | 'all';
   tags?: string[];
 }
 
 export interface PlaceFilter {
+  culture?: PlaceCultureFilter;
   placeType?: PlaceType | 'all';
   tags?: string[];
+}
+
+export interface ComposedPlaceCandidate {
+  stem: PlaceStem;
+  affix: PlaceAffix;
+  text: string;
+  reading: string;
+  culture: NameCulture;
+  placeType: PlaceType;
+  tags: string[];
 }
 
 function normalizeForSearch(text: string): string {
@@ -35,12 +54,46 @@ function matchesAnyTag(recordTags: string[], selectedTags?: string[]): boolean {
   return selectedTags.some((t) => recordTags.includes(t));
 }
 
-export function filterSurnames(surnames: SurnameRecord[], tags?: string[]): SurnameRecord[] {
-  return surnames.filter((s) => matchesAnyTag(s.tags, tags));
+function isJapaneseCulture(culture: NameCulture): boolean {
+  return culture === 'ja-modern' || culture === 'ja-historical';
+}
+
+export function isWesternFullName(candidate: PersonCandidate): boolean {
+  return (
+    candidate.surname.culture === 'fantasy-western' &&
+    candidate.givenName.culture === 'fantasy-western'
+  );
+}
+
+/**
+ * 漢字を含む表記かどうかを判定（カタカナのみの表記には冗長なルビを振らないため）
+ */
+export function needsRuby(text: string): boolean {
+  return /[\u3400-\u9FFF\uF900-\uFAFF々ヶ〆]/u.test(text);
+}
+
+export function filterSurnames(
+  surnames: SurnameRecord[],
+  tags?: string[],
+  culture?: PersonCultureFilter,
+): SurnameRecord[] {
+  return surnames.filter((s) => {
+    if (culture === 'ja-western-mix') {
+      if (!isJapaneseCulture(s.culture)) return false;
+    } else if (culture && culture !== 'all' && s.culture !== culture) {
+      return false;
+    }
+    return matchesAnyTag(s.tags, tags);
+  });
 }
 
 export function filterGivenNames(givenNames: GivenNameRecord[], filter: PersonFilter): GivenNameRecord[] {
   return givenNames.filter((g) => {
+    if (filter.culture === 'ja-western-mix') {
+      if (g.culture !== 'fantasy-western') return false;
+    } else if (filter.culture && filter.culture !== 'all' && g.culture !== filter.culture) {
+      return false;
+    }
     if (filter.gender && filter.gender !== 'all' && g.gender !== filter.gender) {
       return false;
     }
@@ -50,6 +103,9 @@ export function filterGivenNames(givenNames: GivenNameRecord[], filter: PersonFi
 
 export function filterPlaces(places: PlaceRecord[], filter: PlaceFilter): PlaceRecord[] {
   return places.filter((p) => {
+    if (filter.culture && filter.culture !== 'all' && p.culture !== filter.culture) {
+      return false;
+    }
     if (filter.placeType && filter.placeType !== 'all' && p.place_type !== filter.placeType) {
       return false;
     }
@@ -64,7 +120,7 @@ export function pickRandom<T>(items: T[], rng: () => number = Math.random): T | 
 }
 
 /**
- * 姓・名のロック状態を尊重しつつ、人名候補を 1 件生成する
+ * 姓・名のロック状態と文化圏ルールを尊重しつつ、人名候補を 1 件生成する
  */
 export function generatePerson(
   dataset: Pick<NameDataset, 'surnames' | 'givenNames'>,
@@ -76,22 +132,165 @@ export function generatePerson(
     rng?: () => number;
   } = {},
 ): PersonCandidate | null {
-  const { filter = {}, current = null, lockSurname = false, lockGivenName = false, rng = Math.random } =
-    options;
+  const {
+    filter = {},
+    current = null,
+    lockSurname = false,
+    lockGivenName = false,
+    rng = Math.random,
+  } = options;
 
-  const surnamePool = filterSurnames(dataset.surnames, filter.tags);
-  const givenPool = filterGivenNames(dataset.givenNames, filter);
+  const culture = filter.culture ?? 'all';
 
-  // タグ絞り込みで姓プールが空になった場合は全姓へフォールバック（名側だけでタグを満たせるようにする）
-  const effectiveSurnames = surnamePool.length > 0 ? surnamePool : dataset.surnames;
+  // 名ロック中で姓を振り直す場合、all モードでは既存名の文化圏に合わせる
+  if (lockGivenName && !lockSurname && current && culture === 'all') {
+    const targetCulture = current.givenName.culture;
+    const sameCultureSurnames = filterSurnames(dataset.surnames, filter.tags, targetCulture);
+    const fallbackSurnames = dataset.surnames.filter((s) => s.culture === targetCulture);
+    const surname = pickRandom(
+      sameCultureSurnames.length > 0 ? sameCultureSurnames : fallbackSurnames,
+      rng,
+    );
+    return surname ? { surname, givenName: current.givenName } : null;
+  }
 
-  const surname =
-    lockSurname && current ? current.surname : pickRandom(effectiveSurnames, rng);
-  const givenName =
-    lockGivenName && current ? current.givenName : pickRandom(givenPool, rng);
+  // 姓の決定
+  let surname: SurnameRecord | null;
+  if (lockSurname && current) {
+    surname = current.surname;
+  } else {
+    const surnamePool = filterSurnames(dataset.surnames, filter.tags, culture);
+    const cultureOnlySurnames = filterSurnames(dataset.surnames, undefined, culture);
+    const effectiveSurnames =
+      surnamePool.length > 0
+        ? surnamePool
+        : cultureOnlySurnames.length > 0
+          ? cultureOnlySurnames
+          : dataset.surnames;
+    surname = pickRandom(effectiveSurnames, rng);
+  }
+  if (!surname) return null;
 
-  if (!surname || !givenName) return null;
+  // 名の決定（culture === 'all' の場合は姓と同じ文化圏から引いて意図しない混在を防ぐ）
+  let givenName: GivenNameRecord | null;
+  if (lockGivenName && current) {
+    givenName = current.givenName;
+  } else {
+    const effectiveGivenCulture: PersonCultureFilter =
+      culture === 'all' ? surname.culture : culture;
+    const givenPool = filterGivenNames(dataset.givenNames, {
+      ...filter,
+      culture: effectiveGivenCulture,
+    });
+    const fallbackGiven =
+      givenPool.length > 0
+        ? givenPool
+        : filterGivenNames(dataset.givenNames, {
+            gender: filter.gender,
+            culture: effectiveGivenCulture,
+          });
+    givenName = pickRandom(fallbackGiven, rng);
+  }
+
+  if (!givenName) return null;
   return { surname, givenName };
+}
+
+/**
+ * 語幹と接辞（接頭辞／接尾辞）を組み合わせて合成地名を 1 件生成する
+ */
+export function composePlace(stem: PlaceStem, affix: PlaceAffix): ComposedPlaceCandidate {
+  const text = affix.position === 'prefix' ? `${affix.text}${stem.text}` : `${stem.text}${affix.text}`;
+  const reading =
+    affix.position === 'prefix' ? `${affix.reading}${stem.reading}` : `${stem.reading}${affix.reading}`;
+  const tags = Array.from(new Set([...stem.tags, ...affix.tags]));
+
+  return {
+    stem,
+    affix,
+    text,
+    reading,
+    culture: stem.culture,
+    placeType: affix.place_type,
+    tags,
+  };
+}
+
+/**
+ * 地名パーツ辞書から語幹ロック・接辞ロックを尊重して合成地名を 1 件生成する
+ */
+export function generateComposedPlace(
+  placeParts: PlacePartsConfig,
+  options: {
+    filter?: PlaceFilter;
+    current?: ComposedPlaceCandidate | null;
+    lockStem?: boolean;
+    lockAffix?: boolean;
+    rng?: () => number;
+  } = {},
+): ComposedPlaceCandidate | null {
+  const {
+    filter = {},
+    current = null,
+    lockStem = false,
+    lockAffix = false,
+    rng = Math.random,
+  } = options;
+
+  const culture = filter.culture ?? 'all';
+
+  const filterStemsBy = (c: PlaceCultureFilter, tags?: string[]) =>
+    placeParts.stems.filter((s) => {
+      if (c !== 'all' && s.culture !== c) return false;
+      return matchesAnyTag(s.tags, tags);
+    });
+
+  const filterAffixesBy = (c: PlaceCultureFilter, placeType?: PlaceType | 'all', tags?: string[]) =>
+    placeParts.affixes.filter((a) => {
+      if (c !== 'all' && a.culture !== c) return false;
+      if (placeType && placeType !== 'all' && a.place_type !== placeType) return false;
+      return matchesAnyTag(a.tags, tags);
+    });
+
+  // 接辞ロック中で語幹を振り直す場合、all モードでは既存接辞と同じ文化圏の語幹から引く
+  if (lockAffix && !lockStem && current && culture === 'all') {
+    const targetCulture = current.affix.culture;
+    const stemPool = filterStemsBy(targetCulture, filter.tags);
+    const fallbackStems = filterStemsBy(targetCulture);
+    const stem = pickRandom(stemPool.length > 0 ? stemPool : fallbackStems, rng);
+    return stem ? composePlace(stem, current.affix) : null;
+  }
+
+  let stem: PlaceStem | null;
+  if (lockStem && current) {
+    stem = current.stem;
+  } else {
+    const stemPool = filterStemsBy(culture, filter.tags);
+    const cultureStems = filterStemsBy(culture);
+    stem = pickRandom(stemPool.length > 0 ? stemPool : cultureStems, rng);
+  }
+  if (!stem) return null;
+
+  let affix: PlaceAffix | null;
+  if (lockAffix && current) {
+    affix = current.affix;
+  } else {
+    const targetCulture: PlaceCultureFilter = culture === 'all' ? stem.culture : culture;
+    const affixPool = filterAffixesBy(targetCulture, filter.placeType, filter.tags);
+    const typeOnlyAffixes = filterAffixesBy(targetCulture, filter.placeType);
+    const cultureAffixes = filterAffixesBy(targetCulture);
+    affix = pickRandom(
+      affixPool.length > 0
+        ? affixPool
+        : typeOnlyAffixes.length > 0
+          ? typeOnlyAffixes
+          : cultureAffixes,
+      rng,
+    );
+  }
+  if (!affix) return null;
+
+  return composePlace(stem, affix);
 }
 
 /**
@@ -101,12 +300,14 @@ export function searchNameRecords(
   dataset: Pick<NameDataset, 'surnames' | 'givenNames' | 'places'>,
   query: string,
   limit = 60,
+  culture: PlaceCultureFilter = 'all',
 ): NameRecord[] {
   const q = normalizeForSearch(query.trim());
   if (!q) return [];
 
   const all: NameRecord[] = [...dataset.surnames, ...dataset.givenNames, ...dataset.places];
   const matched = all.filter((rec) => {
+    if (culture !== 'all' && rec.culture !== culture) return false;
     const haystack = normalizeForSearch(
       `${rec.text} ${rec.reading} ${rec.tags.join(' ')} ${rec.note ?? ''}`,
     );
@@ -120,19 +321,33 @@ export type CopyFormat = 'kakuyomu' | 'plain' | 'reading';
 
 /**
  * カクヨム記法のルビ付き文字列（パイプあり）へ整形する
+ * 漢字を含まないカナ表記には冗長なルビを付けない
  */
 export function formatKakuyomuRuby(text: string, reading: string): string {
-  if (!reading) return text;
+  if (!reading || !needsRuby(text)) return text;
   return `|${text}《${reading}》`;
 }
 
 /**
  * 人名候補のコピー用文字列を整形する（既定: カクヨム記法ルビ）
+ * - 異世界・西洋風同士: 名・姓（中黒区切り）
+ * - 和風系および和風姓×西洋名: 姓 名（半角スペース区切り）
  */
 export function formatPersonCopyText(
   candidate: PersonCandidate,
   format: CopyFormat = 'kakuyomu',
 ): string {
+  if (isWesternFullName(candidate)) {
+    if (format === 'kakuyomu') {
+      return `${formatKakuyomuRuby(candidate.givenName.text, candidate.givenName.reading)}・${formatKakuyomuRuby(candidate.surname.text, candidate.surname.reading)}`;
+    }
+    const full = `${candidate.givenName.text}・${candidate.surname.text}`;
+    if (format === 'reading') {
+      return `${full}（${candidate.givenName.reading}・${candidate.surname.reading}）`;
+    }
+    return full;
+  }
+
   if (format === 'kakuyomu') {
     return `${formatKakuyomuRuby(candidate.surname.text, candidate.surname.reading)} ${formatKakuyomuRuby(candidate.givenName.text, candidate.givenName.reading)}`;
   }
@@ -144,7 +359,7 @@ export function formatPersonCopyText(
 }
 
 /**
- * 地名・単体レコードのコピー用文字列を整形する（既定: カクヨム記法ルビ）
+ * 地名・単体レコード（合成地名含む）のコピー用文字列を整形する（既定: カクヨム記法ルビ）
  */
 export function formatSingleCopyText(
   record: Pick<NameRecord, 'text' | 'reading'>,
@@ -171,13 +386,14 @@ export function findMatchingWikiId(
 }
 
 /**
- * 人名候補（フルネーム・中黒結合・姓・名）と一致する公開 Wiki 記事 ID 一覧を返す
+ * 人名候補（フルネーム・中黒結合［姓名／名姓］・姓・名）と一致する公開 Wiki 記事 ID 一覧を返す
  */
 export function findMatchingWikiIdsForPerson(
   candidate: PersonCandidate,
   wikiEntryIds: ReadonlySet<string>,
 ): string[] {
   const tries = [
+    `${candidate.givenName.text}・${candidate.surname.text}`,
     `${candidate.surname.text}${candidate.givenName.text}`,
     `${candidate.surname.text}・${candidate.givenName.text}`,
     candidate.surname.text,

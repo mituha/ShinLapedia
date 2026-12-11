@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { PlacePartsConfig } from '../../../schema/name.js';
 import {
   filterPlaces,
   findMatchingWikiId,
   findMatchingWikiIdsForPerson,
   formatPersonCopyText,
   formatSingleCopyText,
+  generateComposedPlace,
   generatePerson,
   searchNameRecords,
 } from '../name-generator.js';
@@ -32,6 +34,16 @@ const mockDataset: Pick<NameDataset, 'surnames' | 'givenNames' | 'places'> = {
       note: '爽やか',
       status: 'published',
     },
+    {
+      id: 'sn-105',
+      kind: 'surname',
+      text: 'クレスト',
+      reading: 'くれすと',
+      culture: 'fantasy-western',
+      tags: ['騎士・武人'],
+      note: '騎士家系',
+      status: 'published',
+    },
   ],
   givenNames: [
     {
@@ -52,6 +64,17 @@ const mockDataset: Pick<NameDataset, 'surnames' | 'givenNames' | 'places'> = {
       reading: 'りん',
       culture: 'ja-modern',
       gender: 'female',
+      tags: ['凛々しい'],
+      note: '',
+      status: 'published',
+    },
+    {
+      id: 'gn-124',
+      kind: 'given_name',
+      text: 'アレン',
+      reading: 'あれん',
+      culture: 'fantasy-western',
+      gender: 'male',
       tags: ['凛々しい'],
       note: '',
       status: 'published',
@@ -79,6 +102,58 @@ const mockDataset: Pick<NameDataset, 'surnames' | 'givenNames' | 'places'> = {
       tags: ['水辺'],
       note: 'カルデラ湖',
       status: 'published',
+    },
+    {
+      id: 'pl-064',
+      kind: 'place',
+      text: '王都エルディア',
+      reading: 'おうとえるでぃあ',
+      culture: 'fantasy-western',
+      place_type: 'city',
+      tags: ['王族・貴族'],
+      note: '王都',
+      status: 'published',
+    },
+  ],
+};
+
+const mockPlaceParts: PlacePartsConfig = {
+  stems: [
+    {
+      id: 'st-001',
+      text: '翠',
+      reading: 'みどり',
+      culture: 'ja-modern',
+      tags: ['自然'],
+      note: '',
+    },
+    {
+      id: 'st-025',
+      text: 'エルディア',
+      reading: 'えるでぃあ',
+      culture: 'fantasy-western',
+      tags: ['王族・貴族'],
+      note: '',
+    },
+  ],
+  affixes: [
+    {
+      id: 'af-004',
+      text: 'ヶ丘',
+      reading: 'がおか',
+      culture: 'ja-modern',
+      place_type: 'district',
+      position: 'suffix',
+      tags: ['学園'],
+    },
+    {
+      id: 'af-020',
+      text: '王都',
+      reading: 'おうと',
+      culture: 'fantasy-western',
+      place_type: 'city',
+      position: 'prefix',
+      tags: ['王族・貴族'],
     },
   ],
 };
@@ -109,8 +184,51 @@ describe('site/src/lib/name-generator', () => {
     expect(rerollSurname?.givenName.id).toBe('gn-001');
   });
 
+  it('文化圏フィルタ・和風姓×西洋名ミックス・コピー形式が正しく動作する', () => {
+    // 異世界・西洋風同士は 名・姓（中黒区切り）かつカタカナのみなら冗長ルビなし
+    const western = generatePerson(mockDataset, {
+      filter: { culture: 'fantasy-western' },
+      rng: () => 0,
+    });
+    expect(western?.surname.id).toBe('sn-105');
+    expect(western?.givenName.id).toBe('gn-124');
+    expect(formatPersonCopyText(western!, 'kakuyomu')).toBe('アレン・クレスト');
+    expect(formatPersonCopyText(western!, 'reading')).toBe('アレン・クレスト（あれん・くれすと）');
+
+    // 和風姓×西洋名ミックスは 姓 名（漢字姓のみルビ付き）
+    const mix = generatePerson(mockDataset, {
+      filter: { culture: 'ja-western-mix' },
+      rng: () => 0,
+    });
+    expect(mix?.surname.culture).toBe('ja-modern');
+    expect(mix?.givenName.culture).toBe('fantasy-western');
+    expect(formatPersonCopyText(mix!, 'kakuyomu')).toBe('|彼津野《かづの》 アレン');
+
+    // 西洋名・姓の Wiki 一致リンク
+    const wikiIds = new Set(['アレン・クレスト']);
+    expect(findMatchingWikiIdsForPerson(western!, wikiIds)).toEqual(['アレン・クレスト']);
+  });
+
+  it('地名合成（prefix / suffix とロック振り直し）が正しく動作する', () => {
+    const jaComposed = generateComposedPlace(mockPlaceParts, {
+      filter: { culture: 'ja-modern' },
+      rng: () => 0,
+    });
+    expect(jaComposed?.text).toBe('翠ヶ丘');
+    expect(jaComposed?.reading).toBe('みどりがおか');
+    expect(formatSingleCopyText(jaComposed!, 'kakuyomu')).toBe('|翠ヶ丘《みどりがおか》');
+
+    const fwComposed = generateComposedPlace(mockPlaceParts, {
+      filter: { culture: 'fantasy-western' },
+      rng: () => 0,
+    });
+    expect(fwComposed?.text).toBe('王都エルディア');
+    expect(fwComposed?.reading).toBe('おうとえるでぃあ');
+    expect(formatSingleCopyText(fwComposed!, 'kakuyomu')).toBe('|王都エルディア《おうとえるでぃあ》');
+  });
+
   it('地名フィルタと横断検索（カタカナ・ひらがな統一）が正しく動作する', () => {
-    const cities = filterPlaces(mockDataset.places, { placeType: 'city' });
+    const cities = filterPlaces(mockDataset.places, { placeType: 'city', culture: 'ja-modern' });
     expect(cities.map((c) => c.id)).toEqual(['pl-001']);
 
     const hits = searchNameRecords(mockDataset, 'ソウゲツ');

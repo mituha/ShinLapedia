@@ -6,10 +6,12 @@ import YAML from 'yaml';
 import {
   givenNameRecordSchema,
   nameTagsConfigSchema,
+  placePartsConfigSchema,
   placeRecordSchema,
   surnameRecordSchema,
   type GivenNameRecord,
   type NameTagDefinition,
+  type PlacePartsConfig,
   type PlaceRecord,
   type SurnameRecord,
 } from '../../../schema/name.js';
@@ -19,6 +21,7 @@ export interface NameDataset {
   surnames: SurnameRecord[];
   givenNames: GivenNameRecord[];
   places: PlaceRecord[];
+  placeParts: PlacePartsConfig;
 }
 
 function resolveRepoRoot(): string {
@@ -61,20 +64,23 @@ export function loadNameDataset(repoRoot?: string): Promise<NameDataset> {
     const resolvedRoot = repoRoot ?? resolveRepoRoot();
     const namesDir = path.join(resolvedRoot, 'data', 'names');
 
-    const rawTags = await fs.readFile(path.join(namesDir, 'tags.yaml'), 'utf-8');
-    const tagsConfig = nameTagsConfigSchema.parse(YAML.parse(rawTags));
-
-    const [surnames, givenNames, places] = await Promise.all([
+    const [rawTags, rawPlaceParts, surnames, givenNames, places] = await Promise.all([
+      fs.readFile(path.join(namesDir, 'tags.yaml'), 'utf-8'),
+      fs.readFile(path.join(namesDir, 'place-parts.yaml'), 'utf-8'),
       readJsonl(path.join(namesDir, 'surnames.jsonl'), (o) => surnameRecordSchema.parse(o)),
       readJsonl(path.join(namesDir, 'given-names.jsonl'), (o) => givenNameRecordSchema.parse(o)),
       readJsonl(path.join(namesDir, 'places.jsonl'), (o) => placeRecordSchema.parse(o)),
     ]);
+
+    const tagsConfig = nameTagsConfigSchema.parse(YAML.parse(rawTags));
+    const placeParts = placePartsConfigSchema.parse(YAML.parse(rawPlaceParts));
 
     return {
       tags: tagsConfig.tags,
       surnames: surnames.filter((r) => r.status === 'published'),
       givenNames: givenNames.filter((r) => r.status === 'published'),
       places: places.filter((r) => r.status === 'published'),
+      placeParts,
     };
   })();
 
