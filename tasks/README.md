@@ -60,3 +60,5 @@ npm --prefix site run build
 ```
 
 あわせて、必要に応じて `npm run stats` で記事数・未作成リンク数・名前データ件数の変化を確認し、実行レポート（[reports/TEMPLATE.md](../reports/TEMPLATE.md) 準拠）を `reports/YYYY-MM-DD_<task-name>.md` として必ず作成してください。
+
+複数ファイルを 1 コミットにまとめて PR 提出する場合は、一括コミット提出スクリプト（`npm run submit -- --branch ai/<task>-YYYY-MM-DD --message "..." --pr --auto-merge`、`--dry-run` 確認可）を利用できます（詳細: [07_AI自動生成・定期実行運用ガイド](../docs/dev/07_AI自動生成・定期実行運用ガイド.md)）。
