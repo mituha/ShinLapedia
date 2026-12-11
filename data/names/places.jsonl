@@ -114,3 +114,4 @@
 {"id":"pl-114","kind":"place","text":"新宿迷宮特区","reading":"しんじゅくめいきゅうとっく","place_type":"district","culture":"ja-modern","tags":["都会的","辺境・迷宮"],"note":"迷宮化した新宿一帯の共存モデル地区。短編集『迷宮絶滅危惧種探索者記』の舞台","status":"published"}
 {"id":"pl-115","kind":"place","text":"花園迷宮","reading":"はなぞのめいきゅう","place_type":"region","culture":"ja-modern","tags":["花・植物","辺境・迷宮"],"note":"花咲く庭園フィールドのダンジョン。短編集『迷宮絶滅危惧種探索者記』に登場","status":"published"}
 {"id":"pl-116","kind":"place","text":"大迷宮","reading":"だいめいきゅう","place_type":"region","culture":"fantasy-western","tags":["辺境・迷宮","魔法・幻想"],"note":"百階層の開かずの間を持つ未攻略ダンジョン。短編『王国の闇、密室殺人事件』に登場","status":"published"}
+{"id":"pl-117","kind":"place","text":"楽園","reading":"えでん","place_type":"district","culture":"fantasy-western","tags":["辺境・迷宮","静寂"],"note":"迷宮の狭間にある小さな村エデン。短編『エデン育ちの探索者』の舞台","status":"published"}
