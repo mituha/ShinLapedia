@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export const ALLOWED_SUBMIT_PATH_REGEX = /^(content\/|data\/names\/|reports\/)/;
+export const ALLOWED_SUBMIT_PATH_REGEX = /^(content\/|data\/|reports\/)/;
 export const DEFAULT_REPO = 'mituha/ShinLapedia';
 export const DEFAULT_BASE_BRANCH = 'main';
 

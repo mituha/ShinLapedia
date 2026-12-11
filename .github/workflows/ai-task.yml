@@ -94,7 +94,7 @@ jobs:
           )
           npx --yes @google/gemini-cli --yolo -p "$PROMPT"
 
-      - name: Guard modified paths (content/, data/names/, reports/ only)
+      - name: Guard modified paths (content/, data/, reports/ only)
         run: |
           CHANGED=$(git -c core.quotepath=false status --porcelain | awk '{print $2}')
           if [ -z "$CHANGED" ]; then
@@ -104,7 +104,7 @@ jobs:
           fi
           echo "Changed files:"
           echo "$CHANGED"
-          INVALID=$(echo "$CHANGED" | grep -vE '^(content/|data/names/|reports/)' || true)
+          INVALID=$(echo "$CHANGED" | grep -vE '^(content/|data/|reports/)' || true)
           if [ -n "$INVALID" ]; then
             echo "::error::AI タスクが許可外パスを変更しました:"
             echo "$INVALID"

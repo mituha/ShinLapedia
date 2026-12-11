@@ -20,3 +20,4 @@ ShinLapedia（万象言海）の設計・仕様ドキュメント一覧です。
 | Phase 5 | [05_ビルド・CI・GitHubPages公開仕様.md](./05_ビルド・CI・GitHubPages公開仕様.md) | GitHub Actions 検証 CI・Pages 自動デプロイ・`/ShinLapedia/` ベースパス統一 | 完了 |
 | Phase 6 | [06_AIタスク運用仕様.md](./06_AIタスク運用仕様.md) | `tasks/` 手順書・件数上限・`reports/`・AI 生成運用契約 | 完了 |
 | 運用ガイド | [07_AI自動生成・定期実行運用ガイド.md](./07_AI自動生成・定期実行運用ガイド.md) | Muse / Gemini Task / GitHub Actions 定期実行手順・権限設定・`promote` 昇格手順 | 完了 |
+| 機能拡張 | [08_閲覧者コメント仕様とAI生成運用.md](./08_閲覧者コメント仕様とAI生成運用.md) | `## 閲覧者コメント` 展開・`data/commenters.jsonl`・別AI並走・人名ジェネレーター連携 | 完了 |
