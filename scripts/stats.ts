@@ -1,5 +1,5 @@
 import { getEntrySources, isAiSource, normalizeEntryId } from '../schema/entry.js';
-import { NAME_GENDER_LABELS, PLACE_TYPE_LABELS } from '../schema/name.js';
+import { NAME_CULTURE_LABELS, NAME_GENDER_LABELS, PLACE_TYPE_LABELS } from '../schema/name.js';
 import { loadAllEntries } from './lib/content-loader.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
 
@@ -106,6 +106,11 @@ async function main() {
   const givenNames = nameData.records.filter((r) => r.kind === 'given_name');
   const places = nameData.records.filter((r) => r.kind === 'place');
 
+  const cultureCounts = new Map<string, number>();
+  for (const r of nameData.records) {
+    const label = NAME_CULTURE_LABELS[r.culture];
+    cultureCounts.set(label, (cultureCounts.get(label) ?? 0) + 1);
+  }
   const genderCounts = new Map<string, number>();
   for (const g of givenNames) {
     const label = NAME_GENDER_LABELS[g.gender];
@@ -121,6 +126,15 @@ async function main() {
   console.log(
     `総数: ${nameData.records.length} 件 (姓 ${surnames.length} / 名 ${givenNames.length} / 地名 ${places.length} / 統制タグ ${nameData.tagsConfig?.tags.length ?? 0} 種)`,
   );
+  if (nameData.placeParts) {
+    console.log(
+      `地名合成パーツ: 語幹 ${nameData.placeParts.stems.length} 種 / 接辞 ${nameData.placeParts.affixes.length} 種`,
+    );
+  }
+  console.log('[文化圏別分布]');
+  for (const [label, count] of sortCountMap(cultureCounts)) {
+    console.log(`  - ${label}: ${count} 件`);
+  }
   console.log('[名の性別分布]');
   for (const [label, count] of sortCountMap(genderCounts)) {
     console.log(`  - ${label}: ${count} 件`);

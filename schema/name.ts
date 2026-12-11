@@ -31,8 +31,14 @@ export const PLACE_TYPE_LABELS: Record<PlaceType, string> = {
   region: '架空県・地方',
 };
 
-export const NAME_CULTURES = ['ja-modern'] as const;
+export const NAME_CULTURES = ['ja-modern', 'fantasy-western', 'ja-historical'] as const;
 export type NameCulture = (typeof NAME_CULTURES)[number];
+
+export const NAME_CULTURE_LABELS: Record<NameCulture, string> = {
+  'ja-modern': '和風・現代',
+  'fantasy-western': '異世界・西洋風',
+  'ja-historical': '和風・古典',
+};
 
 /**
  * data/names/tags.yaml スキーマ（統制タグ定義）
@@ -95,3 +101,46 @@ export type SurnameRecord = z.infer<typeof surnameRecordSchema>;
 export type GivenNameRecord = z.infer<typeof givenNameRecordSchema>;
 export type PlaceRecord = z.infer<typeof placeRecordSchema>;
 export type NameRecord = z.infer<typeof nameRecordSchema>;
+
+/**
+ * data/names/place-parts.yaml スキーマ（地名の語幹・接尾辞／接頭辞 合成パーツ）
+ */
+export const placeStemSchema = z.object({
+  id: z.string().regex(/^st-\d{3,}$/, 'stem id は "st-001" 形式で指定してください'),
+  text: z
+    .string()
+    .min(1, 'text は必須です')
+    .refine((v) => v === v.normalize('NFC').trim(), 'text は NFC 正規化済み・前後空白なしにしてください'),
+  reading: z
+    .string()
+    .min(1, 'reading は必須です')
+    .regex(/^[\u3041-\u3096ー]+$/, 'reading はひらがな（長音含む）で指定してください'),
+  culture: z.enum(NAME_CULTURES),
+  tags: z.array(z.string().min(1)).min(1, 'tags は 1 つ以上指定してください'),
+  note: z.string().optional().default(''),
+});
+
+export const placeAffixSchema = z.object({
+  id: z.string().regex(/^af-\d{3,}$/, 'affix id は "af-001" 形式で指定してください'),
+  text: z
+    .string()
+    .min(1, 'text は必須です')
+    .refine((v) => v === v.normalize('NFC').trim(), 'text は NFC 正規化済み・前後空白なしにしてください'),
+  reading: z
+    .string()
+    .min(1, 'reading は必須です')
+    .regex(/^[\u3041-\u3096ー]+$/, 'reading はひらがな（長音含む）で指定してください'),
+  culture: z.enum(NAME_CULTURES),
+  place_type: z.enum(PLACE_TYPES),
+  position: z.enum(['prefix', 'suffix']).default('suffix'),
+  tags: z.array(z.string().min(1)).optional().default([]),
+});
+
+export const placePartsConfigSchema = z.object({
+  stems: z.array(placeStemSchema).min(1),
+  affixes: z.array(placeAffixSchema).min(1),
+});
+
+export type PlaceStem = z.infer<typeof placeStemSchema>;
+export type PlaceAffix = z.infer<typeof placeAffixSchema>;
+export type PlacePartsConfig = z.infer<typeof placePartsConfigSchema>;

@@ -109,8 +109,11 @@ async function main() {
   const surnameCount = nameResult.records.filter((r) => r.kind === 'surname').length;
   const givenCount = nameResult.records.filter((r) => r.kind === 'given_name').length;
   const placeCount = nameResult.records.filter((r) => r.kind === 'place').length;
+  const partsSummary = nameResult.placeParts
+    ? ` / 地名合成パーツ 語幹 ${nameResult.placeParts.stems.length}・接辞 ${nameResult.placeParts.affixes.length}`
+    : '';
   console.log(
-    `✓ 名前データ検証対象: ${nameResult.records.length} 件 (姓 ${surnameCount} / 名 ${givenCount} / 地名 ${placeCount} / 統制タグ ${nameResult.tagsConfig?.tags.length ?? 0} 種)`,
+    `✓ 名前データ検証対象: ${nameResult.records.length} 件 (姓 ${surnameCount} / 名 ${givenCount} / 地名 ${placeCount} / 統制タグ ${nameResult.tagsConfig?.tags.length ?? 0} 種${partsSummary})`,
   );
 
   // 6. 結果サマリー出力

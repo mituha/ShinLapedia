@@ -4,14 +4,17 @@ import YAML from 'yaml';
 import {
   nameRecordSchema,
   nameTagsConfigSchema,
+  placePartsConfigSchema,
   type NameKind,
   type NameRecord,
   type NameTagsConfig,
+  type PlacePartsConfig,
 } from '../../schema/name.js';
 
 export interface NameDataValidationResult {
   tagsConfig: NameTagsConfig | null;
   records: NameRecord[];
+  placeParts: PlacePartsConfig | null;
   errors: string[];
 }
 
@@ -110,5 +113,51 @@ export async function loadAndValidateNameData(rootDir: string): Promise<NameData
     }
   }
 
-  return { tagsConfig, records, errors };
+  // 3. place-parts.yaml の検証（存在する場合）
+  let placeParts: PlacePartsConfig | null = null;
+  const placePartsPath = path.join(namesDir, 'place-parts.yaml');
+  try {
+    const rawParts = await fs.readFile(placePartsPath, 'utf-8');
+    const parsedParts = placePartsConfigSchema.parse(YAML.parse(rawParts));
+    placeParts = parsedParts;
+
+    const stemIds = new Set<string>();
+    for (const st of parsedParts.stems) {
+      if (stemIds.has(st.id)) {
+        errors.push(`[data/names/place-parts.yaml] 語幹 id "${st.id}" が重複しています`);
+      } else {
+        stemIds.add(st.id);
+      }
+      if (allowedTags.size > 0) {
+        for (const tag of st.tags) {
+          if (!allowedTags.has(tag)) {
+            errors.push(`[data/names/place-parts.yaml] 語幹 "${st.id}" に未定義タグ "${tag}" が使用されています`);
+          }
+        }
+      }
+    }
+
+    const affixIds = new Set<string>();
+    for (const af of parsedParts.affixes) {
+      if (affixIds.has(af.id)) {
+        errors.push(`[data/names/place-parts.yaml] 接辞 id "${af.id}" が重複しています`);
+      } else {
+        affixIds.add(af.id);
+      }
+      if (allowedTags.size > 0) {
+        for (const tag of af.tags) {
+          if (!allowedTags.has(tag)) {
+            errors.push(`[data/names/place-parts.yaml] 接辞 "${af.id}" に未定義タグ "${tag}" が使用されています`);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code !== 'ENOENT') {
+      errors.push(`[data/names/place-parts.yaml] 読み込み・検証エラー: ${String(err)}`);
+    }
+  }
+
+  return { tagsConfig, records, placeParts, errors };
 }
