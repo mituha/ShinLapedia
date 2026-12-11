@@ -44,6 +44,14 @@ export interface NameWikiLinkStats {
   }>;
 }
 
+export interface CommentStats {
+  entriesWithComments: number;
+  entriesWithoutCommentsCount: number;
+  totalComments: number;
+  commentersCount: number;
+  entriesWithoutComments: string[];
+}
+
 export interface WorkspaceStatsJson {
   entries: {
     total: number;
@@ -70,6 +78,7 @@ export interface WorkspaceStatsJson {
     };
   };
   nameWikiLinks: NameWikiLinkStats;
+  comments: CommentStats;
 }
 
 export interface AnalyzedStats {
@@ -92,11 +101,33 @@ function mapToRecord(map: Map<string, number>): Record<string, number> {
   return Object.fromEntries(entries);
 }
 
+function countReaderComments(body: string): number {
+  const lines = body.split(/\r?\n/);
+  let inComments = false;
+  let count = 0;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^##\s+閲覧者コメント/.test(trimmed)) {
+      inComments = true;
+      continue;
+    }
+    if (inComments && /^##\s+/.test(trimmed)) {
+      inComments = false;
+      continue;
+    }
+    if (inComments && /^[-*+]\s+/.test(trimmed)) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 export function analyzeWorkspaceStats(
   entries: LoadedEntry[],
   nameRecords: NameRecord[],
   tagsCount: number,
   placeParts: PlacePartsConfig | null = null,
+  commentersCount = 0,
 ): AnalyzedStats {
   let publishedCount = 0;
   let draftCount = 0;
@@ -300,6 +331,22 @@ export function analyzeWorkspaceStats(
     }
   }
 
+  // 閲覧者コメント統計（作品カテゴリ・draft はコメント未付与キューから除外）
+  let entriesWithComments = 0;
+  let totalComments = 0;
+  const entriesWithoutComments: string[] = [];
+
+  for (const e of entries) {
+    const cCount = countReaderComments(e.body);
+    if (cCount > 0) {
+      entriesWithComments += 1;
+      totalComments += cCount;
+    } else if (e.frontmatter.status === 'published' && e.frontmatter.category !== '作品') {
+      entriesWithoutComments.push(e.frontmatter.id);
+    }
+  }
+  entriesWithoutComments.sort((a, b) => a.localeCompare(b, 'ja'));
+
   return {
     json: {
       entries: {
@@ -334,6 +381,13 @@ export function analyzeWorkspaceStats(
         unlinkedNames,
         unlinkedPersonEntries,
         readingLinkCandidates,
+      },
+      comments: {
+        entriesWithComments,
+        entriesWithoutCommentsCount: entriesWithoutComments.length,
+        totalComments,
+        commentersCount,
+        entriesWithoutComments,
       },
     },
     sourceCounts,

@@ -6,7 +6,16 @@ export interface StyleWarning {
   text: string;
 }
 
-const SKIP_BODY_SECTIONS = new Set(['例文', '関連項目', '類義語', '対義語', '出典', '参考']);
+const SKIP_BODY_SECTIONS = new Set([
+  '例文',
+  '関連項目',
+  '類義語',
+  '対義語',
+  '出典',
+  '参考',
+  '閲覧者コメント',
+  '追記メモ',
+]);
 const TARGET_BODY_SECTIONS = new Set(['概要', '説明', '意味', '解説', '詳細']);
 
 function isExcludedLine(trimmed: string): boolean {

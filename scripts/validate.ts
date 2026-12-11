@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeEntryId } from '../schema/entry.js';
+import { loadAndValidateCommenters } from './lib/commenter-loader.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
 import { checkEntryDuplicates, checkNameDuplicates } from './lib/duplicate-checker.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
@@ -126,6 +127,15 @@ async function main() {
   console.log(
     `✓ 名前データ検証対象: ${nameResult.records.length} 件 (姓 ${surnameCount} / 名 ${givenCount} / 地名 ${placeCount} / 統制タグ ${nameResult.tagsConfig?.tags.length ?? 0} 種${partsSummary})`,
   );
+
+  // 5.5. 閲覧者名簿（data/commenters.jsonl）の検証
+  const commenterResult = await loadAndValidateCommenters(rootDir, nameResult.records);
+  for (const err of commenterResult.errors) {
+    errors.push(err);
+  }
+  if (commenterResult.records.length > 0) {
+    console.log(`✓ 閲覧者名簿検証対象: ${commenterResult.records.length} 名`);
+  }
 
   // 6. 結果サマリー出力
   console.log(

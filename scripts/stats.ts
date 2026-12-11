@@ -1,3 +1,4 @@
+import { loadAndValidateCommenters } from './lib/commenter-loader.js';
 import { loadAllEntries } from './lib/content-loader.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
 import { analyzeWorkspaceStats } from './lib/stats-analyzer.js';
@@ -16,6 +17,7 @@ async function main() {
     loadAllEntries(rootDir),
     loadAndValidateNameData(rootDir),
   ]);
+  const commenterData = await loadAndValidateCommenters(rootDir, nameData.records);
 
   if (errors.length > 0 && !isJsonMode) {
     console.warn(`⚠ スキーマエラーのため読み込みスキップされた記事: ${errors.length} 件`);
@@ -26,6 +28,7 @@ async function main() {
     nameData.records,
     nameData.tagsConfig?.tags.length ?? 0,
     nameData.placeParts,
+    commenterData.records.length,
   );
 
   if (isJsonMode) {
@@ -121,6 +124,11 @@ async function main() {
       );
     }
   }
+
+  console.log('\n=== 閲覧者コメント統計 ===');
+  console.log(
+    `コメント付き記事: ${json.comments.entriesWithComments} 件 / 未付与記事（公開・作品除く）: ${json.comments.entriesWithoutCommentsCount} 件 / 延べコメント数: ${json.comments.totalComments} 件 / 登録閲覧者: ${json.comments.commentersCount} 名`,
+  );
 }
 
 main().catch((err) => {
