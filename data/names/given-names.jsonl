@@ -211,3 +211,6 @@
 {"id":"gn-211","kind":"given_name","text":"翡翠","reading":"ひすい","culture":"ja-historical","gender":"neutral","tags":["自然","魔法・幻想"],"note":"宝石と川蝉を連想させる美しい中性名","status":"published"}
 {"id":"gn-212","kind":"given_name","text":"雅","reading":"みやび","culture":"ja-historical","gender":"neutral","tags":["王族・貴族","華やか"],"note":"都の風流を体現する気品ある中性名","status":"published"}
 {"id":"gn-213","kind":"given_name","text":"朧月","reading":"おぼろづき","culture":"ja-historical","gender":"neutral","tags":["星・空","古風"],"note":"妖や仙人・陰陽師に似合う幻想的な名","status":"published"}
+{"id":"gn-214","kind":"given_name","text":"秀歌","reading":"しゅうか","gender":"neutral","culture":"ja-modern","tags":["知的","華やか"],"note":"優れた歌を思わせる文芸的な名。短編集『迷宮絶滅危惧種探索者記』の作家・茜秀歌の名","status":"published"}
+{"id":"gn-215","kind":"given_name","text":"当","reading":"あたる","gender":"male","culture":"ja-modern","tags":["現代的","庶民的"],"note":"一文字で当たりを連想させる名。短編集『迷宮絶滅危惧種探索者記』の内見当の名","status":"published"}
+{"id":"gn-216","kind":"given_name","text":"白","reading":"しろ","gender":"male","culture":"ja-modern","tags":["静寂","ミステリアス"],"note":"色の名をそのまま付けた白髪の少年に似合う名。短編集『迷宮絶滅危惧種探索者記』の真神白の名","status":"published"}

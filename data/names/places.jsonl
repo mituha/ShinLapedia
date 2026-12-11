@@ -111,3 +111,5 @@
 {"id":"pl-111","kind":"place","text":"出雲大社領","reading":"いずもたいしゃりょう","culture":"ja-historical","place_type":"region","tags":["伝承","古風"],"note":"神々が集うと伝わる神域とその門前領","status":"published"}
 {"id":"pl-112","kind":"place","text":"霧隠忍び里","reading":"きりがくれしのびざと","culture":"ja-historical","place_type":"district","tags":["ミステリアス","辺境・迷宮"],"note":"外部の地図に載らない山奥の忍びの拠点","status":"published"}
 {"id":"pl-113","kind":"place","text":"東海道渡し場","reading":"とうかいどうわたしば","culture":"ja-historical","place_type":"station","tags":["水辺","庶民的"],"note":"旅人と飛脚が行き交う大河の舟渡し","status":"published"}
+{"id":"pl-114","kind":"place","text":"新宿迷宮特区","reading":"しんじゅくめいきゅうとっく","place_type":"district","culture":"ja-modern","tags":["都会的","辺境・迷宮"],"note":"迷宮化した新宿一帯の共存モデル地区。短編集『迷宮絶滅危惧種探索者記』の舞台","status":"published"}
+{"id":"pl-115","kind":"place","text":"花園迷宮","reading":"はなぞのめいきゅう","place_type":"region","culture":"ja-modern","tags":["花・植物","辺境・迷宮"],"note":"花咲く庭園フィールドのダンジョン。短編集『迷宮絶滅危惧種探索者記』に登場","status":"published"}
