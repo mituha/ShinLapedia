@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeEntryId } from '../schema/entry.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
+import { checkEntryDuplicates, checkNameDuplicates } from './lib/duplicate-checker.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
 import { checkEntryStyle } from './lib/style-checker.js';
 
@@ -76,6 +77,9 @@ async function main() {
     }
   }
 
+  // 3.5. 記事間の重複・類似チェック（警告）
+  warnings.push(...checkEntryDuplicates(entries));
+
   // 4. 埋め込み画像の実在チェック & 内部リンク集計
   const missingLinkSet = new Set<string>();
   let totalLinks = 0;
@@ -112,6 +116,7 @@ async function main() {
   for (const err of nameResult.errors) {
     errors.push(err);
   }
+  warnings.push(...checkNameDuplicates(nameResult.records));
   const surnameCount = nameResult.records.filter((r) => r.kind === 'surname').length;
   const givenCount = nameResult.records.filter((r) => r.kind === 'given_name').length;
   const placeCount = nameResult.records.filter((r) => r.kind === 'place').length;
