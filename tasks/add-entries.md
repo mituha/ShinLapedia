@@ -31,6 +31,7 @@
   - `作品` / `人物` / `組織` / `地名` / `種族・生物` / `道具・アイテム` / `技能・魔法` / `現象・出来事` / `概念` / `書物・媒体` / `その他`
 - **`tags`**: URL セグメントとして安全な日本語タグ（カクヨム記法ルビや禁止文字を含めない）
 - **`status`**: 方式 B の定期自動運用では機械検証通過を前提に **`published`**（試行実行・開発者確認を待ちたい保留項目のみ **`draft`**）
+- **`author`**: 執筆する著者・エージェントを示す任意フィールド（統制値: `genja` / `nekono-wanta` / `developer`）。げんじゃ（Muse）が執筆する場合は **`author: genja`** を必ず設定する
 - **`updated_at`**: `YYYY-MM-DD` 形式
 
 ### Frontmatter テンプレート（AI 新規生成時）
@@ -48,6 +49,7 @@ synonyms:
   - 能力値
 antonyms: []
 status: published
+author: genja
 source:
   generator: muse
   model: gemini-2.5-pro
