@@ -217,3 +217,7 @@
 {"id":"gn-217","kind":"given_name","text":"六巳","reading":"むつみ","gender":"male","culture":"ja-modern","tags":["ミステリアス","現代的"],"note":"蛇の干支「巳」を含む珍しい名。短編『ヰ エッグゐケットゥÐデュエル ヰ』の蟒蛇六巳の名","status":"published"}
 {"id":"gn-218","kind":"given_name","text":"わん太","reading":"わんた","gender":"male","culture":"ja-modern","tags":["穏やか","現代的"],"note":"犬の鳴き声を含む愛らしい名。ぬいぐるみ系VTuber・猫乃わん太の名","status":"published"}
 {"id":"gn-219","kind":"given_name","text":"アリウス","reading":"ありうす","gender":"male","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮"],"note":"異世界の村で育った少年に似合う名。短編『エデン育ちの探索者』の主人公","status":"published"}
+{"id":"gn-220","kind":"given_name","text":"直","reading":"なお","gender":"male","culture":"ja-modern","tags":["現代的","学園"],"note":"素直で真っ直ぐな印象の一文字名。短編『お題「手」』の文芸部員","status":"published"}
+{"id":"gn-221","kind":"given_name","text":"葉月","reading":"はづき","gender":"female","culture":"ja-modern","tags":["季節","学園"],"note":"八月の異名を思わせる季節感のある名。短編『お題「手」』の文芸部員","status":"published"}
+{"id":"gn-222","kind":"given_name","text":"紅葉","reading":"もみじ","gender":"female","culture":"ja-modern","tags":["季節","花・植物"],"note":"秋の紅葉を思わせる鮮やかな名。短編『お題「手」』の文芸部員","status":"published"}
+{"id":"gn-223","kind":"given_name","text":"力","reading":"ちから","gender":"male","culture":"ja-modern","tags":["凛々しい","学園"],"note":"力強さをそのまま表す一文字名。短編『お題「手」』の文芸部員","status":"published"}
