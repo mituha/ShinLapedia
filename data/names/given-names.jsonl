@@ -221,3 +221,4 @@
 {"id":"gn-221","kind":"given_name","text":"葉月","reading":"はづき","gender":"female","culture":"ja-modern","tags":["季節","学園"],"note":"八月の異名を思わせる季節感のある名。短編『お題「手」』の文芸部員","status":"published"}
 {"id":"gn-222","kind":"given_name","text":"紅葉","reading":"もみじ","gender":"female","culture":"ja-modern","tags":["季節","花・植物"],"note":"秋の紅葉を思わせる鮮やかな名。短編『お題「手」』の文芸部員","status":"published"}
 {"id":"gn-223","kind":"given_name","text":"力","reading":"ちから","gender":"male","culture":"ja-modern","tags":["凛々しい","学園"],"note":"力強さをそのまま表す一文字名。短編『お題「手」』の文芸部員","status":"published"}
+{"id":"gn-224","kind":"given_name","text":"命","reading":"みこと","gender":"female","culture":"ja-modern","tags":["名家","華やか"],"note":"尊い響きを持つお嬢様らしい名。連載作品『ダンマスゲームの闇バイト』の九能命の名","status":"published"}
