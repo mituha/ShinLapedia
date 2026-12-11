@@ -3,6 +3,7 @@ import path from 'node:path';
 import { normalizeEntryId } from '../schema/entry.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
+import { checkEntryStyle } from './lib/style-checker.js';
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {
@@ -67,6 +68,11 @@ async function main() {
 
     if (!reading) {
       warnings.push(`[${entry.fileName}] reading（読み）が未設定です`);
+    }
+
+    const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
+    for (const sw of styleWarnings) {
+      warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
     }
   }
 

@@ -1,0 +1,120 @@
+import type { EntryAuthor } from '../../schema/entry.js';
+
+export interface StyleWarning {
+  line: number;
+  message: string;
+  text: string;
+}
+
+const SKIP_BODY_SECTIONS = new Set(['例文', '関連項目', '類義語', '対義語', '出典', '参考']);
+const TARGET_BODY_SECTIONS = new Set(['概要', '説明', '意味', '解説', '詳細']);
+
+function isExcludedLine(trimmed: string): boolean {
+  if (!trimmed) return true;
+  if (/^#{1,6}\s/.test(trimmed)) return true; // 見出し
+  if (/^[-*+]\s/.test(trimmed)) return true; // 箇条書き
+  if (/^\d+[.)]\s/.test(trimmed)) return true; // 番号付き箇条書き
+  if (/^>/.test(trimmed)) return true; // 引用
+  if (/^\|/.test(trimmed)) return true; // テーブル
+  if (/^([-*_])\1{2,}$/.test(trimmed)) return true; // 水平線
+  if (/^!\[/.test(trimmed)) return true; // 画像
+  if (/[：:]$/.test(trimmed)) return true; // コロン終わりの小見出し・ラベル行
+  // リンク専用行（[[...]] または [...](...) のみ）
+  if (/^(\[\[[^\]]+\]\]|\[[^\]]+\]\([^)]+\))$/.test(trimmed)) return true;
+  return false;
+}
+
+/**
+ * 末尾の句読点・感嘆符・閉じ括弧等を取り除いた文末コアを返す
+ */
+function stripTrailingPunctuation(line: string): string {
+  return line.replace(/[。．.！!？?♪〜～\s」』）)\]]+$/u, '');
+}
+
+/**
+ * 記事の Markdown 原文と著者（author）に対して文体チェックを実行し、警告一覧を返す
+ */
+export function checkEntryStyle(rawMarkdown: string, author?: EntryAuthor): StyleWarning[] {
+  const warnings: StyleWarning[] = [];
+  const lines = rawMarkdown.split(/\r?\n/);
+
+  let idx = 0;
+  // 先頭 frontmatter ブロックをスキップ（行番号は 1-based で正確に保持）
+  if (lines[0]?.trim() === '---') {
+    idx = 1;
+    while (idx < lines.length && lines[idx]?.trim() !== '---') {
+      idx += 1;
+    }
+    if (idx < lines.length) {
+      idx += 1; // 閉じ --- の次行へ
+    }
+  }
+
+  let currentSection = '';
+  let inCodeBlock = false;
+
+  for (; idx < lines.length; idx += 1) {
+    const lineNum = idx + 1;
+    const rawLine = lines[idx] ?? '';
+    const trimmed = rawLine.trim();
+
+    if (/^```/.test(trimmed)) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    if (inCodeBlock) continue;
+
+    const h2Match = trimmed.match(/^##\s+(.+)$/);
+    if (h2Match) {
+      currentSection = h2Match[1].trim();
+      continue;
+    }
+
+    // 1. 「## 例文」節に「ぱう」が含まれていたら警告（author の有無に関わらず検出）
+    if (currentSection === '例文') {
+      if (trimmed && !/^#{1,6}\s/.test(trimmed) && trimmed.includes('ぱう')) {
+        warnings.push({
+          line: lineNum,
+          message: '「## 例文」節に「ぱう」が含まれています（例文は通常文体で記述してください）',
+          text: trimmed,
+        });
+      }
+      continue;
+    }
+
+    // 2. 本文（概要・説明など）の語尾チェック（author が genja / nekono-wanta の記事のみ対象）
+    if (!author || author === 'developer') continue;
+    if (!currentSection || SKIP_BODY_SECTIONS.has(currentSection)) continue;
+    if (!TARGET_BODY_SECTIONS.has(currentSection)) continue;
+    if (isExcludedLine(trimmed)) continue;
+
+    const core = stripTrailingPunctuation(trimmed);
+    if (!core) continue;
+
+    if (author === 'genja') {
+      if (/(だぱう|ですぱう)$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message: 'げんじゃ文体の二重語尾（だぱう／ですぱう）が検出されました',
+          text: trimmed,
+        });
+      } else if (!/ぱう[ねよか]?$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message: 'author: genja の本文行が「ぱう」語尾で終わっていません',
+          text: trimmed,
+        });
+      }
+    } else if (author === 'nekono-wanta') {
+      if (!/わん[ねよか]?$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message: 'author: nekono-wanta の本文行が「わん」語尾で終わっていません',
+          text: trimmed,
+        });
+      }
+    }
+  }
+
+  return warnings;
+}

@@ -14,6 +14,7 @@ export interface LoadedEntry {
   filePath: string;
   frontmatter: EntryFrontmatter;
   body: string;
+  raw: string;
   references: ExtractedReferences;
 }
 
@@ -70,6 +71,7 @@ export async function loadAllEntries(rootDir: string): Promise<LoadEntriesResult
         filePath,
         frontmatter: result.data,
         body,
+        raw,
         references,
       });
     } catch (err) {
