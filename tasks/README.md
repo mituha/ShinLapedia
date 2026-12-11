@@ -13,6 +13,7 @@
 | [add-entries.md](./add-entries.md) | 未作成リンク優先キューまたは自作品からの Wiki 記事追加 | `content/entries/*.md`, `reports/` | 最大 5 件 / 回（定期: 3 件） |
 | [add-names.md](./add-names.md) | 人名（姓・名）・地名種データの新規追加 | `data/names/*.jsonl`, `reports/` | 最大 20 件 / 回（定期: 15 件） |
 | [maintain-names.md](./maintain-names.md) | 既存データ・`draft` 名前データの品質保守・公開昇格 | `data/names/*.jsonl`, `reports/` | 最大 30 件 / 回 |
+| [add-comments.md](./add-comments.md) | 記事への閲覧者コメント追加・人物名簿＆人名データ反映 | `content/entries/*.md`, `data/commenters.jsonl`, `data/names/*.jsonl`, `reports/` | 最大 5 記事 / 回（定期: 3 記事） |
 
 ---
 
@@ -21,7 +22,7 @@
 ### 1. アプリコード不可触の原則
 AI データタスクが変更してよいディレクトリは以下に限定します。
 
-- **変更可能**: `content/`、`data/names/`、`reports/`
+- **変更可能**: `content/`、`data/`（`data/names/`・`data/commenters.jsonl` 等）、`reports/`
 - **変更禁止**: `site/`、`schema/`、`scripts/`、`.github/`、`docs/`、`making/`、`GEMINI.md`
 
 スキーマやビルド仕様の不具合を見つけた場合は、アプリコードを直接修正せず、実行レポート（`reports/`）の「未解決事項・確認ポイント」へ記載して開発者へ報告してください。
@@ -37,7 +38,8 @@ AI データタスクが変更してよいディレクトリは以下に限定�
   - Wiki 記事追加（`add-entries`）: **最大 5 件**
   - 名前データ追加（`add-names`）: **最大 20 件**
   - 名前データ保守（`maintain-names`）: **最大 30 件**
-- **定期自動運用（方式 B）の運用上限**: 上記より絞った **記事 3 件 / 回・名前 15 件 / 回**（毎日の目安は記事 1〜2 件・名前 5〜10 件）を採用します。
+  - 閲覧者コメント追加（`add-comments`）: **最大 5 記事**（1 記事あたり 1〜2 コメント）
+- **定期自動運用（方式 B）の運用上限**: 上記より絞った **記事 3 件 / 回・名前 15 件 / 回・閲覧者コメント 3 記事 / 回**（毎日の目安は記事 1〜2 件・名前 5〜10 件・閲覧者コメント 1〜3 記事）を採用します。
 
 ### 4. 著作権・自作品限定および Private リポジトリ非露出（[GEMINI.md](../GEMINI.md) §6）
 - AI による新規生成とは別に、実在する小説設定や本文から直接項目を取得する場合、参照元は **開発者自身の `Novel_*` リポジトリ群** および **開発者自身のカクヨム公開ページ（`https://kakuyomu.jp/users/mituha/works`）** に限定します。

@@ -111,20 +111,26 @@ export function buildReportMarkdown(options: BuildReportOptions): string {
   const totalNameAdded = changes.nameDiffs.reduce((sum, d) => sum + d.addedLines, 0);
   const totalCount = changes.entryFiles.length + totalNameAdded;
 
-  const taskDocLink = ['add-entries', 'add-names', 'maintain-names'].includes(task)
+  const taskDocLink = ['add-entries', 'add-names', 'maintain-names', 'add-comments'].includes(task)
     ? `[tasks/${task}.md](../tasks/${task}.md)`
     : `[tasks/README.md](../tasks/README.md)`;
 
   const rows: string[] = [];
   for (const f of changes.entryFiles) {
     const base = path.posix.basename(f);
-    rows.push(`| [${base}](../${f}) | 記事追加/更新 | \`published\` | （選定理由を記載） |`);
+    const kind = task === 'add-comments' ? '閲覧者コメント追記' : '記事追加/更新';
+    rows.push(`| [${base}](../${f}) | ${kind} | \`published\` | （選定理由を記載） |`);
   }
   for (const nd of changes.nameDiffs) {
     const base = path.posix.basename(nd.file);
     rows.push(
       `| [${base}](../${nd.file}) | 名前データ (+${nd.addedLines} / -${nd.removedLines}) | \`published\` | （追加・保守内容を記載） |`,
     );
+  }
+  for (const ofile of changes.otherFiles) {
+    if (ofile === 'data/commenters.jsonl') {
+      rows.push(`| [commenters.jsonl](../${ofile}) | 閲覧者名簿更新 | \`published\` | （追加・更新した閲覧者を記載） |`);
+    }
   }
   if (rows.length === 0) {
     rows.push('| （変更対象ファイルを記載） | — | — | （選定理由を記載） |');
