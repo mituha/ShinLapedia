@@ -1,7 +1,10 @@
 ---
+import sitePkg from '../../package.json';
 import '../styles/global.css';
 import type { WikiConfig } from '../../../schema/wiki.js';
-import { homeUrl, nameGeneratorUrl } from '../lib/paths.js';
+import { categoryUrl, homeUrl, nameGeneratorUrl } from '../lib/paths.js';
+import { loadWikiData } from '../lib/wiki-data.js';
+import { groupEntriesByCategory } from '../lib/wiki-index.js';
 
 interface Props {
   wiki: WikiConfig;
@@ -14,6 +17,11 @@ const fullTitle = pageTitle ? `${pageTitle} | ${wiki.title}` : wiki.title;
 const metaDesc = description ?? wiki.description;
 const rootHref = homeUrl(wiki.base_path);
 const generatorHref = nameGeneratorUrl(wiki.base_path);
+const siteVersion = sitePkg.version;
+
+const { entries } = await loadWikiData();
+const sidebarCategories = groupEntriesByCategory(entries);
+const hasAside = Astro.slots.has('aside');
 ---
 
 <!doctype html>
@@ -27,13 +35,17 @@ const generatorHref = nameGeneratorUrl(wiki.base_path);
     <script is:inline>
       (() => {
         try {
-          const saved = localStorage.getItem('shinlapedia-theme');
-          if (saved === 'paper' || saved === 'dark') {
-            document.documentElement.dataset.theme = saved;
-            return;
+          const savedTheme = localStorage.getItem('shinlapedia-theme');
+          if (savedTheme === 'paper' || savedTheme === 'dark') {
+            document.documentElement.dataset.theme = savedTheme;
+          } else {
+            const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = preferDark ? 'dark' : 'paper';
           }
-          const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.dataset.theme = preferDark ? 'dark' : 'paper';
+          const savedLayout = localStorage.getItem('shinlapedia-layout');
+          if (savedLayout === 'focus' || savedLayout === 'wide') {
+            document.documentElement.dataset.layout = savedLayout;
+          }
         } catch {
           // localStorage 利用不可環境では CSS フォールバックに任せる
         }
@@ -52,6 +64,15 @@ const generatorHref = nameGeneratorUrl(wiki.base_path);
           <a href={generatorHref}>名前生成</a>
           <button
             type="button"
+            id="layout-toggle"
+            class="theme-toggle layout-toggle"
+            aria-label="表示レイアウトを切り替え"
+            aria-pressed="false"
+          >
+            集中表示
+          </button>
+          <button
+            type="button"
             id="theme-toggle"
             class="theme-toggle"
             aria-label="表示テーマを切り替え"
@@ -63,9 +84,53 @@ const generatorHref = nameGeneratorUrl(wiki.base_path);
       </div>
     </header>
 
-    <main class="site-main">
-      <slot />
-    </main>
+    <div class="site-shell" data-has-aside={hasAside ? 'true' : 'false'}>
+      <aside class="site-sidebar-left" aria-label="辞典ナビゲーション">
+        <details class="mobile-nav-drawer">
+          <summary class="mobile-nav-summary">カテゴリ一覧（{sidebarCategories.length} 種 / 全 {entries.length} 件）</summary>
+          <ul class="sidebar-cat-list">
+            {sidebarCategories.map((group) => (
+              <li>
+                <a href={categoryUrl(group.category, wiki.base_path)} class="sidebar-cat-link">
+                  <span>{group.category}</span>
+                  <span class="sidebar-cat-count">{group.entries.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+
+        <nav class="desktop-sidebar-nav" aria-label="サイドバーナビゲーション">
+          <p class="sidebar-heading">ナビゲーション</p>
+          <ul class="sidebar-link-list">
+            <li><a href={rootHref}>辞典トップ・検索</a></li>
+            <li><a href={generatorHref}>人名・地名ジェネレーター</a></li>
+          </ul>
+
+          <p class="sidebar-heading">カテゴリ（{entries.length} 件）</p>
+          <ul class="sidebar-cat-list">
+            {sidebarCategories.map((group) => (
+              <li>
+                <a href={categoryUrl(group.category, wiki.base_path)} class="sidebar-cat-link">
+                  <span>{group.category}</span>
+                  <span class="sidebar-cat-count">{group.entries.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="site-main">
+        <slot />
+      </main>
+
+      {hasAside && (
+        <aside class="site-sidebar-right" aria-label="関連情報・目次">
+          <slot name="aside" />
+        </aside>
+      )}
+    </div>
 
     <aside class="site-notice" aria-label="サイトご利用上の注意">
       <div class="site-notice-inner">
@@ -79,38 +144,65 @@ const generatorHref = nameGeneratorUrl(wiki.base_path);
     <footer class="site-footer">
       <div class="site-footer-inner">
         <p>編纂: {wiki.author.name}</p>
-        <p>{wiki.title} — 静的辞典 Wiki</p>
+        <p>{wiki.title} <span class="site-version">v{siteVersion}</span> — 静的辞典 Wiki</p>
       </div>
     </footer>
 
     <script is:inline>
       (() => {
-        const btn = document.getElementById('theme-toggle');
-        if (!btn) return;
-        const sync = (theme) => {
-          const isDark = theme === 'dark';
-          btn.textContent = isDark ? '紙面テーマ' : 'ダークテーマ';
-          btn.setAttribute('aria-pressed', String(isDark));
-          btn.setAttribute(
-            'aria-label',
-            isDark ? '生成り紙面テーマへ切り替え' : 'ダークテーマへ切り替え',
-          );
-        };
-        const current =
-          document.documentElement.dataset.theme ||
-          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'paper');
-        sync(current);
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) {
+          const syncTheme = (theme) => {
+            const isDark = theme === 'dark';
+            themeBtn.textContent = isDark ? '紙面テーマ' : 'ダークテーマ';
+            themeBtn.setAttribute('aria-pressed', String(isDark));
+            themeBtn.setAttribute(
+              'aria-label',
+              isDark ? '生成り紙面テーマへ切り替え' : 'ダークテーマへ切り替え',
+            );
+          };
+          const currentTheme =
+            document.documentElement.dataset.theme ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'paper');
+          syncTheme(currentTheme);
 
-        btn.addEventListener('click', () => {
-          const next = document.documentElement.dataset.theme === 'dark' ? 'paper' : 'dark';
-          document.documentElement.dataset.theme = next;
-          try {
-            localStorage.setItem('shinlapedia-theme', next);
-          } catch {
-            // 無視
-          }
-          sync(next);
-        });
+          themeBtn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'paper' : 'dark';
+            document.documentElement.dataset.theme = next;
+            try {
+              localStorage.setItem('shinlapedia-theme', next);
+            } catch {
+              // 無視
+            }
+            syncTheme(next);
+          });
+        }
+
+        const layoutBtn = document.getElementById('layout-toggle');
+        if (layoutBtn) {
+          const syncLayout = (layout) => {
+            const isFocus = layout === 'focus';
+            layoutBtn.textContent = isFocus ? '広画面表示' : '集中表示';
+            layoutBtn.setAttribute('aria-pressed', String(isFocus));
+            layoutBtn.setAttribute(
+              'aria-label',
+              isFocus ? 'サイドバー付き広画面表示へ切り替え' : '1 カラム集中表示へ切り替え',
+            );
+          };
+          const currentLayout = document.documentElement.dataset.layout || 'wide';
+          syncLayout(currentLayout);
+
+          layoutBtn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.layout === 'focus' ? 'wide' : 'focus';
+            document.documentElement.dataset.layout = next;
+            try {
+              localStorage.setItem('shinlapedia-layout', next);
+            } catch {
+              // 無視
+            }
+            syncLayout(next);
+          });
+        }
       })();
     </script>
   </body>

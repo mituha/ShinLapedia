@@ -110,20 +110,19 @@ const recentEntries = getRecentEntries(entries, 10);
     </ul>
   </section>
 
-  <section class="index-section" aria-labelledby="heading-recent">
-    <h2 id="heading-recent" class="index-section-title">最近の更新</h2>
-    <ul class="recent-list">
+  <div slot="aside" class="aside-panel">
+    <p class="sidebar-heading">最近の更新</p>
+    <ul class="aside-recent-list">
       {recentEntries.map((entry) => (
-        <li class="recent-item">
-          <time class="recent-date" datetime={entry.frontmatter.updated_at}>
-            {entry.frontmatter.updated_at}
-          </time>
-          <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="recent-link">
+        <li class="aside-recent-item">
+          <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="aside-recent-link">
             {entry.frontmatter.lemma}
           </a>
-          <span class="recent-cat">{entry.frontmatter.category}</span>
+          <span class="aside-recent-meta">
+            {entry.frontmatter.updated_at} · {entry.frontmatter.category}
+          </span>
         </li>
       ))}
     </ul>
-  </section>
+  </div>
 </BaseLayout>

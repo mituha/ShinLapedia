@@ -40,7 +40,7 @@ const { entry, redirect } = Astro.props;
 const { wiki, publishedIds } = await loadWikiData();
 
 const fm = entry?.frontmatter ?? null;
-const bodyHtml =
+const rawBodyHtml =
   entry && fm
     ? renderEntryMarkdown(entry.body, {
         lemma: fm.lemma,
@@ -48,6 +48,18 @@ const bodyHtml =
         basePath: wiki.base_path,
       })
     : '';
+
+// 右サイドバー目次用に H2 見出しへアンカー id を付与し、見出し一覧を抽出
+const tocHeadings: Array<{ id: string; text: string }> = [];
+let headingIdx = 0;
+const bodyHtml = rawBodyHtml.replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner: string) => {
+  const anchorId = `sec-${headingIdx++}`;
+  const plainText = inner.replace(/<[^>]+>/g, '').trim();
+  if (plainText) {
+    tocHeadings.push({ id: anchorId, text: plainText });
+  }
+  return `<h2 id="${anchorId}">${inner}</h2>`;
+});
 
 const allSources = fm ? getEntrySources(fm) : [];
 const aiSources = allSources.filter(isAiSource);
@@ -155,7 +167,7 @@ const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path)
     )}
 
     {entry.backlinks.length > 0 && (
-      <section class="entry-section" aria-label="被リンク">
+      <section id="section-backlinks" class="entry-section" aria-label="被リンク">
         <h2 class="entry-section-title">この記事を参照している項目（{entry.backlinks.length} 件）</h2>
         <ul class="backlink-list">
           {entry.backlinks.map((ref) => (
@@ -187,7 +199,7 @@ const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path)
       </div>
     </nav>
 
-    <aside class="entry-source-box" aria-label="出典・更新情報">
+    <aside id="section-sources" class="entry-source-box" aria-label="出典・更新情報">
       <div class="entry-sources-col">
         {entry.resolvedWorks.length > 0 && (
           <span>
@@ -221,5 +233,36 @@ const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path)
       <div>最終更新: {fm.updated_at}</div>
     </aside>
   </article>
+
+  <div slot="aside" class="aside-panel">
+    {tocHeadings.length > 0 && (
+      <nav class="aside-block" aria-label="このページの目次">
+        <p class="sidebar-heading">このページの目次</p>
+        <ul class="sidebar-link-list">
+          {tocHeadings.map((h) => (
+            <li><a href={`#${h.id}`}>{h.text}</a></li>
+          ))}
+          {entry.backlinks.length > 0 && (
+            <li><a href="#section-backlinks">被リンク（{entry.backlinks.length}）</a></li>
+          )}
+          <li><a href="#section-sources">出典・更新情報</a></li>
+        </ul>
+      </nav>
+    )}
+
+    {entry.backlinks.length > 0 && (
+      <div class="aside-block">
+        <p class="sidebar-heading">参照元（{entry.backlinks.length} 件）</p>
+        <ul class="sidebar-link-list">
+          {entry.backlinks.slice(0, 10).map((ref) => (
+            <li><a href={entryUrl(ref.id, wiki.base_path)}>{ref.lemma}</a></li>
+          ))}
+          {entry.backlinks.length > 10 && (
+            <li><a href="#section-backlinks">すべて見る →</a></li>
+          )}
+        </ul>
+      </div>
+    )}
+  </div>
 </BaseLayout>
 ) : null}
