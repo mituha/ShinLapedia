@@ -1,5 +1,10 @@
 ---
-import { getEntrySources, isAiSource, normalizeEntryId } from '../../../../schema/entry.js';
+import {
+  ENTRY_AUTHOR_LABELS,
+  getEntrySources,
+  isAiSource,
+  normalizeEntryId,
+} from '../../../../schema/entry.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { renderEntryMarkdown } from '../../lib/markdown.js';
 import { categoryUrl, entryUrl, homeUrl, tagUrl } from '../../lib/paths.js';
@@ -30,6 +35,7 @@ const bodyHtml = renderEntryMarkdown(entry.body, {
 const allSources = getEntrySources(fm);
 const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
+const authorLabel = fm.author ? ENTRY_AUTHOR_LABELS[fm.author] : null;
 ---
 
 <BaseLayout wiki={wiki} pageTitle={fm.lemma}>
@@ -48,15 +54,34 @@ const aiSource = aiSources[0] ?? null;
 
       <div class="entry-meta-row">
         <a href={categoryUrl(fm.category, wiki.base_path)} class="category-badge">{fm.category}</a>
+        {authorLabel && fm.author !== 'genja' && (
+          <span class="category-badge">著: {authorLabel}</span>
+        )}
         {fm.tags.map((tag) => (
           <a href={tagUrl(tag, wiki.base_path)} class="tag-chip">#{tag}</a>
         ))}
       </div>
 
-      {aiSource && (
+      {(aiSource || fm.author === 'genja') && (
         <div class="ai-badge" role="note">
-          <strong>AI 生成記事</strong> — 生成元: {aiSource.generator} / モデル: {aiSource.model}
-          {aiSource.prompt_version && ` (prompt: ${aiSource.prompt_version})`}
+          {fm.author === 'genja' ? (
+            <>
+              <strong>著: {authorLabel}（AI 生成記事）</strong>
+              {aiSource && (
+                <>
+                  {' '}— 生成元: {aiSource.generator} / モデル: {aiSource.model}
+                  {aiSource.prompt_version && ` (prompt: ${aiSource.prompt_version})`}
+                </>
+              )}
+            </>
+          ) : (
+            aiSource && (
+              <>
+                <strong>AI 生成記事</strong> — 生成元: {aiSource.generator} / モデル: {aiSource.model}
+                {aiSource.prompt_version && ` (prompt: ${aiSource.prompt_version})`}
+              </>
+            )
+          )}
         </div>
       )}
     </header>
