@@ -20,6 +20,18 @@ export const ENTRY_CATEGORIES = [
 export type EntryCategory = (typeof ENTRY_CATEGORIES)[number];
 
 /**
+ * 記事の著者（任意・統制語彙）
+ */
+export const ENTRY_AUTHORS = ['genja', 'nekono-wanta', 'developer'] as const;
+export type EntryAuthor = (typeof ENTRY_AUTHORS)[number];
+
+export const ENTRY_AUTHOR_LABELS: Record<EntryAuthor, string> = {
+  genja: 'げんじゃ',
+  'nekono-wanta': '猫乃わん太',
+  developer: '水城みつは',
+};
+
+/**
  * ファイルシステムおよび URL パスで使用禁止とする文字
  */
 export const FORBIDDEN_ID_CHARS_REGEX = /[\/\\:*?"<>|\x00-\x1f]/;
@@ -120,6 +132,13 @@ export const entryFrontmatterSchema = z.object({
   synonyms: z.array(z.string().min(1)).optional().default([]),
   antonyms: z.array(z.string().min(1)).optional().default([]),
   status: z.enum(['published', 'draft']).default('draft'),
+  author: z
+    .enum(ENTRY_AUTHORS, {
+      errorMap: () => ({
+        message: `author は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
+      }),
+    })
+    .optional(),
   source: entrySourceSchema.optional(),
   sources: z.array(entrySourceSchema).optional().default([]),
   updated_at: dateStringSchema,

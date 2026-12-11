@@ -101,6 +101,29 @@ describe('schema/entry', () => {
 
     expect(getEntrySources(parsed)).toHaveLength(2);
   });
+
+  it('統制 author 値を受け付け、不正な author 値を拒否する', () => {
+    const ok = entryFrontmatterSchema.parse({
+      id: 'テスト記事',
+      lemma: 'テスト記事',
+      category: '概念',
+      status: 'published',
+      author: 'genja',
+      updated_at: '2026-12-12',
+    });
+    expect(ok.author).toBe('genja');
+
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: 'テスト記事',
+        lemma: 'テスト記事',
+        category: '概念',
+        status: 'published',
+        author: 'unknown-author',
+        updated_at: '2026-12-12',
+      }),
+    ).toThrow();
+  });
 });
 
 describe('schema/wiki', () => {
