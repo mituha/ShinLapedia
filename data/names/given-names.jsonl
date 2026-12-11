@@ -214,3 +214,4 @@
 {"id":"gn-214","kind":"given_name","text":"秀歌","reading":"しゅうか","gender":"neutral","culture":"ja-modern","tags":["知的","華やか"],"note":"優れた歌を思わせる文芸的な名。短編集『迷宮絶滅危惧種探索者記』の作家・茜秀歌の名","status":"published"}
 {"id":"gn-215","kind":"given_name","text":"当","reading":"あたる","gender":"male","culture":"ja-modern","tags":["現代的","庶民的"],"note":"一文字で当たりを連想させる名。短編集『迷宮絶滅危惧種探索者記』の内見当の名","status":"published"}
 {"id":"gn-216","kind":"given_name","text":"白","reading":"しろ","gender":"male","culture":"ja-modern","tags":["静寂","ミステリアス"],"note":"色の名をそのまま付けた白髪の少年に似合う名。短編集『迷宮絶滅危惧種探索者記』の真神白の名","status":"published"}
+{"id":"gn-217","kind":"given_name","text":"六巳","reading":"むつみ","gender":"male","culture":"ja-modern","tags":["ミステリアス","現代的"],"note":"蛇の干支「巳」を含む珍しい名。短編『ヰ エッグゐケットゥÐデュエル ヰ』の蟒蛇六巳の名","status":"published"}
