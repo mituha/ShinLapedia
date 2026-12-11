@@ -58,6 +58,7 @@
    - `.agents/scripts/sync-prompt-log.ps1`（Hook により自動実行、または手動実行）によって抽出された「ユーザー入力プロンプト」セクションの直下に、AI が実施した **作業手順・変更ファイル・設計上の判断理由** を構造化して追記します。
 4. **メイキング記事の作成・更新（`making/notes/`）**
    - `.agents/skills/making-note-writer/SKILL.md` スキルに従い、`making/logs/` と `docs/dev/` の内容をもとに、該当テーマの投稿用記事（`making/notes/XX_タイトル.md`）を下書き・更新し、`making/notes/index.md` の目次を最新化します。
+   - **連番採番の注意**: 外部（Muse 等）からメイキング記事が追加されている場合があるため、新規記事の連番は必ず §7 のリポジトリ最新化後に `making/notes/index.md` を確認してから採番してください。
 
 ---
 
@@ -98,4 +99,16 @@
   * 開発者自身のカクヨム公開ページ（`https://kakuyomu.jp/users/mituha` および `https://kakuyomu.jp/users/mituha/works` 配下の公開作品）
 * **他者の小説・著作物からの参照・取得は著作権侵害となるため一切禁止** とします。
 * 公開サイト上での作品出典リンクは、Wiki 内の **作品ページ（`category: 作品`）** および **カクヨム公開作品ページ** へのリンクとして提示します。
+
+---
+
+## 7. 作業開始前のリポジトリ最新化（外部定期更新との同期必須）
+
+本リポジトリは外部の定期実行エージェント（Muse／げんじゃ等）により毎日 `github/main` が自動更新されます。そのため、ローカル環境（Antigravity 等）で調査・計画・ファイル編集・コミット等の作業を開始する際は、**必ず最初にリモート `github/main` を取得してローカルを最新状態に同期** してください。
+
+1. **最新差分の確認**: `git fetch github` および `git status -sb` で `github/main` との差分を確認する。
+2. **安全な同期手順**:
+   - ワーキングツリーがクリーンな場合：`git pull --ff-only github main`
+   - Hook による `making/logs/` の自動追記など未コミット変更がある場合：`git stash push -u -m "pre-sync"` → `git pull --ff-only github main` → `git stash pop`（または `git pull --rebase --autostash github main`）
+3. **コンフリクト時の扱い**: 同期時に競合が発生した場合は無断で上書きせず、状況をユーザーへ報告・確認する。
 
