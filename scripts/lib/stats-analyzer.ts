@@ -1,0 +1,258 @@
+import { getEntrySources, isAiSource, normalizeEntryId } from '../../schema/entry.js';
+import {
+  NAME_CULTURE_LABELS,
+  NAME_GENDER_LABELS,
+  PLACE_TYPE_LABELS,
+  type NameRecord,
+  type PlacePartsConfig,
+} from '../../schema/name.js';
+import type { LoadedEntry } from './content-loader.js';
+
+export interface MissingLinkStat {
+  lemma: string;
+  referencedBy: string[];
+  count: number;
+}
+
+export interface MissingLinkAliasCandidate extends MissingLinkStat {
+  matchedEntries: Array<{
+    id: string;
+    lemma: string;
+    matchedBy: 'synonym' | 'reading';
+  }>;
+}
+
+export interface WorkspaceStatsJson {
+  entries: {
+    total: number;
+    published: number;
+    draft: number;
+    byCategory: Record<string, number>;
+  };
+  missingLinks: MissingLinkStat[];
+  missingLinkAliasCandidates: MissingLinkAliasCandidate[];
+  names: {
+    total: number;
+    byKind: {
+      surname: number;
+      given_name: number;
+      place: number;
+    };
+    tagsCount: number;
+    byCulture: Record<string, number>;
+    byGender: Record<string, number>;
+    byPlaceType: Record<string, number>;
+    placeParts?: {
+      stems: number;
+      affixes: number;
+    };
+  };
+}
+
+export interface AnalyzedStats {
+  json: WorkspaceStatsJson;
+  sourceCounts: Map<string, number>;
+  tagCounts: Map<string, number>;
+  backlinkCounts: Map<string, number>;
+}
+
+function normalizeForMatch(value: string): string {
+  return value
+    .normalize('NFKC')
+    .trim()
+    .toLowerCase()
+    .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function mapToRecord(map: Map<string, number>): Record<string, number> {
+  const entries = [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
+  return Object.fromEntries(entries);
+}
+
+export function analyzeWorkspaceStats(
+  entries: LoadedEntry[],
+  nameRecords: NameRecord[],
+  tagsCount: number,
+  placeParts: PlacePartsConfig | null = null,
+): AnalyzedStats {
+  let publishedCount = 0;
+  let draftCount = 0;
+  const categoryCounts = new Map<string, number>();
+  const sourceCounts = new Map<string, number>();
+  const tagCounts = new Map<string, number>();
+  const existingIds = new Set<string>();
+  const existingLemmas = new Set<string>();
+
+  // 既存記事の synonyms / reading 索引（未作成リンクの別名候補検出用）
+  const synonymIndex = new Map<string, Array<{ id: string; lemma: string }>>();
+  const readingIndex = new Map<string, Array<{ id: string; lemma: string }>>();
+
+  for (const e of entries) {
+    const fm = e.frontmatter;
+    if (fm.status === 'published') publishedCount += 1;
+    else draftCount += 1;
+
+    existingIds.add(fm.id);
+    existingLemmas.add(normalizeEntryId(fm.lemma));
+
+    categoryCounts.set(fm.category, (categoryCounts.get(fm.category) ?? 0) + 1);
+
+    const entrySources = getEntrySources(fm);
+    if (entrySources.length === 0) {
+      sourceCounts.set('(出典なし)', (sourceCounts.get('(出典なし)') ?? 0) + 1);
+    } else {
+      for (const src of entrySources) {
+        const srcLabel = isAiSource(src)
+          ? `AI:${src.generator}/${src.model}`
+          : (src.work ?? src.repo ?? src.url ?? '(出典)');
+        sourceCounts.set(srcLabel, (sourceCounts.get(srcLabel) ?? 0) + 1);
+      }
+    }
+
+    for (const tag of fm.tags) {
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
+
+    for (const syn of fm.synonyms) {
+      const key = normalizeEntryId(syn);
+      const list = synonymIndex.get(key) ?? [];
+      list.push({ id: fm.id, lemma: fm.lemma });
+      synonymIndex.set(key, list);
+    }
+
+    if (fm.reading) {
+      const rKey = normalizeForMatch(fm.reading);
+      const list = readingIndex.get(rKey) ?? [];
+      list.push({ id: fm.id, lemma: fm.lemma });
+      readingIndex.set(rKey, list);
+    }
+  }
+
+  // 被リンク・未作成リンク集計（1 記事あたり同一ターゲットは 1 カウント）
+  const backlinkCounts = new Map<string, number>();
+  const missingRefMap = new Map<string, Set<string>>();
+
+  for (const e of entries) {
+    const uniqueTargets = new Set<string>([
+      ...e.references.links.map((l) => l.target),
+      ...e.frontmatter.synonyms.map((s) => normalizeEntryId(s)),
+      ...e.frontmatter.antonyms.map((a) => normalizeEntryId(a)),
+    ]);
+    uniqueTargets.delete(e.frontmatter.id);
+
+    for (const target of uniqueTargets) {
+      if (existingIds.has(target) || existingLemmas.has(target)) {
+        backlinkCounts.set(target, (backlinkCounts.get(target) ?? 0) + 1);
+      } else {
+        const refSet = missingRefMap.get(target) ?? new Set<string>();
+        refSet.add(e.frontmatter.id);
+        missingRefMap.set(target, refSet);
+      }
+    }
+  }
+
+  const missingLinks: MissingLinkStat[] = [];
+  const missingLinkAliasCandidates: MissingLinkAliasCandidate[] = [];
+
+  for (const [lemma, refSet] of missingRefMap.entries()) {
+    const referencedBy = [...refSet].sort((a, b) => a.localeCompare(b, 'ja'));
+    const stat: MissingLinkStat = {
+      lemma,
+      referencedBy,
+      count: referencedBy.length,
+    };
+
+    const matchedEntries: MissingLinkAliasCandidate['matchedEntries'] = [];
+    const seenMatched = new Set<string>();
+
+    const synHits = synonymIndex.get(normalizeEntryId(lemma)) ?? [];
+    for (const hit of synHits) {
+      // 自身の synonyms からの参照のみで一致した場合は除外せず、別記事からも参照されていれば候補に含める
+      const key = `${hit.id}:synonym`;
+      if (!seenMatched.has(key)) {
+        seenMatched.add(key);
+        matchedEntries.push({ id: hit.id, lemma: hit.lemma, matchedBy: 'synonym' });
+      }
+    }
+
+    const readHits = readingIndex.get(normalizeForMatch(lemma)) ?? [];
+    for (const hit of readHits) {
+      const key = `${hit.id}:reading`;
+      if (!seenMatched.has(key)) {
+        seenMatched.add(key);
+        matchedEntries.push({ id: hit.id, lemma: hit.lemma, matchedBy: 'reading' });
+      }
+    }
+
+    if (matchedEntries.length > 0) {
+      missingLinkAliasCandidates.push({
+        ...stat,
+        matchedEntries,
+      });
+    } else {
+      missingLinks.push(stat);
+    }
+  }
+
+  const sortMissing = (a: MissingLinkStat, b: MissingLinkStat) =>
+    b.count - a.count || a.lemma.localeCompare(b.lemma, 'ja');
+  missingLinks.sort(sortMissing);
+  missingLinkAliasCandidates.sort(sortMissing);
+
+  // 名前データ統計
+  const surnames = nameRecords.filter((r) => r.kind === 'surname');
+  const givenNames = nameRecords.filter((r) => r.kind === 'given_name');
+  const places = nameRecords.filter((r) => r.kind === 'place');
+
+  const cultureCounts = new Map<string, number>();
+  for (const r of nameRecords) {
+    const label = NAME_CULTURE_LABELS[r.culture];
+    cultureCounts.set(label, (cultureCounts.get(label) ?? 0) + 1);
+  }
+  const genderCounts = new Map<string, number>();
+  for (const g of givenNames) {
+    const label = NAME_GENDER_LABELS[g.gender];
+    genderCounts.set(label, (genderCounts.get(label) ?? 0) + 1);
+  }
+  const placeTypeCounts = new Map<string, number>();
+  for (const p of places) {
+    const label = PLACE_TYPE_LABELS[p.place_type];
+    placeTypeCounts.set(label, (placeTypeCounts.get(label) ?? 0) + 1);
+  }
+
+  return {
+    json: {
+      entries: {
+        total: entries.length,
+        published: publishedCount,
+        draft: draftCount,
+        byCategory: mapToRecord(categoryCounts),
+      },
+      missingLinks,
+      missingLinkAliasCandidates,
+      names: {
+        total: nameRecords.length,
+        byKind: {
+          surname: surnames.length,
+          given_name: givenNames.length,
+          place: places.length,
+        },
+        tagsCount,
+        byCulture: mapToRecord(cultureCounts),
+        byGender: mapToRecord(genderCounts),
+        byPlaceType: mapToRecord(placeTypeCounts),
+        ...(placeParts
+          ? {
+              placeParts: {
+                stems: placeParts.stems.length,
+                affixes: placeParts.affixes.length,
+              },
+            }
+          : {}),
+      },
+    },
+    sourceCounts,
+    tagCounts,
+    backlinkCounts,
+  };
+}
