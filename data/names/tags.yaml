@@ -70,3 +70,15 @@ tags:
   - name: 静寂
     group: 舞台・モチーフ
     description: 静けさ・隠れ里・夜の書斎のような落ち着いた空気感
+  - name: 王族・貴族
+    group: 舞台・モチーフ
+    description: 王家・公爵家・宮廷など高貴な身分や格式を感じさせる響き
+  - name: 騎士・武人
+    group: 舞台・モチーフ
+    description: 騎士団・武家・剣士・戦場など武勇や忠義を想起させる印象
+  - name: 魔法・幻想
+    group: 舞台・モチーフ
+    description: 魔導・精霊・妖異・幻想世界を思わせる神秘的な響き
+  - name: 辺境・迷宮
+    group: 舞台・モチーフ
+    description: 辺境伯領・ダンジョン・未開の地・冒険の拠点を連想させる雰囲気

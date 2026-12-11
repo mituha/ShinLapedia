@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameRecordSchema, nameTagsConfigSchema } from '../../schema/name.js';
+import { nameRecordSchema, nameTagsConfigSchema, placePartsConfigSchema } from '../../schema/name.js';
 
 describe('schema/name', () => {
   it('姓・名・地名の正常なレコードをパースできる', () => {
@@ -71,5 +71,53 @@ describe('schema/name', () => {
       tags: [{ name: '古風', group: '印象・雰囲気', description: '伝統的な響き' }],
     });
     expect(cfg.tags).toHaveLength(1);
+  });
+
+  it('新文化圏（fantasy-western / ja-historical）と place-parts.yaml スキーマをパースできる', () => {
+    const fw = nameRecordSchema.parse({
+      id: 'gn-124',
+      kind: 'given_name',
+      text: 'アレン',
+      reading: 'あれん',
+      culture: 'fantasy-western',
+      gender: 'male',
+      tags: ['凛々しい'],
+    });
+    expect(fw.culture).toBe('fantasy-western');
+
+    const jh = nameRecordSchema.parse({
+      id: 'sn-135',
+      kind: 'surname',
+      text: '近衛',
+      reading: 'このえ',
+      culture: 'ja-historical',
+      tags: ['王族・貴族'],
+    });
+    expect(jh.culture).toBe('ja-historical');
+
+    const parts = placePartsConfigSchema.parse({
+      stems: [
+        {
+          id: 'st-001',
+          text: 'エルディア',
+          reading: 'えるでぃあ',
+          culture: 'fantasy-western',
+          tags: ['王族・貴族'],
+        },
+      ],
+      affixes: [
+        {
+          id: 'af-001',
+          text: '王都',
+          reading: 'おうと',
+          culture: 'fantasy-western',
+          place_type: 'city',
+          position: 'prefix',
+          tags: ['王族・貴族'],
+        },
+      ],
+    });
+    expect(parts.stems).toHaveLength(1);
+    expect(parts.affixes[0]?.position).toBe('prefix');
   });
 });

@@ -1,0 +1,715 @@
+stems:
+  # 和風・現代（ja-modern）語幹 24 種
+  - id: st-001
+    text: 彼津
+    reading: かづ
+    culture: ja-modern
+    tags: [古風, 自然]
+    note: 地方の旧家や学園都市の響きに馴染む語幹
+  - id: st-002
+    text: 翠
+    reading: みどり
+    culture: ja-modern
+    tags: [自然, 穏やか]
+    note: 深い緑や木立を思わせる清涼な響き
+  - id: st-003
+    text: 蒼
+    reading: あお
+    culture: ja-modern
+    tags: [星・空, 海辺, 現代的]
+    note: 空や海を連想させる爽やかな語幹
+  - id: st-004
+    text: 星見
+    reading: ほしみ
+    culture: ja-modern
+    tags: [星・空, 静寂]
+    note: 夜景や高台に似合うロマンチックな響き
+  - id: st-005
+    text: 朝霧
+    reading: あさぎり
+    culture: ja-modern
+    tags: [自然, 山間, 静寂]
+    note: 朝靄が立ち込める盆地や高原の情景
+  - id: st-006
+    text: 夕凪
+    reading: ゆうなぎ
+    culture: ja-modern
+    tags: [海辺, 穏やか]
+    note: 夕暮れの穏やかな港町を思わせる響き
+  - id: st-007
+    text: 白鷺
+    reading: しらさぎ
+    culture: ja-modern
+    tags: [水辺, 古風, 華やか]
+    note: 川辺や城下町の面影を残す美しい響き
+  - id: st-008
+    text: 桜木
+    reading: さくらぎ
+    culture: ja-modern
+    tags: [花・植物, 季節, 学園]
+    note: 春の並木道や通学路を想起させる定番語幹
+  - id: st-009
+    text: 楓
+    reading: かえで
+    culture: ja-modern
+    tags: [花・植物, 季節, 穏やか]
+    note: 秋の紅葉や落ち着いた住宅街に似合う
+  - id: st-010
+    text: 霧島
+    reading: きりしま
+    culture: ja-modern
+    tags: [山間, ミステリアス]
+    note: 霧深い山麓や温泉地を思わせる響き
+  - id: st-011
+    text: 汐見
+    reading: しおみ
+    culture: ja-modern
+    tags: [海辺, 現代的]
+    note: 海を望む坂道やベイエリアの響き
+  - id: st-012
+    text: 陽向
+    reading: ひなた
+    culture: ja-modern
+    tags: [穏やか, 庶民的, 学園]
+    note: 日当たりのよい明るい街並みを連想させる
+  - id: st-013
+    text: 月見
+    reading: つきみ
+    culture: ja-modern
+    tags: [星・空, 古風]
+    note: 高台や丘陵地の住宅街・駅名に馴染む
+  - id: st-014
+    text: 穂波
+    reading: ほなみ
+    culture: ja-modern
+    tags: [自然, 季節, 庶民的]
+    note: 田園風景や郊外の穏やかな街並み
+  - id: st-015
+    text: 鳴海
+    reading: なるみ
+    culture: ja-modern
+    tags: [海辺, 凛々しい]
+    note: 潮騒の響く沿岸部や交通の要衝
+  - id: st-016
+    text: 霞
+    reading: かすみ
+    culture: ja-modern
+    tags: [自然, 静寂, 古風]
+    note: 春霞や山あいの静かな情景
+  - id: st-017
+    text: 桐生
+    reading: きりゅう
+    culture: ja-modern
+    tags: [歴史, 凛々しい]
+    note: 昔ながらの産業や旧家が残る街の響き
+  - id: st-018
+    text: 若葉
+    reading: わかば
+    culture: ja-modern
+    tags: [季節, 現代的, 学園]
+    note: 新興住宅地や学園都市に似合うフレッシュな響き
+  - id: st-019
+    text: 琥珀
+    reading: こはく
+    culture: ja-modern
+    tags: [ミステリアス, 都会的]
+    note: 異能・現代ファンタジーの舞台に映える語幹
+  - id: st-020
+    text: 神無
+    reading: かんな
+    culture: ja-modern
+    tags: [伝承, ミステリアス]
+    note: 古い神社や迷宮出現地点に似合う響き
+  - id: st-021
+    text: 氷室
+    reading: ひむろ
+    culture: ja-modern
+    tags: [静寂, 山間, 知的]
+    note: 寒冷地や研究施設のある高地の響き
+  - id: st-022
+    text: 彩雲
+    reading: さいうん
+    culture: ja-modern
+    tags: [星・空, 華やか]
+    note: 商業地区やランドマークに映える華やかな語幹
+  - id: st-023
+    text: 琴音
+    reading: ことね
+    culture: ja-modern
+    tags: [水辺, 穏やか, 古風]
+    note: せせらぎや旧市街を思わせる優雅な響き
+  - id: st-024
+    text: 暁
+    reading: あかつき
+    culture: ja-modern
+    tags: [星・空, 凛々しい, 都会的]
+    note: 夜明けや新たな拠点を象徴する力強い響き
+
+  # 異世界・西洋風（fantasy-western）語幹 24 種
+  - id: st-025
+    text: エルディア
+    reading: えるでぃあ
+    culture: fantasy-western
+    tags: [王族・貴族, 魔法・幻想]
+    note: 王国や魔導都市に似合う格調高い響き
+  - id: st-026
+    text: ヴァルハ
+    reading: ゔぁるは
+    culture: fantasy-western
+    tags: [騎士・武人, 歴史]
+    note: 城塞や北方の武門国家を思わせる重厚な響き
+  - id: st-027
+    text: アウレム
+    reading: あうれむ
+    culture: fantasy-western
+    tags: [王族・貴族, 華やか]
+    note: 黄金や豊かな商業・王都を連想させる響き
+  - id: st-028
+    text: セレナ
+    reading: せれな
+    culture: fantasy-western
+    tags: [星・空, 穏やか, 魔法・幻想]
+    note: 月光や聖域・湖畔に似合う優美な響き
+  - id: st-029
+    text: ノクト
+    reading: のくと
+    culture: fantasy-western
+    tags: [ミステリアス, 静寂, 辺境・迷宮]
+    note: 夜の森や地下迷宮を思わせる響き
+  - id: st-030
+    text: ルミナス
+    reading: るみなす
+    culture: fantasy-western
+    tags: [魔法・幻想, 華やか]
+    note: 光や魔石の輝きに満ちた都市・神殿向け
+  - id: st-031
+    text: グラシア
+    reading: ぐらしあ
+    culture: fantasy-western
+    tags: [山間, 静寂, 辺境・迷宮]
+    note: 氷雪の連峰や北方辺境を思わせる響き
+  - id: st-032
+    text: ヴェルデ
+    reading: ゔぇるで
+    culture: fantasy-western
+    tags: [自然, 花・植物]
+    note: 深い大森林やエルフの里を連想させる語幹
+  - id: st-033
+    text: ソラリス
+    reading: そらりす
+    culture: fantasy-western
+    tags: [星・空, 王族・貴族]
+    note: 太陽を戴く大帝国や聖都に似合う響き
+  - id: st-034
+    text: アーク
+    reading: あーく
+    culture: fantasy-western
+    tags: [魔法・幻想, 歴史]
+    note: 古代文明の遺跡や大迷宮に馴染む語幹
+  - id: st-035
+    text: フォルト
+    reading: ふぉると
+    culture: fantasy-western
+    tags: [騎士・武人, 辺境・迷宮]
+    note: 防衛拠点や国境の要塞都市向け
+  - id: st-036
+    text: アルカディア
+    reading: あるかでぃあ
+    culture: fantasy-western
+    tags: [自然, 魔法・幻想, 穏やか]
+    note: 理想郷や秘境の谷を思わせる響き
+  - id: st-037
+    text: クロノス
+    reading: くろのす
+    culture: fantasy-western
+    tags: [歴史, ミステリアス, 知的]
+    note: 古の魔導塔や時計台の街に似合う
+  - id: st-038
+    text: エステル
+    reading: えすてる
+    culture: fantasy-western
+    tags: [星・空, 華やか, 学園]
+    note: 星見の学園都市や港町に馴染む響き
+  - id: st-039
+    text: ドラグーン
+    reading: どらぐーん
+    culture: fantasy-western
+    tags: [騎士・武人, 辺境・迷宮]
+    note: 竜の棲む渓谷や険しい山脈向け
+  - id: st-040
+    text: マリーナ
+    reading: まりーな
+    culture: fantasy-western
+    tags: [海辺, 繁華街]
+    note: 交易船が行き交う自由港・海運都市向け
+  - id: st-041
+    text: ベルン
+    reading: べるん
+    culture: fantasy-western
+    tags: [庶民的, 歴史]
+    note: 冒険者ギルドのある堅実な宿場町や地方都市
+  - id: st-042
+    text: カルディア
+    reading: かるでぃあ
+    culture: fantasy-western
+    tags: [王族・貴族, 凛々しい]
+    note: 帝国の中心や騎士団本部に似合う響き
+  - id: st-043
+    text: ミスト
+    reading: みすと
+    culture: fantasy-western
+    tags: [水辺, ミステリアス, 辺境・迷宮]
+    note: 霧の立ち込める湿原や隠し迷宮の語幹
+  - id: st-044
+    text: シルヴァ
+    reading: しるゔぁ
+    culture: fantasy-western
+    tags: [自然, 静寂, 魔法・幻想]
+    note: 銀の月と森を連想させる美しい響き
+  - id: st-045
+    text: ロゼッタ
+    reading: ろぜった
+    culture: fantasy-western
+    tags: [花・植物, 華やか, 王族・貴族]
+    note: 薔薇の咲き誇る離宮や貴族街向け
+  - id: st-046
+    text: イグニス
+    reading: いぐにす
+    culture: fantasy-western
+    tags: [山間, 騎士・武人, 辺境・迷宮]
+    note: 火山帯や鍛冶師の集う鉱山都市向け
+  - id: st-047
+    text: ゼフィール
+    reading: ぜふぃーる
+    culture: fantasy-western
+    tags: [星・空, 自然, 穏やか]
+    note: 草原や風車の回る高地の街に似合う
+  - id: st-048
+    text: ヴァイオレット
+    reading: ゔぁいおれっと
+    culture: fantasy-western
+    tags: [花・植物, ミステリアス, 知的]
+    note: 魔導研究の盛んな静謐な都市向け
+
+  # 和風・古典（ja-historical）語幹 20 種
+  - id: st-049
+    text: 久遠
+    reading: くおん
+    culture: ja-historical
+    tags: [古風, 伝承, 静寂]
+    note: 悠久の刻を刻む霊地や古都の響き
+  - id: st-050
+    text: 白峰
+    reading: しらみね
+    culture: ja-historical
+    tags: [山間, 古風, 凛々しい]
+    note: 雪を頂く霊峰や山城を連想させる語幹
+  - id: st-051
+    text: 紅蓮
+    reading: ぐれん
+    culture: ja-historical
+    tags: [騎士・武人, 魔法・幻想]
+    note: 戦火や妖異の伝承にまつわる激しい響き
+  - id: st-052
+    text: 朧
+    reading: おぼろ
+    culture: ja-historical
+    tags: [ミステリアス, 静寂, 古風]
+    note: 朧月夜や隠れ里を思わせる幻想的な語幹
+  - id: st-053
+    text: 瑞穂
+    reading: みずほ
+    culture: ja-historical
+    tags: [自然, 歴史, 穏やか]
+    note: 豊穣の国や古い都を想起させる雅な響き
+  - id: st-054
+    text: 八雲
+    reading: やくも
+    culture: ja-historical
+    tags: [伝承, 古風, 星・空]
+    note: 神話や霊域に縁のある格調高い語幹
+  - id: st-055
+    text: 玉藻
+    reading: たまも
+    culture: ja-historical
+    tags: [伝承, 華やか, 魔法・幻想]
+    note: 妖狐伝承や艶やかな古都を連想させる
+  - id: st-056
+    text: 鉄輪
+    reading: かなわ
+    culture: ja-historical
+    tags: [歴史, 騎士・武人]
+    note: 関所や鍛冶の里、武家の領地向け
+  - id: st-057
+    text: 蓬莱
+    reading: ほうらい
+    culture: ja-historical
+    tags: [魔法・幻想, 海辺, 伝承]
+    note: 仙境や不老の霊島を思わせる響き
+  - id: st-058
+    text: 紫苑
+    reading: しおん
+    culture: ja-historical
+    tags: [花・植物, 古風, 静寂]
+    note: 雅な公家屋敷や古い寺社に似合う語幹
+  - id: st-059
+    text: 飛鳥
+    reading: あすか
+    culture: ja-historical
+    tags: [歴史, 古風]
+    note: 古代の都や遺跡を想起させる響き
+  - id: st-060
+    text: 鬼哭
+    reading: きこく
+    culture: ja-historical
+    tags: [辺境・迷宮, ミステリアス, 伝承]
+    note: 魔境や禁足地に似合う禍々しい響き
+  - id: st-061
+    text: 鶴見
+    reading: つるみ
+    culture: ja-historical
+    tags: [名家, 水辺, 歴史]
+    note: 城下町や大名領の拠点に馴染む響き
+  - id: st-062
+    text: 逢魔
+    reading: おうま
+    culture: ja-historical
+    tags: [ミステリアス, 魔法・幻想, 伝承]
+    note: 黄昏時に異界と繋がる峠や辻の響き
+  - id: st-063
+    text: 錦
+    reading: にしき
+    culture: ja-historical
+    tags: [華やか, 歴史, 繁華街]
+    note: 賑わう宿場町や都の大通りに似合う
+  - id: st-064
+    text: 須磨
+    reading: すま
+    culture: ja-historical
+    tags: [海辺, 古風, 静寂]
+    note: 和歌にも詠まれるような風雅な浦辺の響き
+  - id: st-065
+    text: 鞍馬
+    reading: くらま
+    culture: ja-historical
+    tags: [山間, 騎士・武人, 伝承]
+    note: 剣術修行の霊山や天狗伝承の地向け
+  - id: st-066
+    text: 龍門
+    reading: りゅうもん
+    culture: ja-historical
+    tags: [水辺, 騎士・武人, 凛々しい]
+    note: 急流の峡谷や武人の登竜門となる地向け
+  - id: st-067
+    text: 萩原
+    reading: はぎわら
+    culture: ja-historical
+    tags: [花・植物, 季節, 庶民的]
+    note: 秋草揺れる街道沿いの里や宿場向け
+  - id: st-068
+    text: 銀杏
+    reading: いちょう
+    culture: ja-historical
+    tags: [花・植物, 歴史, 穏やか]
+    note: 古木のある神社や武家屋敷街向け
+
+affixes:
+  # 和風・現代（ja-modern）接辞 15 種
+  - id: af-001
+    text: 市
+    reading: し
+    culture: ja-modern
+    place_type: city
+    position: suffix
+    tags: [現代的]
+  - id: af-002
+    text: 区
+    reading: く
+    culture: ja-modern
+    place_type: district
+    position: suffix
+    tags: [都会的]
+  - id: af-003
+    text: 町
+    reading: ちょう
+    culture: ja-modern
+    place_type: district
+    position: suffix
+    tags: [庶民的]
+  - id: af-004
+    text: ヶ丘
+    reading: がおか
+    culture: ja-modern
+    place_type: district
+    position: suffix
+    tags: [穏やか, 学園]
+  - id: af-005
+    text: 台
+    reading: だい
+    culture: ja-modern
+    place_type: district
+    position: suffix
+    tags: [現代的]
+  - id: af-006
+    text: 駅
+    reading: えき
+    culture: ja-modern
+    place_type: station
+    position: suffix
+    tags: [現代的, 繁華街]
+  - id: af-007
+    text: 港
+    reading: こう
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [海辺]
+  - id: af-008
+    text: 岬
+    reading: みさき
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [海辺, 自然]
+  - id: af-009
+    text: 峡
+    reading: きょう
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [山間, 水辺]
+  - id: af-010
+    text: 湖
+    reading: こ
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [水辺, 静寂]
+  - id: af-011
+    text: 学園
+    reading: がくえん
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [学園, 現代的]
+  - id: af-012
+    text: 迷宮
+    reading: めいきゅう
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [辺境・迷宮, 魔法・幻想]
+  - id: af-013
+    text: 県
+    reading: けん
+    culture: ja-modern
+    place_type: region
+    position: suffix
+    tags: [現代的]
+  - id: af-014
+    text: 公園
+    reading: こうえん
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [穏やか, 自然]
+  - id: af-015
+    text: 橋
+    reading: ばし
+    culture: ja-modern
+    place_type: station
+    position: suffix
+    tags: [水辺, 都会的]
+
+  # 異世界・西洋風（fantasy-western）接辞 15 種（prefix / suffix 両対応）
+  - id: af-016
+    text: 王国
+    reading: おうこく
+    culture: fantasy-western
+    place_type: region
+    position: suffix
+    tags: [王族・貴族]
+  - id: af-017
+    text: 帝国
+    reading: ていこく
+    culture: fantasy-western
+    place_type: region
+    position: suffix
+    tags: [王族・貴族, 騎士・武人]
+  - id: af-018
+    text: 公国
+    reading: こうこく
+    culture: fantasy-western
+    place_type: region
+    position: suffix
+    tags: [王族・貴族]
+  - id: af-019
+    text: 領
+    reading: りょう
+    culture: fantasy-western
+    place_type: region
+    position: suffix
+    tags: [辺境・迷宮, 騎士・武人]
+  - id: af-020
+    text: 王都
+    reading: おうと
+    culture: fantasy-western
+    place_type: city
+    position: prefix
+    tags: [王族・貴族, 華やか]
+  - id: af-021
+    text: 聖都
+    reading: せいと
+    culture: fantasy-western
+    place_type: city
+    position: prefix
+    tags: [魔法・幻想, 歴史]
+  - id: af-022
+    text: 魔導都市
+    reading: まどうとし
+    culture: fantasy-western
+    place_type: city
+    position: prefix
+    tags: [魔法・幻想, 知的]
+  - id: af-023
+    text: 港町
+    reading: みなとまち
+    culture: fantasy-western
+    place_type: city
+    position: prefix
+    tags: [海辺, 繁華街]
+  - id: af-024
+    text: 城塞
+    reading: じょうさい
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [騎士・武人, 辺境・迷宮]
+  - id: af-025
+    text: 大迷宮
+    reading: だいめいきゅう
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [辺境・迷宮, 魔法・幻想]
+  - id: af-026
+    text: 魔導学園
+    reading: まどうがくえん
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [学園, 魔法・幻想]
+  - id: af-027
+    text: 大森林
+    reading: だいしんりん
+    culture: fantasy-western
+    place_type: nature
+    position: suffix
+    tags: [自然, 辺境・迷宮]
+  - id: af-028
+    text: 山脈
+    reading: さんみゃく
+    culture: fantasy-western
+    place_type: nature
+    position: suffix
+    tags: [山間, 自然]
+  - id: af-029
+    text: 街道
+    reading: かいどう
+    culture: fantasy-western
+    place_type: station
+    position: suffix
+    tags: [歴史, 庶民的]
+  - id: af-030
+    text: 貴族街
+    reading: きぞくがい
+    culture: fantasy-western
+    place_type: district
+    position: suffix
+    tags: [王族・貴族, 華やか]
+
+  # 和風・古典（ja-historical）接辞 12 種
+  - id: af-031
+    text: 京
+    reading: きょう
+    culture: ja-historical
+    place_type: city
+    position: suffix
+    tags: [歴史, 華やか]
+  - id: af-032
+    text: 城
+    reading: じょう
+    culture: ja-historical
+    place_type: facility
+    position: suffix
+    tags: [歴史, 騎士・武人]
+  - id: af-033
+    text: 宿
+    reading: しゅく
+    culture: ja-historical
+    place_type: district
+    position: suffix
+    tags: [歴史, 庶民的]
+  - id: af-034
+    text: 藩
+    reading: はん
+    culture: ja-historical
+    place_type: region
+    position: suffix
+    tags: [歴史, 騎士・武人]
+  - id: af-035
+    text: 国
+    reading: のくに
+    culture: ja-historical
+    place_type: region
+    position: suffix
+    tags: [古風, 歴史]
+  - id: af-036
+    text: 里
+    reading: さと
+    culture: ja-historical
+    place_type: district
+    position: suffix
+    tags: [古風, 静寂]
+  - id: af-037
+    text: 峠
+    reading: とうげ
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [山間, 伝承]
+  - id: af-038
+    text: 浦
+    reading: うら
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [海辺, 古風]
+  - id: af-039
+    text: 社
+    reading: やしろ
+    culture: ja-historical
+    place_type: facility
+    position: suffix
+    tags: [伝承, 静寂]
+  - id: af-040
+    text: 関
+    reading: せき
+    culture: ja-historical
+    place_type: station
+    position: suffix
+    tags: [歴史, 騎士・武人]
+  - id: af-041
+    text: 辻
+    reading: つじ
+    culture: ja-historical
+    place_type: district
+    position: suffix
+    tags: [伝承, ミステリアス]
+  - id: af-042
+    text: 霊峰
+    reading: れいほう
+    culture: ja-historical
+    place_type: nature
+    position: prefix
+    tags: [山間, 伝承, 魔法・幻想]
