@@ -1,11 +1,23 @@
 ---
+import { normalizeEntryId } from '../../../../schema/entry.js';
 import NameGenerator from '../../components/NameGenerator.tsx';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { homeUrl, nameDataUrl } from '../../lib/paths.js';
 import { loadWikiData } from '../../lib/wiki-data.js';
 
-const { wiki, publishedIds } = await loadWikiData();
+const { wiki, entries, publishedIds } = await loadWikiData();
 const wikiEntryIds = [...publishedIds];
+const wikiAliasEntries: Array<[string, string]> = [];
+const seenAlias = new Set<string>();
+for (const entry of entries) {
+  for (const syn of entry.frontmatter.synonyms) {
+    const norm = normalizeEntryId(syn);
+    if (!publishedIds.has(norm) && !seenAlias.has(norm)) {
+      seenAlias.add(norm);
+      wikiAliasEntries.push([norm, entry.frontmatter.id]);
+    }
+  }
+}
 ---
 
 <BaseLayout
@@ -31,6 +43,7 @@ const wikiEntryIds = [...publishedIds];
     dataUrl={nameDataUrl(wiki.base_path)}
     basePath={wiki.base_path}
     wikiEntryIds={wikiEntryIds}
+    wikiAliasEntries={wikiAliasEntries}
   />
   <noscript>
     <p class="search-noscript">

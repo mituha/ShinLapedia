@@ -375,36 +375,68 @@ export function formatSingleCopyText(
 }
 
 /**
- * 単体の表記が公開 Wiki 記事と一致するか判定し、一致する記事 ID を返す
+ * 単体の表記が公開 Wiki 記事（完全一致 → 記事 synonyms 一致）に該当するか判定し、正規記事 ID を返す
+ * ※読み一致は誤爆防止のため表示には使用しない
  */
 export function findMatchingWikiId(
   text: string,
   wikiEntryIds: ReadonlySet<string>,
+  wikiAliasMap?: ReadonlyMap<string, string>,
 ): string | null {
   const norm = text.normalize('NFC').trim();
-  return wikiEntryIds.has(norm) ? norm : null;
+  if (wikiEntryIds.has(norm)) return norm;
+  if (wikiAliasMap) {
+    const aliasTarget = wikiAliasMap.get(norm);
+    if (aliasTarget && wikiEntryIds.has(aliasTarget)) {
+      return aliasTarget;
+    }
+  }
+  return null;
 }
 
 /**
- * 人名候補（フルネーム・中黒結合［姓名／名姓］・姓・名）と一致する公開 Wiki 記事 ID 一覧を返す
+ * 人名候補と一致する公開 Wiki 記事 ID 一覧を優先順位順に返す
+ * 1. フルネーム完全一致
+ * 2. 姓／名の完全一致
+ * 3. 公開記事の synonyms との一致
  */
 export function findMatchingWikiIdsForPerson(
   candidate: PersonCandidate,
   wikiEntryIds: ReadonlySet<string>,
+  wikiAliasMap?: ReadonlyMap<string, string>,
 ): string[] {
-  const tries = [
+  const fullNameTries = [
     `${candidate.givenName.text}・${candidate.surname.text}`,
     `${candidate.surname.text}${candidate.givenName.text}`,
     `${candidate.surname.text}・${candidate.givenName.text}`,
-    candidate.surname.text,
-    candidate.givenName.text,
   ];
+  const partTries = [candidate.surname.text, candidate.givenName.text];
+
   const matched: string[] = [];
-  for (const t of tries) {
-    const id = findMatchingWikiId(t, wikiEntryIds);
+  const pushUnique = (id: string | null) => {
     if (id && !matched.includes(id)) {
       matched.push(id);
     }
+  };
+
+  // 1. フルネーム完全一致
+  for (const t of fullNameTries) {
+    pushUnique(findMatchingWikiId(t, wikiEntryIds));
   }
+  // 2. 姓／名の完全一致
+  for (const t of partTries) {
+    pushUnique(findMatchingWikiId(t, wikiEntryIds));
+  }
+  // 3. 記事 synonyms との一致（フルネーム → 姓／名）
+  if (wikiAliasMap) {
+    for (const t of [...fullNameTries, ...partTries]) {
+      const norm = t.normalize('NFC').trim();
+      const aliasTarget = wikiAliasMap.get(norm);
+      if (aliasTarget && wikiEntryIds.has(aliasTarget)) {
+        pushUnique(aliasTarget);
+      }
+    }
+  }
+
   return matched;
 }

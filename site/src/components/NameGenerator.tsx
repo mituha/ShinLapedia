@@ -35,6 +35,7 @@ interface NameGeneratorProps {
   dataUrl: string;
   basePath: string;
   wikiEntryIds: string[];
+  wikiAliasEntries?: Array<[string, string]>;
 }
 
 type ActiveTab = 'person' | 'place' | 'search';
@@ -57,8 +58,14 @@ const PLACE_CULTURE_OPTIONS: { value: PlaceCultureFilter; label: string }[] = [
   ...NAME_CULTURES.map((c) => ({ value: c as PlaceCultureFilter, label: NAME_CULTURE_LABELS[c] })),
 ];
 
-export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameGeneratorProps) {
+export default function NameGenerator({
+  dataUrl,
+  basePath,
+  wikiEntryIds,
+  wikiAliasEntries = [],
+}: NameGeneratorProps) {
   const wikiEntrySet = useMemo(() => new Set(wikiEntryIds), [wikiEntryIds]);
+  const wikiAliasMap = useMemo(() => new Map(wikiAliasEntries), [wikiAliasEntries]);
   const [dataset, setDataset] = useState<NameDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -449,7 +456,11 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
                 </div>
 
                 {(() => {
-                  const matchedWiki = findMatchingWikiIdsForPerson(currentPerson, wikiEntrySet);
+                  const matchedWiki = findMatchingWikiIdsForPerson(
+                    currentPerson,
+                    wikiEntrySet,
+                    wikiAliasMap,
+                  );
                   if (matchedWiki.length === 0) return null;
                   return (
                     <div className="gen-wiki-links">
@@ -480,7 +491,11 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
               <ul className="gen-candidate-list">
                 {batchPersons.map((cand, idx) => {
                   const key = `batch-${idx}-${cand.surname.id}-${cand.givenName.id}`;
-                  const matchedWiki = findMatchingWikiIdsForPerson(cand, wikiEntrySet);
+                  const matchedWiki = findMatchingWikiIdsForPerson(
+                    cand,
+                    wikiEntrySet,
+                    wikiAliasMap,
+                  );
                   const western = isWesternFullName(cand);
                   const displayName = western
                     ? `${cand.givenName.text}・${cand.surname.text}`
@@ -657,7 +672,11 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
                       {pickedPlace.note && ` — ${pickedPlace.note}`}
                     </p>
                     {(() => {
-                      const wikiId = findMatchingWikiId(pickedPlace.text, wikiEntrySet);
+                      const wikiId = findMatchingWikiId(
+                        pickedPlace.text,
+                        wikiEntrySet,
+                        wikiAliasMap,
+                      );
                       if (!wikiId) return null;
                       return (
                         <div className="gen-wiki-links">
@@ -674,7 +693,7 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
               <h3 className="gen-sub-title">該当する地名一覧（{filteredPlaces.length} 件）</h3>
               <ul className="gen-candidate-list">
                 {filteredPlaces.map((p) => {
-                  const wikiId = findMatchingWikiId(p.text, wikiEntrySet);
+                  const wikiId = findMatchingWikiId(p.text, wikiEntrySet, wikiAliasMap);
                   return (
                     <li key={p.id} className="gen-candidate-item">
                       <div>
@@ -791,7 +810,11 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
                     </div>
 
                     {(() => {
-                      const wikiId = findMatchingWikiId(composedPlace.text, wikiEntrySet);
+                      const wikiId = findMatchingWikiId(
+                        composedPlace.text,
+                        wikiEntrySet,
+                        wikiAliasMap,
+                      );
                       if (!wikiId) return null;
                       return (
                         <div className="gen-wiki-links">
@@ -815,7 +838,7 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
                   <ul className="gen-candidate-list">
                     {batchComposedPlaces.map((cand, idx) => {
                       const key = `cbatch-${idx}-${cand.stem.id}-${cand.affix.id}`;
-                      const wikiId = findMatchingWikiId(cand.text, wikiEntrySet);
+                      const wikiId = findMatchingWikiId(cand.text, wikiEntrySet, wikiAliasMap);
                       return (
                         <li key={key} className="gen-candidate-item">
                           <div>
@@ -906,7 +929,7 @@ export default function NameGenerator({ dataUrl, basePath, wikiEntryIds }: NameG
                       : rec.kind === 'given_name'
                         ? `名・${NAME_GENDER_LABELS[rec.gender]}`
                         : `地名・${PLACE_TYPE_LABELS[rec.place_type]}`;
-                  const wikiId = findMatchingWikiId(rec.text, wikiEntrySet);
+                  const wikiId = findMatchingWikiId(rec.text, wikiEntrySet, wikiAliasMap);
                   return (
                     <li key={rec.id} className="gen-candidate-item">
                       <div>

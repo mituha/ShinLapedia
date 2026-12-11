@@ -242,9 +242,18 @@ describe('site/src/lib/name-generator', () => {
     expect(formatSingleCopyText(mockDataset.places[0], 'plain')).toBe('宮浜市');
     expect(formatSingleCopyText(mockDataset.places[0], 'reading')).toBe('宮浜市（みやはまし）');
 
-    const wikiIds = new Set(['彼津野蒼真', '彼津野', '宮浜市']);
-    expect(findMatchingWikiIdsForPerson(cand, wikiIds)).toEqual(['彼津野蒼真', '彼津野']);
-    expect(findMatchingWikiId('宮浜市', wikiIds)).toBe('宮浜市');
-    expect(findMatchingWikiId('未登録地名', wikiIds)).toBeNull();
+    const wikiIds = new Set(['彼津野蒼真', '彼津野', '宮浜市', '真神']);
+    const aliasMap = new Map<string, string>([
+      ['蒼真', '真神'],
+      ['蒼月湖', '宮浜市'],
+    ]);
+    expect(findMatchingWikiIdsForPerson(cand, wikiIds, aliasMap)).toEqual([
+      '彼津野蒼真',
+      '彼津野',
+      '真神',
+    ]);
+    expect(findMatchingWikiId('宮浜市', wikiIds, aliasMap)).toBe('宮浜市');
+    expect(findMatchingWikiId('蒼月湖', wikiIds, aliasMap)).toBe('宮浜市');
+    expect(findMatchingWikiId('未登録地名', wikiIds, aliasMap)).toBeNull();
   });
 });
