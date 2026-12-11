@@ -1448,3 +1448,37 @@ ruby rt {
     margin-bottom: 0;
   }
 }
+
+
+/* Reader Comments (In-universe flavor comments) */
+.entry-body ul.reader-comment-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.9rem 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.entry-body li.reader-comment-card {
+  margin: 0;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-link);
+  border-radius: 6px;
+  background: var(--bg-card);
+}
+
+.entry-body .reader-comment-body {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--text-main);
+}
+
+.entry-body .reader-comment-signer {
+  margin: 0.45rem 0 0;
+  text-align: right;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
