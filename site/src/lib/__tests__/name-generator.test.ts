@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { PlacePartsConfig } from '../../../schema/name.js';
 import {
   filterPlaces,
   findMatchingWikiId,
@@ -117,7 +116,7 @@ const mockDataset: Pick<NameDataset, 'surnames' | 'givenNames' | 'places'> = {
   ],
 };
 
-const mockPlaceParts: PlacePartsConfig = {
+const mockPlaceParts: NameDataset['placeParts'] = {
   stems: [
     {
       id: 'st-001',
