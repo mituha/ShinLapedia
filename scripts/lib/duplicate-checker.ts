@@ -11,7 +11,8 @@ function normalizeReading(value: string): string {
 }
 
 /**
- * 記事間の重複・類似（同カテゴリ内 reading 重複、synonyms と別記事 lemma/id の衝突）を検出し警告を返す
+ * 記事間の重複・類似（同カテゴリ内 reading 重複、synonyms と別記事 lemma/id の衝突、
+ * synonyms への自己参照・自分の読みの混入）を検出し警告を返す
  */
 export function checkEntryDuplicates(entries: LoadedEntry[]): string[] {
   const warnings: string[] = [];
@@ -47,6 +48,23 @@ export function checkEntryDuplicates(entries: LoadedEntry[]): string[] {
       if (hit && hit.id !== entry.frontmatter.id) {
         warnings.push(
           `[${entry.fileName}] synonym "${syn}" が別記事 ${hit.fileName} の見出し語/ID と衝突しています`,
+        );
+      }
+    }
+  }
+
+  // 3. synonyms への自己参照（自分の id / lemma）・自分の reading の混入
+  for (const entry of entries) {
+    const { id, lemma, reading } = entry.frontmatter;
+    const selfIds = new Set([normalizeEntryId(id), normalizeEntryId(lemma)]);
+    for (const syn of entry.frontmatter.synonyms) {
+      if (selfIds.has(normalizeEntryId(syn))) {
+        warnings.push(
+          `[${entry.fileName}] synonym "${syn}" が自分自身（id/lemma）を指しています`,
+        );
+      } else if (reading && normalizeReading(syn) === normalizeReading(reading)) {
+        warnings.push(
+          `[${entry.fileName}] synonym "${syn}" が自分の reading "${reading}" と重複しています`,
         );
       }
     }
