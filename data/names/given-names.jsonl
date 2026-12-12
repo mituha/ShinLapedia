@@ -258,3 +258,8 @@
 {"id":"gn-258","kind":"given_name","text":"千紗","reading":"ちさ","gender":"female","culture":"ja-modern","tags":["穏やか","現代的"],"note":"千と紗を合わせた名。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
 {"id":"gn-259","kind":"given_name","text":"美凛","reading":"みりん","gender":"female","culture":"ja-modern","tags":["華やか","凛々しい"],"note":"美と凛を合わせた名。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
 {"id":"gn-260","kind":"given_name","text":"愛未","reading":"あいみ","gender":"female","culture":"ja-modern","tags":["穏やか","現代的"],"note":"愛と未を合わせた名。連載作品『妖精部隊(仮)』に登場","status":"published"}
+{"id":"gn-261","kind":"given_name","text":"栗乃","reading":"くりの","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗と乃を合わせた名（AI生成）","status":"published"}
+{"id":"gn-262","kind":"given_name","text":"栗音","reading":"くりね","gender":"female","culture":"ja-modern","tags":["自然","華やか"],"note":"栗と音を合わせた名（AI生成）","status":"published"}
+{"id":"gn-263","kind":"given_name","text":"栗花","reading":"くりか","gender":"female","culture":"ja-modern","tags":["自然","花・植物"],"note":"栗と花を合わせた名（AI生成）","status":"published"}
+{"id":"gn-264","kind":"given_name","text":"栗月","reading":"くりづき","gender":"neutral","culture":"ja-modern","tags":["自然","星・空"],"note":"栗と月を合わせた名（AI生成）","status":"published"}
+{"id":"gn-265","kind":"given_name","text":"栗空","reading":"くりそら","gender":"neutral","culture":"ja-modern","tags":["自然","星・空"],"note":"栗と空を合わせた名（AI生成）","status":"published"}
