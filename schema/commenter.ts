@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { NAME_CULTURES } from './name.js';
+import { worldIdSchema } from './world.js';
 
 export const COMMENTER_CULTURES = [...NAME_CULTURES, 'other'] as const;
 export type CommenterCulture = (typeof COMMENTER_CULTURES)[number];
@@ -31,7 +32,7 @@ export const commenterRecordSchema = z.object({
     .default(''),
   title: z.string().min(1, 'title（肩書き・立場）は必須です'),
   culture: z.enum(COMMENTER_CULTURES).default('ja-modern'),
-  world: z.string().optional().default(''),
+  world: worldIdSchema.default('common'),
   persona: z.string().min(1, 'persona（口調・性格・立ち位置メモ）は必須です'),
   is_anonymous: z.boolean().optional().default(false),
   name_refs: commenterNameRefsSchema.optional().default({}),

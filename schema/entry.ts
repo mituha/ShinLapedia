@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { worldIdSchema } from './world.js';
 
 /**
  * 統制カテゴリ一覧（仕様 §4・詳細仕様書 §4.2）
  */
 export const ENTRY_CATEGORIES = [
+  '世界観',
   '作品',
   '人物',
   '組織',
@@ -139,6 +141,7 @@ export const entryFrontmatterSchema = z.object({
       }),
     })
     .optional(),
+  world: worldIdSchema.optional(),
   source: entrySourceSchema.optional(),
   sources: z.array(entrySourceSchema).optional().default([]),
   updated_at: dateStringSchema,
