@@ -1,3 +1,4 @@
+import type { CommenterRecord } from '../../schema/commenter.js';
 import { getEntrySources, isAiSource, normalizeEntryId } from '../../schema/entry.js';
 import {
   NAME_CULTURE_LABELS,
@@ -50,6 +51,9 @@ export interface CommentStats {
   totalComments: number;
   commentersCount: number;
   entriesWithoutComments: string[];
+  entriesWithoutCommentsByWorld: Record<string, string[]>;
+  entriesWithoutCommentsCountByWorld: Record<string, number>;
+  commentersByWorld: Record<string, number>;
 }
 
 export interface WorkspaceStatsJson {
@@ -58,6 +62,7 @@ export interface WorkspaceStatsJson {
     published: number;
     draft: number;
     byCategory: Record<string, number>;
+    byWorld: Record<string, number>;
   };
   missingLinks: MissingLinkStat[];
   missingLinkAliasCandidates: MissingLinkAliasCandidate[];
@@ -127,11 +132,16 @@ export function analyzeWorkspaceStats(
   nameRecords: NameRecord[],
   tagsCount: number,
   placeParts: PlacePartsConfig | null = null,
-  commentersCount = 0,
+  commentersOrCount: CommenterRecord[] | number = 0,
 ): AnalyzedStats {
+  const commenterRecords = Array.isArray(commentersOrCount) ? commentersOrCount : [];
+  const commentersCount = Array.isArray(commentersOrCount)
+    ? commentersOrCount.length
+    : commentersOrCount;
   let publishedCount = 0;
   let draftCount = 0;
   const categoryCounts = new Map<string, number>();
+  const worldCounts = new Map<string, number>();
   const sourceCounts = new Map<string, number>();
   const tagCounts = new Map<string, number>();
   const existingIds = new Set<string>();
@@ -150,6 +160,8 @@ export function analyzeWorkspaceStats(
     existingLemmas.add(normalizeEntryId(fm.lemma));
 
     categoryCounts.set(fm.category, (categoryCounts.get(fm.category) ?? 0) + 1);
+    const worldKey = fm.world ?? '(未指定)';
+    worldCounts.set(worldKey, (worldCounts.get(worldKey) ?? 0) + 1);
 
     const entrySources = getEntrySources(fm);
     if (entrySources.length === 0) {
@@ -331,21 +343,45 @@ export function analyzeWorkspaceStats(
     }
   }
 
-  // 閲覧者コメント統計（作品カテゴリ・draft はコメント未付与キューから除外）
+  // 閲覧者コメント統計（作品・世界観カテゴリ・draft はコメント未付与キューから除外）
   let entriesWithComments = 0;
   let totalComments = 0;
   const entriesWithoutComments: string[] = [];
+  const withoutByWorldMap = new Map<string, string[]>();
 
   for (const e of entries) {
     const cCount = countReaderComments(e.body);
     if (cCount > 0) {
       entriesWithComments += 1;
       totalComments += cCount;
-    } else if (e.frontmatter.status === 'published' && e.frontmatter.category !== '作品') {
+    } else if (
+      e.frontmatter.status === 'published' &&
+      e.frontmatter.category !== '作品' &&
+      e.frontmatter.category !== '世界観'
+    ) {
       entriesWithoutComments.push(e.frontmatter.id);
+      const wKey = e.frontmatter.world ?? '(未指定)';
+      const list = withoutByWorldMap.get(wKey) ?? [];
+      list.push(e.frontmatter.id);
+      withoutByWorldMap.set(wKey, list);
     }
   }
   entriesWithoutComments.sort((a, b) => a.localeCompare(b, 'ja'));
+
+  const entriesWithoutCommentsByWorld: Record<string, string[]> = {};
+  const withoutCountMap = new Map<string, number>();
+  for (const [wKey, list] of [...withoutByWorldMap.entries()].sort(
+    (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ja'),
+  )) {
+    const sortedList = [...list].sort((a, b) => a.localeCompare(b, 'ja'));
+    entriesWithoutCommentsByWorld[wKey] = sortedList;
+    withoutCountMap.set(wKey, sortedList.length);
+  }
+
+  const commentersByWorldMap = new Map<string, number>();
+  for (const c of commenterRecords) {
+    commentersByWorldMap.set(c.world, (commentersByWorldMap.get(c.world) ?? 0) + 1);
+  }
 
   return {
     json: {
@@ -354,6 +390,7 @@ export function analyzeWorkspaceStats(
         published: publishedCount,
         draft: draftCount,
         byCategory: mapToRecord(categoryCounts),
+        byWorld: mapToRecord(worldCounts),
       },
       missingLinks,
       missingLinkAliasCandidates,
@@ -388,6 +425,9 @@ export function analyzeWorkspaceStats(
         totalComments,
         commentersCount,
         entriesWithoutComments,
+        entriesWithoutCommentsByWorld,
+        entriesWithoutCommentsCountByWorld: mapToRecord(withoutCountMap),
+        commentersByWorld: mapToRecord(commentersByWorldMap),
       },
     },
     sourceCounts,

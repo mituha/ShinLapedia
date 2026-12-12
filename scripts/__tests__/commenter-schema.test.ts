@@ -9,7 +9,7 @@ describe('schema/commenter', () => {
       reading: 'あっしゅ',
       title: '情報屋',
       culture: 'fantasy-western',
-      world: 'ダンジョン辞典',
+      world: 'dungeon-pedia',
       persona: '軽妙な砕け口調の情報屋',
       name_refs: { given_name_id: 'gn-144' },
     });
@@ -35,6 +35,16 @@ describe('schema/commenter', () => {
         title: '探索者',
         persona: 'テスト',
         name_refs: { surname_id: 'invalid-id' },
+      }),
+    ).toThrow();
+
+    expect(() =>
+      commenterRecordSchema.parse({
+        id: 'cm-003',
+        name: 'テスト',
+        title: '探索者',
+        world: 'invalid-world-id',
+        persona: 'テスト',
       }),
     ).toThrow();
   });

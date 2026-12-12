@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeEntryId } from '../schema/entry.js';
+import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
 import { loadAndValidateCommenters } from './lib/commenter-loader.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
 import { checkEntryDuplicates, checkNameDuplicates } from './lib/duplicate-checker.js';
@@ -20,6 +21,7 @@ async function main() {
   const rootDir = process.cwd();
   const errors: string[] = [];
   const warnings: string[] = [];
+  const infos: string[] = [];
 
   // 1. content/wiki.yaml の検証
   try {
@@ -40,6 +42,7 @@ async function main() {
   // 3. ID 一致・重複・lemma 重複・NFC チェック
   const idMap = new Map<string, string>();
   const lemmaMap = new Map<string, string>();
+  const missingWorldFiles: string[] = [];
 
   for (const entry of entries) {
     const { id, lemma, reading } = entry.frontmatter;
@@ -72,6 +75,10 @@ async function main() {
       warnings.push(`[${entry.fileName}] reading（読み）が未設定です`);
     }
 
+    if (!entry.frontmatter.world) {
+      missingWorldFiles.push(entry.fileName);
+    }
+
     const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
     for (const sw of styleWarnings) {
       warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
@@ -80,6 +87,20 @@ async function main() {
 
   // 3.5. 記事間の重複・類似チェック（警告）
   warnings.push(...checkEntryDuplicates(entries));
+
+  // 3.6. world 未指定チェック（移行期間中の警告爆発を抑えるため 5 件超はサマリー 1 件へ集約）
+  if (missingWorldFiles.length > 0) {
+    if (missingWorldFiles.length <= 5) {
+      for (const fn of missingWorldFiles) {
+        warnings.push(`[${fn}] world（世界観）が未設定です`);
+      }
+    } else {
+      const sample = missingWorldFiles.slice(0, 3).join(', ');
+      warnings.push(
+        `world（世界観）が未設定の記事が ${missingWorldFiles.length} 件あります（移行期間中・例: ${sample} ほか）`,
+      );
+    }
+  }
 
   // 4. 埋め込み画像の実在チェック & 内部リンク集計
   const missingLinkSet = new Set<string>();
@@ -137,10 +158,45 @@ async function main() {
     console.log(`✓ 閲覧者名簿検証対象: ${commenterResult.records.length} 名`);
   }
 
+  // 5.6. 閲覧者コメント署名と名簿・世界観の照合
+  const commentCheck = checkReaderCommentsAgainstRoster(entries, commenterResult.records);
+  if (commentCheck.unregisteredSigners.length > 0) {
+    if (commentCheck.unregisteredSigners.length <= 5) {
+      for (const issue of commentCheck.unregisteredSigners) {
+        warnings.push(
+          `[${issue.fileName}] 閲覧者コメントの署名 "${issue.signer}" が data/commenters.jsonl に登録されていません`,
+        );
+      }
+    } else {
+      const sample = commentCheck.unregisteredSigners
+        .slice(0, 3)
+        .map((i) => `${i.fileName}「${i.signer}」`)
+        .join(', ');
+      warnings.push(
+        `閲覧者名簿に未登録のコメント署名が ${commentCheck.unregisteredSigners.length} 件あります（既存記事移行中・例: ${sample} ほか）`,
+      );
+    }
+  }
+  for (const cw of commentCheck.crossWorldComments) {
+    infos.push(
+      `[${cw.fileName}] 他世界観からのコメント: ${cw.commenterName} (${cw.commenterWorld}) → 記事 (${cw.entryWorld})`,
+    );
+  }
+
   // 6. 結果サマリー出力
   console.log(
     `✓ 記事検証対象: ${entries.length} 件 / 内部リンク延べ ${totalLinks} 件 / 未作成リンク（生成キュー）: ${missingLinkSet.size} 件`,
   );
+
+  if (infos.length > 0) {
+    console.log(`\nℹ 情報 (${infos.length} 件):`);
+    for (const info of infos.slice(0, 10)) {
+      console.log(`  - ${info}`);
+    }
+    if (infos.length > 10) {
+      console.log(`  ... 他 ${infos.length - 10} 件`);
+    }
+  }
 
   if (warnings.length > 0) {
     console.log(`\n⚠ 警告 (${warnings.length} 件):`);

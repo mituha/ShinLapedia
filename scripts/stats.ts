@@ -28,7 +28,7 @@ async function main() {
     nameData.records,
     nameData.tagsConfig?.tags.length ?? 0,
     nameData.placeParts,
-    commenterData.records.length,
+    commenterData.records,
   );
 
   if (isJsonMode) {
@@ -46,6 +46,11 @@ async function main() {
   console.log('\n[カテゴリ別]');
   for (const [cat, count] of Object.entries(json.entries.byCategory)) {
     console.log(`  - ${cat}: ${count} 件`);
+  }
+
+  console.log('\n[世界観別]');
+  for (const [world, count] of Object.entries(json.entries.byWorld)) {
+    console.log(`  - ${world}: ${count} 件`);
   }
 
   console.log('\n[出典別]');
@@ -127,8 +132,20 @@ async function main() {
 
   console.log('\n=== 閲覧者コメント統計 ===');
   console.log(
-    `コメント付き記事: ${json.comments.entriesWithComments} 件 / 未付与記事（公開・作品除く）: ${json.comments.entriesWithoutCommentsCount} 件 / 延べコメント数: ${json.comments.totalComments} 件 / 登録閲覧者: ${json.comments.commentersCount} 名`,
+    `コメント付き記事: ${json.comments.entriesWithComments} 件 / 未付与記事（公開・作品/世界観除く）: ${json.comments.entriesWithoutCommentsCount} 件 / 延べコメント数: ${json.comments.totalComments} 件 / 登録閲覧者: ${json.comments.commentersCount} 名`,
   );
+  if (Object.keys(json.comments.commentersByWorld).length > 0) {
+    console.log('[閲覧者 世界観別]');
+    for (const [world, count] of Object.entries(json.comments.commentersByWorld)) {
+      console.log(`  - ${world}: ${count} 名`);
+    }
+  }
+  if (Object.keys(json.comments.entriesWithoutCommentsCountByWorld).length > 0) {
+    console.log('[コメント未付与記事 世界観別]');
+    for (const [world, count] of Object.entries(json.comments.entriesWithoutCommentsCountByWorld)) {
+      console.log(`  - ${world}: ${count} 件`);
+    }
+  }
 }
 
 main().catch((err) => {

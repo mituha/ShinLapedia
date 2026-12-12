@@ -7,6 +7,7 @@ function makeEntry(partial: {
   lemma?: string;
   reading?: string;
   category?: LoadedEntry['frontmatter']['category'];
+  world?: LoadedEntry['frontmatter']['world'];
   synonyms?: string[];
   links?: string[];
   status?: 'published' | 'draft';
@@ -23,6 +24,7 @@ function makeEntry(partial: {
       synonyms: partial.synonyms ?? [],
       antonyms: [],
       status: partial.status ?? 'published',
+      world: partial.world,
       sources: [],
       updated_at: '2026-12-12',
     },
@@ -127,5 +129,57 @@ describe('scripts/lib/stats-analyzer', () => {
     ]);
     expect(analyzed.json.nameWikiLinks.readingLinkCandidates).toHaveLength(1);
     expect(analyzed.json.nameWikiLinks.readingLinkCandidates[0]?.matchedEntries[0]?.id).toBe('真神');
+  });
+
+  it('world 別の記事数・コメント未付与記事内訳・閲覧者数を集計できる', () => {
+    const entries: LoadedEntry[] = [
+      makeEntry({ id: '迷宮', world: 'dungeon-pedia' }),
+      makeEntry({ id: 'ダンジョン辞典', category: '世界観', world: 'dungeon-pedia' }),
+      makeEntry({ id: '汎用概念', world: 'common' }),
+      makeEntry({ id: '未分類項目' }),
+    ];
+    const commenters = [
+      {
+        id: 'cm-001',
+        name: 'アッシュ',
+        reading: 'あっしゅ',
+        title: '情報屋',
+        culture: 'fantasy-western' as const,
+        world: 'dungeon-pedia' as const,
+        persona: '情報屋',
+        is_anonymous: false,
+        name_refs: {},
+        status: 'published' as const,
+      },
+      {
+        id: 'cm-020',
+        name: '匿名希望',
+        reading: 'とくめいきぼう',
+        title: '一般閲覧者',
+        culture: 'other' as const,
+        world: 'common' as const,
+        persona: '一般',
+        is_anonymous: true,
+        name_refs: {},
+        status: 'published' as const,
+      },
+    ];
+
+    const analyzed = analyzeWorkspaceStats(entries, [], 26, null, commenters);
+    expect(analyzed.json.entries.byWorld).toEqual({
+      'dungeon-pedia': 2,
+      '(未指定)': 1,
+      common: 1,
+    });
+    // 世界観カテゴリ記事は未付与キューから除外される
+    expect(analyzed.json.comments.entriesWithoutCommentsByWorld).toEqual({
+      '(未指定)': ['未分類項目'],
+      common: ['汎用概念'],
+      'dungeon-pedia': ['迷宮'],
+    });
+    expect(analyzed.json.comments.commentersByWorld).toEqual({
+      common: 1,
+      'dungeon-pedia': 1,
+    });
   });
 });
