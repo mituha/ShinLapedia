@@ -2,7 +2,8 @@
 import sitePkg from '../../package.json';
 import '../styles/global.css';
 import type { WikiConfig } from '../../../schema/wiki.js';
-import { categoryUrl, homeUrl, nameGeneratorUrl } from '../lib/paths.js';
+import WikiSearch from '../components/WikiSearch.tsx';
+import { categoryUrl, homeUrl, nameGeneratorUrl, searchIndexUrl } from '../lib/paths.js';
 import { loadWikiData } from '../lib/wiki-data.js';
 import { groupEntriesByCategory } from '../lib/wiki-index.js';
 
@@ -17,6 +18,7 @@ const fullTitle = pageTitle ? `${pageTitle} | ${wiki.title}` : wiki.title;
 const metaDesc = description ?? wiki.description;
 const rootHref = homeUrl(wiki.base_path);
 const generatorHref = nameGeneratorUrl(wiki.base_path);
+const searchHref = searchIndexUrl(wiki.base_path);
 const siteVersion = sitePkg.version;
 
 const { entries } = await loadWikiData();
@@ -59,6 +61,12 @@ const hasAside = Astro.slots.has('aside');
           <p class="site-title">{wiki.title}</p>
           {wiki.subtitle && <p class="site-subtitle">{wiki.subtitle}</p>}
         </a>
+        <WikiSearch
+          client:idle
+          variant="header"
+          indexUrl={searchHref}
+          basePath={wiki.base_path}
+        />
         <nav class="site-nav" aria-label="メインナビゲーション">
           <a href={rootHref}>辞典トップ</a>
           <a href={generatorHref}>名前生成</a>
