@@ -149,3 +149,4 @@
 {"id":"pl-156","kind":"place","text":"汀野町","reading":"みぎわのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"水辺の町（AI生成）","status":"published"}
 {"id":"pl-157","kind":"place","text":"渚野町","reading":"なぎさのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"渚のある町（AI生成）","status":"published"}
 {"id":"pl-158","kind":"place","text":"潮野町","reading":"しおのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"潮の満ち引きが見える町（AI生成）","status":"published"}
+{"id":"pl-159","kind":"place","text":"港野町","reading":"みなとのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"港のある町（AI生成）","status":"published"}
