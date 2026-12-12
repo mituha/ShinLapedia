@@ -30,13 +30,12 @@ function makeWikiEntry(overrides: {
       id: overrides.id,
       lemma,
       reading: overrides.reading ?? '',
-      category: overrides.category ?? '用語',
+      category: overrides.category ?? '概念',
       tags: [],
       synonyms: overrides.synonyms ?? [],
       antonyms: [],
-      source: { type: 'manual' },
+      sources: [],
       status: overrides.status ?? 'published',
-      created_at: '2026-12-12',
       updated_at: '2026-12-12',
       ...(overrides.world ? { world: overrides.world } : {}),
       ...(overrides.profile ? { profile: overrides.profile } : {}),
@@ -153,13 +152,13 @@ describe('buildDailyEntryItems', () => {
         '- 待遇は悪くないらしい。 — 別の閲覧者',
       ].join('\n'),
       backlinks: [
-        { id: 'ダンジョンコア', lemma: 'ダンジョンコア', reading: 'だんじょんこあ', category: 'アイテム' },
+        { id: 'ダンジョンコア', lemma: 'ダンジョンコア', reading: 'だんじょんこあ', category: '道具・アイテム' },
       ],
     });
     const coreEntry = makeWikiEntry({
       id: 'ダンジョンコア',
       reading: 'だんじょんこあ',
-      category: 'アイテム',
+      category: '道具・アイテム',
     });
     const draftEntry = makeWikiEntry({
       id: '下書き項目',
