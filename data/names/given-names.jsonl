@@ -249,3 +249,4 @@
 {"id":"gn-249","kind":"given_name","text":"キング","reading":"きんぐ","gender":"male","culture":"fantasy-western","tags":["王族・貴族","凛々しい"],"note":"短編『とあるエージェント試験の試験官』の武闘派エージェントのコードネーム","status":"published"}
 {"id":"gn-250","kind":"given_name","text":"クイーン","reading":"くいーん","gender":"female","culture":"fantasy-western","tags":["王族・貴族","華やか"],"note":"短編『とあるエージェント試験の試験官』の変装が得意なエージェントのコードネーム","status":"published"}
 {"id":"gn-251","kind":"given_name","text":"エース","reading":"えーす","gender":"male","culture":"fantasy-western","tags":["知的","現代的"],"note":"短編『とあるエージェント試験の試験官』の頭の切れるエージェントのコードネーム","status":"published"}
+{"id":"gn-252","kind":"given_name","text":"隆臨","reading":"たかおみ","gender":"male","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"隆臨と書いてたかおみと読む名。短編『デスゲーム ✕ デスノート ＝』の鳥野隆臨の名","status":"published"}
