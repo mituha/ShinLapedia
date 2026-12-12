@@ -106,10 +106,25 @@
   - 公開記事の `synonyms` のうち、既存公開記事の `id` と衝突せず URL 安全な別名について、`/entries/<synonym>/index.html` の静的リダイレクトページ（`<meta http-equiv="refresh">` + `<link rel="canonical">` + `noindex` + 手動リンク）を生成する。
   - リダイレクトページはトップ索引・カテゴリ/タグ一覧・検索インデックス（`search-index.json`）には含めない。
 - **`novelaidraw` による人物相関図・ダイアグラム描画（SSG SVG＋軽量ズーム・パン）**:
-  - 人物記事の `frontmatter.relations` から `novelaidraw` の `relation` DSL をビルド時に自動生成し、`## 関係` セクションに文字リストと併せて人物相関図 SVG を自動表示する（相手記事に定義された図内ノード間の 1-hop 関係も自動補完）。
+  - 人物記事の `frontmatter.relations` から `novelaidraw` の `relation` DSL をビルド時に自動生成し、`## 関係` セクションに文字リストと併せて人物相関図 SVG を自動表示する（相手記事に定義された図内ノード間の 1-hop 関係も自動補完。詳細な変換ルールは [09_人物記事フォーマット仕様](./09_人物記事フォーマット仕様.md) §4.2 を参照）。
   - `category: 世界観` の記事では、同一 `world` に属する全人物記事の `relations` を集約した世界観全体の人物相関図を自動表示する（エッジ 1 本以上時）。
   - 記事 Markdown 本文中の ```` ```novelaidraw ````（`novelaid-draw` / `ndraw`）コードブロックもビルド時に静的 SVG へ変換する（`npm run validate` で `validateMarkdown()` による構文検証を実施し、検索抜粋には生 DSL を残さない）。
   - 既定では生成り紙面（`sepia`）とダーク（`dark`）の 2 つの SVG を生成して CSS で自動切替し、約 2〜3 KB の Vanilla JS でズーム（25%〜400%）・ドラッグパン・リセット・全画面拡大モーダルを提供する。
+  - **ビルド時パイプラインとモジュール責務**:
+    - [site/src/lib/relation-diagram.ts](../../site/src/lib/relation-diagram.ts): `frontmatter.relations` から `novelaidraw` DSL を生成する純粋関数群（`buildEntryRelationDsl` / `buildWorldRelationDsl`）。
+    - [site/src/lib/novelaidraw.ts](../../site/src/lib/novelaidraw.ts): `novelaidraw`（内部: `langium` パーサー + `elkjs` グラフ配置）の `renderResult()` で `sepia` / `dark` 2 枚の SVG を生成し、ツールバー付き `<figure>` HTML を返す。
+    - [site/src/lib/markdown.ts](../../site/src/lib/markdown.ts): `renderEntryMarkdownAsync()` で記事内 ```` ```novelaidraw ```` ブロックを抽出し、`applyRubyToHtml()` 適用後に安全に SVG を差し戻す。
+    - [site/src/layouts/BaseLayout.astro](../../site/src/layouts/BaseLayout.astro): ページ内に図が存在する場合のみ軽量 Vanilla JS を初期化し、ズーム・パン・全画面モーダルを制御する。
+
+```mermaid
+flowchart LR
+  YAML["frontmatter.relations<br/>(gray-matter + Zod)"] --> Text["Astro テンプレート<br/>(関係テキストリスト HTML)"]
+  YAML --> DSL["relation-diagram.ts<br/>(DSL 自動生成)"]
+  Code["本文 ```novelaidraw<br/>(markdown.ts)"] --> Render["novelaidraw.ts<br/>(langium + elkjs)"]
+  DSL --> Render
+  Render --> SVG["sepia & dark 静的 SVG<br/>(ビルド時 HTML 埋込)"]
+  SVG --> JS["BaseLayout.astro<br/>(軽量ズーム・パン・拡大)"]
+```
 
 ---
 
