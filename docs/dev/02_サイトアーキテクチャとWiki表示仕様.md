@@ -105,6 +105,11 @@
 - **`synonyms` リダイレクトページの静的生成**:
   - 公開記事の `synonyms` のうち、既存公開記事の `id` と衝突せず URL 安全な別名について、`/entries/<synonym>/index.html` の静的リダイレクトページ（`<meta http-equiv="refresh">` + `<link rel="canonical">` + `noindex` + 手動リンク）を生成する。
   - リダイレクトページはトップ索引・カテゴリ/タグ一覧・検索インデックス（`search-index.json`）には含めない。
+- **`novelaidraw` による人物相関図・ダイアグラム描画（SSG SVG＋軽量ズーム・パン）**:
+  - 人物記事の `frontmatter.relations` から `novelaidraw` の `relation` DSL をビルド時に自動生成し、`## 関係` セクションに文字リストと併せて人物相関図 SVG を自動表示する（相手記事に定義された図内ノード間の 1-hop 関係も自動補完）。
+  - `category: 世界観` の記事では、同一 `world` に属する全人物記事の `relations` を集約した世界観全体の人物相関図を自動表示する（エッジ 1 本以上時）。
+  - 記事 Markdown 本文中の ```` ```novelaidraw ````（`novelaid-draw` / `ndraw`）コードブロックもビルド時に静的 SVG へ変換する（`npm run validate` で `validateMarkdown()` による構文検証を実施し、検索抜粋には生 DSL を残さない）。
+  - 既定では生成り紙面（`sepia`）とダーク（`dark`）の 2 つの SVG を生成して CSS で自動切替し、約 2〜3 KB の Vanilla JS でズーム（25%〜400%）・ドラッグパン・リセット・全画面拡大モーダルを提供する。
 
 ---
 
