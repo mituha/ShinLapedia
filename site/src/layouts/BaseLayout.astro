@@ -132,21 +132,23 @@ const hasAside = Astro.slots.has('aside');
       )}
     </div>
 
-    <aside class="site-notice" aria-label="サイトご利用上の注意">
-      <div class="site-notice-inner">
-        <p>
-          <strong>ご注意:</strong>
-          本サイトに収録されている項目には、執筆中の小説のネタバレ、嘘バレ、ネタ、および AI による誤情報・創作補完などが含まれる場合があります。
-        </p>
-      </div>
-    </aside>
+    <div class="site-bottom-bar">
+      <aside class="site-notice" aria-label="サイトご利用上の注意">
+        <div class="site-notice-inner">
+          <p>
+            <strong>ご注意:</strong>
+            本サイトに収録されている項目には、執筆中の小説のネタバレ、嘘バレ、ネタ、および AI による誤情報・創作補完などが含まれる場合があります。
+          </p>
+        </div>
+      </aside>
 
-    <footer class="site-footer">
-      <div class="site-footer-inner">
-        <p>編纂: {wiki.author.name}</p>
-        <p>{wiki.title} <span class="site-version">v{siteVersion}</span> — 静的辞典 Wiki</p>
-      </div>
-    </footer>
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <p>編纂: {wiki.author.name}</p>
+          <p>{wiki.title} <span class="site-version">v{siteVersion}</span> — 静的辞典 Wiki</p>
+        </div>
+      </footer>
+    </div>
 
     <script is:inline>
       (() => {

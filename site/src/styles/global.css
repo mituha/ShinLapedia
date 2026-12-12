@@ -23,6 +23,9 @@
   --font-serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
   --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
   --content-width: 46rem;
+  --desktop-header-offset: 4.75rem;
+  --desktop-bottom-offset: 6.25rem;
+  --bottom-bar-shadow: rgba(0, 0, 0, 0.06);
 }
 
 :root[data-theme="dark"] {
@@ -47,6 +50,7 @@
   --accent-crimson: #d98a7c;
   --accent-ai-bg: #2b1f21;
   --accent-ai-border: #6e4449;
+  --bottom-bar-shadow: rgba(0, 0, 0, 0.32);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,6 +76,7 @@
     --accent-crimson: #d98a7c;
     --accent-ai-bg: #2b1f21;
     --accent-ai-border: #6e4449;
+    --bottom-bar-shadow: rgba(0, 0, 0, 0.32);
   }
 }
 
@@ -88,6 +93,9 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-paper);
   color: var(--text-main);
   font-family: var(--font-sans);
@@ -1231,8 +1239,10 @@ ruby rt {
 
 .site-shell {
   max-width: var(--content-width);
+  width: 100%;
   margin: 0 auto;
   padding-inline: 1.25rem;
+  flex: 1 0 auto;
 }
 
 .site-shell > .site-main {
@@ -1384,6 +1394,63 @@ ruby rt {
     align-items: center;
   }
 
+  /* Desktop sticky header & bottom bar (notice + footer) */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .site-header-inner {
+    padding-block: 0.65rem 0.6rem;
+    align-items: center;
+  }
+
+  .site-title {
+    font-size: 1.3rem;
+    line-height: 1.25;
+  }
+
+  .site-subtitle {
+    font-size: 0.76rem;
+    margin-top: 0.05rem;
+  }
+
+  .site-bottom-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 25;
+    box-shadow: 0 -2px 12px var(--bottom-bar-shadow);
+  }
+
+  .site-notice {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .site-notice-inner {
+    padding-block: 0.42rem;
+  }
+
+  .site-footer {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .site-footer-inner {
+    padding-block: 0.48rem;
+  }
+
+  .entry-body h2,
+  .entry-body h3,
+  .entry-body h4,
+  .section-heading,
+  .entry-section[id] {
+    scroll-margin-top: var(--desktop-header-offset);
+  }
+
   :root:not([data-layout="focus"]) .site-header-inner,
   :root:not([data-layout="focus"]) .site-shell,
   :root:not([data-layout="focus"]) .site-notice-inner,
@@ -1408,8 +1475,8 @@ ruby rt {
   :root:not([data-layout="focus"]) .site-sidebar-left {
     margin-top: 0;
     position: sticky;
-    top: 1.25rem;
-    max-height: calc(100vh - 2.5rem);
+    top: var(--desktop-header-offset);
+    max-height: calc(100vh - var(--desktop-header-offset) - var(--desktop-bottom-offset));
     overflow-y: auto;
     padding-right: 0.25rem;
   }
@@ -1441,8 +1508,8 @@ ruby rt {
   :root:not([data-layout="focus"]) .site-shell[data-has-aside="true"] .site-sidebar-right {
     grid-column: 3;
     position: sticky;
-    top: 1.25rem;
-    max-height: calc(100vh - 2.5rem);
+    top: var(--desktop-header-offset);
+    max-height: calc(100vh - var(--desktop-header-offset) - var(--desktop-bottom-offset));
     overflow-y: auto;
     margin-top: 0;
     margin-bottom: 0;
