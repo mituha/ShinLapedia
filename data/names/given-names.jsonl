@@ -314,3 +314,5 @@
 {"id":"gn-314","kind":"given_name","text":"船乃","reading":"ふなの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"船を思わせる名（AI生成）","status":"published"}
 {"id":"gn-315","kind":"given_name","text":"帆乃","reading":"ほの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"帆を思わせる名（AI生成）","status":"published"}
 {"id":"gn-316","kind":"given_name","text":"舟乃","reading":"ふなの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"舟を思わせる名（AI生成）","status":"published"}
+{"id":"gn-317","kind":"given_name","text":"渡乃","reading":"わたの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"渡しを思わせる名（AI生成）","status":"published"}
+{"id":"gn-318","kind":"given_name","text":"橋乃","reading":"はしの","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"橋を思わせる名（AI生成）","status":"published"}
