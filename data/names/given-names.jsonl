@@ -300,3 +300,5 @@
 {"id":"gn-300","kind":"given_name","text":"沼乃","reading":"ぬまの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"沼を思わせる名（AI生成）","status":"published"}
 {"id":"gn-301","kind":"given_name","text":"沢乃","reading":"さわの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"沢を思わせる名（AI生成）","status":"published"}
 {"id":"gn-302","kind":"given_name","text":"瀬乃","reading":"せの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"瀬を思わせる名（AI生成）","status":"published"}
+{"id":"gn-303","kind":"given_name","text":"浦乃","reading":"うらの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"浦を思わせる名（AI生成）","status":"published"}
+{"id":"gn-304","kind":"given_name","text":"崎乃","reading":"さきの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"崎を思わせる名（AI生成）","status":"published"}
