@@ -228,3 +228,6 @@
 {"id":"gn-228","kind":"given_name","text":"夜","reading":"よる","gender":"male","culture":"ja-modern","tags":["星・空","ミステリアス"],"note":"夜の一字名。『猫乃わん太の事件簿～渇いた月に遠吠えを～』の楽々浦夜の名","status":"published"}
 {"id":"gn-229","kind":"given_name","text":"七巳","reading":"ななみ","gender":"female","culture":"ja-modern","tags":["華やか","現代的"],"note":"七と巳を合わせた名。『猫乃わん太の事件簿～渇いた月に遠吠えを～』の辻文七巳の名","status":"published"}
 {"id":"gn-230","kind":"given_name","text":"桜","reading":"さくら","gender":"female","culture":"ja-modern","tags":["花・植物","季節"],"note":"桜の花の一文字名。『文芸部 部活日誌』の桜の名","status":"published"}
+{"id":"gn-231","kind":"given_name","text":"秋都","reading":"あきと","gender":"male","culture":"ja-modern","tags":["季節","都会的"],"note":"秋と都を合わせた名。連載作品『ダンマスゲームの闇バイト』の主人公・遊佐秋都の名","status":"published"}
+{"id":"gn-232","kind":"given_name","text":"琉唯","reading":"るい","gender":"male","culture":"ja-modern","tags":["ミステリアス","凛々しい"],"note":"琉と唯を合わせた名。連載作品『ダンマスゲームの闇バイト』の黒瀬琉唯の名","status":"published"}
+{"id":"gn-233","kind":"given_name","text":"メルリン","reading":"めるりん","gender":"female","culture":"fantasy-western","tags":["魔法・幻想","ミステリアス"],"note":"魔法使いを思わせる名。連載作品『ダンマスゲームの闇バイト』のスキル人格メルリンの名","status":"published"}
