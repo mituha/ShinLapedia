@@ -11,6 +11,8 @@ export const wikiConfigSchema = z.object({
     name: z.string().min(1, 'author.name は必須です'),
     description: z.string().optional().default(''),
   }),
+  // フッターの編纂表記に並べる名前（未指定時は author.name のみ）
+  editors: z.array(z.string().min(1)).optional().default([]),
   base_path: z
     .string()
     .min(1)
