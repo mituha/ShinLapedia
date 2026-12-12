@@ -139,3 +139,4 @@
 {"id":"pl-146","kind":"place","text":"森野町","reading":"もりのまち","place_type":"city","culture":"ja-modern","tags":["自然","穏やか"],"note":"森に囲まれた町（AI生成）","status":"published"}
 {"id":"pl-147","kind":"place","text":"海野町","reading":"うみのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"海に面した町（AI生成）","status":"published"}
 {"id":"pl-148","kind":"place","text":"花野町","reading":"はなのまち","place_type":"city","culture":"ja-modern","tags":["自然","華やか"],"note":"花畑の広がる町（AI生成）","status":"published"}
+{"id":"pl-149","kind":"place","text":"山野町","reading":"やまのまち","place_type":"city","culture":"ja-modern","tags":["自然","山間"],"note":"山に囲まれた町（AI生成）","status":"published"}
