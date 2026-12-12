@@ -198,3 +198,8 @@
 {"id":"sn-198","kind":"surname","text":"米花","reading":"べいか","culture":"ja-modern","tags":["花・植物","庶民的"],"note":"米と花を合わせた姓。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
 {"id":"sn-199","kind":"surname","text":"赤部","reading":"あがべ","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"赤と部を合わせた姓。連載作品『妖精部隊(仮)』に登場","status":"published"}
 {"id":"sn-200","kind":"surname","text":"祝光","reading":"いわみつ","culture":"ja-modern","tags":["華やか","名家"],"note":"祝と光を合わせた姓。連載作品『妖精部隊(仮)』に登場","status":"published"}
+{"id":"sn-201","kind":"surname","text":"栗原","reading":"くりはら","culture":"ja-modern","tags":["自然","庶民的"],"note":"栗と原を合わせた姓（AI生成）","status":"published"}
+{"id":"sn-202","kind":"surname","text":"栗田","reading":"くりた","culture":"ja-modern","tags":["自然","庶民的"],"note":"栗と田を合わせた姓（AI生成）","status":"published"}
+{"id":"sn-203","kind":"surname","text":"栗山","reading":"くりやま","culture":"ja-modern","tags":["自然","山間"],"note":"栗と山を合わせた姓（AI生成）","status":"published"}
+{"id":"sn-204","kind":"surname","text":"栗野","reading":"くりの","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗と野を合わせた姓（AI生成）","status":"published"}
+{"id":"sn-205","kind":"surname","text":"栗谷","reading":"くりたに","culture":"ja-modern","tags":["自然","山間"],"note":"栗と谷を合わせた姓（AI生成）","status":"published"}
