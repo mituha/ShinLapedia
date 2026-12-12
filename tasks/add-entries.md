@@ -27,8 +27,11 @@
 
 - **ファイル名**: `content/entries/<id>.md`（`id` と完全一致させること）
 - **`id`**: 日本語統一、Unicode NFC 正規化済み、前後空白なし、禁止文字（`/ \ : * ? " < > |`）不可
-- **`category`**: 以下の統制語彙（11 種）から 1 つを選択
-  - `作品` / `人物` / `組織` / `地名` / `種族・生物` / `道具・アイテム` / `技能・魔法` / `現象・出来事` / `概念` / `書物・媒体` / `その他`
+- **`category`**: 以下の統制語彙（12 種）から 1 つを選択
+  - `世界観` / `作品` / `人物` / `組織` / `地名` / `種族・生物` / `道具・アイテム` / `技能・魔法` / `現象・出来事` / `概念` / `書物・媒体` / `その他`
+- **`world`**: 世界観統制 ID（[schema/world.ts](../schema/world.ts) 準拠の 9 種から選択）
+  - 統制値: `dungeon-pedia`（ダンジョン辞典） / `danmas-game`（ダンマスゲーム） / `yousei-butai`（妖精部隊） / `nekono-wanta`（猫乃わん太） / `unmemory-world-online`（アンメモ） / `millishira-trpg`（ミリしらTRPG） / `hello-world`（ハローワールド） / `common`（共通・汎用項目） / `unknown`（未分類・独立短編由来）
+  - **判定方法**: 出典作品のリポジトリ内包関係およびカクヨムのコレクション／タグから判定する。判定できない独立短編由来は `unknown`、複数世界観に共通する汎用項目は `common` を付与する。`category: 世界観` の記事自身の `world` にはその世界観の ID を設定する（非公開リポジトリ名・内部パスは公開記事・レポートへ露出しないこと）。
 - **`tags`**: URL セグメントとして安全な日本語タグ（カクヨム記法ルビや禁止文字を含めない）
 - **`status`**: 方式 B の定期自動運用では機械検証通過を前提に **`published`**（試行実行・開発者確認を待ちたい保留項目のみ **`draft`**）
 - **`author`**: 執筆する著者・エージェントを示す任意フィールド（統制値: `genja` / `nekono-wanta` / `developer`）。げんじゃ（Muse）が執筆する場合は **`author: genja`** を必ず設定する
@@ -50,6 +53,7 @@ synonyms:
 antonyms: []
 status: published
 author: genja
+world: dungeon-pedia
 source:
   generator: muse
   model: gemini-2.5-pro
