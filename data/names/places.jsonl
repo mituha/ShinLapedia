@@ -144,3 +144,4 @@
 {"id":"pl-151","kind":"place","text":"岡野町","reading":"おかのまち","place_type":"city","culture":"ja-modern","tags":["自然","穏やか"],"note":"丘の上の町（AI生成）","status":"published"}
 {"id":"pl-152","kind":"place","text":"池野町","reading":"いけのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"池のある町（AI生成）","status":"published"}
 {"id":"pl-153","kind":"place","text":"沢野町","reading":"さわのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"沢の流れる町（AI生成）","status":"published"}
+{"id":"pl-154","kind":"place","text":"浦野町","reading":"うらのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"浦に面した町（AI生成）","status":"published"}
