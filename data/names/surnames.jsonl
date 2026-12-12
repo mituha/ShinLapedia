@@ -224,3 +224,5 @@
 {"id":"sn-224","kind":"surname","text":"雪野","reading":"ゆきの","culture":"ja-modern","tags":["自然","季節"],"note":"雪の野を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-225","kind":"surname","text":"森野","reading":"もりの","culture":"ja-modern","tags":["自然","穏やか"],"note":"森の野を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-226","kind":"surname","text":"川野","reading":"かわの","culture":"ja-modern","tags":["自然","水辺"],"note":"川の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-227","kind":"surname","text":"海野","reading":"うみの","culture":"ja-modern","tags":["自然","水辺"],"note":"海の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-228","kind":"surname","text":"空野","reading":"そらの","culture":"ja-modern","tags":["星・空","穏やか"],"note":"空の野を思わせる姓（AI生成）","status":"published"}
