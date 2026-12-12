@@ -228,3 +228,7 @@
 {"id":"sn-228","kind":"surname","text":"屋上","reading":"おくじょう","culture":"ja-modern","tags":["学園","都会的"],"note":"屋上の空を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-229","kind":"surname","text":"制服","reading":"せいふく","culture":"ja-modern","tags":["学園","現代的"],"note":"学園の制服を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-230","kind":"surname","text":"校庭","reading":"こうてい","culture":"ja-modern","tags":["学園","庶民的"],"note":"夕日の校庭を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-231","kind":"surname","text":"弁当","reading":"べんとう","culture":"ja-modern","tags":["庶民的","学園"],"note":"手作り弁当を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-232","kind":"surname","text":"食堂","reading":"しょくどう","culture":"ja-modern","tags":["庶民的","都会的"],"note":"賑わう食堂を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-233","kind":"surname","text":"給食","reading":"きゅうしょく","culture":"ja-modern","tags":["学園","庶民的"],"note":"給食の懐かしさを思わせる姓（AI生成）","status":"published"}
+{"id":"sn-234","kind":"surname","text":"古地図","reading":"こちず","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"古地図の印を思わせる姓（AI生成）","status":"published"}

@@ -291,3 +291,7 @@
 {"id":"gn-291","kind":"given_name","text":"体育","reading":"たいいく","gender":"neutral","culture":"ja-modern","tags":["凛々しい","学園"],"note":"体育祭を思わせる名（AI生成）","status":"published"}
 {"id":"gn-292","kind":"given_name","text":"卒業","reading":"そつぎょう","gender":"neutral","culture":"ja-modern","tags":["季節","学園"],"note":"卒業式の別れを思わせる名（AI生成）","status":"published"}
 {"id":"gn-293","kind":"given_name","text":"入学","reading":"にゅうがく","gender":"neutral","culture":"ja-modern","tags":["季節","学園"],"note":"入学式の始まりを思わせる名（AI生成）","status":"published"}
+{"id":"gn-294","kind":"given_name","text":"弁当","reading":"べんとう","gender":"neutral","culture":"ja-modern","tags":["庶民的","学園"],"note":"弁当を分け合う光景を思わせる名（AI生成）","status":"published"}
+{"id":"gn-295","kind":"given_name","text":"食堂","reading":"しょくどう","gender":"neutral","culture":"ja-modern","tags":["庶民的","穏やか"],"note":"食堂の賑わいを思わせる名（AI生成）","status":"published"}
+{"id":"gn-296","kind":"given_name","text":"給食","reading":"きゅうしょく","gender":"neutral","culture":"ja-modern","tags":["学園","季節"],"note":"給食の時間を思わせる名（AI生成）","status":"published"}
+{"id":"gn-297","kind":"given_name","text":"古地図","reading":"こちず","gender":"neutral","culture":"ja-modern","tags":["古風","知的"],"note":"古地図を読み解く姿を思わせる名（AI生成）","status":"published"}
