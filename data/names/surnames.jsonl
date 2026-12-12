@@ -220,3 +220,7 @@
 {"id":"sn-220","kind":"surname","text":"栗影","reading":"くりかげ","culture":"ja-modern","tags":["自然","ミステリアス"],"note":"栗と影を合わせた姓（AI生成）","status":"published"}
 {"id":"sn-221","kind":"surname","text":"栗上","reading":"くりうえ","culture":"ja-modern","tags":["自然","庶民的"],"note":"栗と上を合わせた姓（AI生成）","status":"published"}
 {"id":"sn-222","kind":"surname","text":"栗昔","reading":"くりむかし","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗と昔を合わせた姓（AI生成）","status":"published"}
+{"id":"sn-223","kind":"surname","text":"相関","reading":"そうかん","culture":"ja-modern","tags":["知的","現代的"],"note":"関係を見渡す相関図を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-224","kind":"surname","text":"文芸","reading":"ぶんげい","culture":"ja-modern","tags":["知的","学園"],"note":"文芸部を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-225","kind":"surname","text":"古書","reading":"こしょ","culture":"ja-modern","tags":["古風","知的"],"note":"古書店を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-226","kind":"surname","text":"探偵","reading":"たんてい","culture":"ja-modern","tags":["ミステリアス","都会的"],"note":"事件を追う探偵を思わせる姓（AI生成）","status":"published"}
