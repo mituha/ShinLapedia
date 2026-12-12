@@ -20,6 +20,10 @@ import { renderEntryMarkdownAsync } from '../../lib/markdown.js';
 import { renderNovelaidrawFigureHtml } from '../../lib/novelaidraw.js';
 import { categoryUrl, entryUrl, homeUrl, tagUrl } from '../../lib/paths.js';
 import {
+  buildPersonDirectory,
+  type PersonDirectoryResult,
+} from '../../lib/person-directory.js';
+import {
   buildEntryRelationDsl,
   buildWorldRelationDsl,
 } from '../../lib/relation-diagram.js';
@@ -132,8 +136,9 @@ const relationDiagramHtml = entryRelationDsl
   ? await renderNovelaidrawFigureHtml(entryRelationDsl)
   : null;
 
-// カテゴリ「世界観」記事では、同一 world に属する全人物の relations を集約した全体相関図を自動生成
+// カテゴリ「世界観」記事では、同一 world に属する全人物の relations を集約した全体相関図と関連人物一覧を自動生成
 let worldRelationDiagramHtml: string | null = null;
+let worldPersonDirectory: PersonDirectoryResult = { totalCount: 0, groups: [] };
 if (fm?.category === '世界観') {
   const ownWorlds = normalizeEntryWorlds(fm.world);
   const targetWorld = ownWorlds[0];
@@ -142,6 +147,7 @@ if (fm?.category === '世界観') {
     if (worldDsl) {
       worldRelationDiagramHtml = await renderNovelaidrawFigureHtml(worldDsl);
     }
+    worldPersonDirectory = buildPersonDirectory(allEntries, { worldId: targetWorld });
   }
 }
 ---
@@ -258,6 +264,50 @@ if (fm?.category === '世界観') {
       <section id="section-world-relations" class="entry-section" aria-label="人物相関図">
         <h2 class="entry-section-title">人物相関図</h2>
         <div class="relation-diagram-wrap" set:html={worldRelationDiagramHtml} />
+      </section>
+    )}
+
+    {worldPersonDirectory.totalCount > 0 && (
+      <section id="section-world-persons" class="entry-section" aria-label="関連人物一覧">
+        <h2 class="entry-section-title">関連人物一覧（{worldPersonDirectory.totalCount} 名）</h2>
+        {worldPersonDirectory.groups.map((group) => (
+          <div class="person-dir-group">
+            <h3 class="person-dir-heading">
+              <span>{group.affiliation}</span>
+              <span class="person-dir-count">（{group.members.length} 名）</span>
+            </h3>
+            <div class="person-dir-table-wrap">
+              <table class="person-dir-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-name">人物名</th>
+                    <th scope="col" class="col-role">所属・役割</th>
+                    <th scope="col" class="col-rel">関係数</th>
+                    <th scope="col" class="col-summary">概要</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.members.map((p) => {
+                    const affRole = [p.affiliation, p.role].filter(Boolean).join(' / ');
+                    return (
+                      <tr>
+                        <td class="col-name">
+                          <a href={entryUrl(p.id, wiki.base_path)} class="wiki-link person-dir-name">
+                            {p.lemma}
+                          </a>
+                          {p.reading && <span class="person-dir-reading">{p.reading}</span>}
+                        </td>
+                        <td class="col-role">{affRole}</td>
+                        <td class="col-rel">{p.relationCount}</td>
+                        <td class="col-summary">{p.summary}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
       </section>
     )}
 
@@ -382,6 +432,12 @@ if (fm?.category === '世界観') {
           ))}
           {relationItems.length > 0 && (
             <li><a href="#section-relations">関係</a></li>
+          )}
+          {worldRelationDiagramHtml && (
+            <li><a href="#section-world-relations">人物相関図</a></li>
+          )}
+          {worldPersonDirectory.totalCount > 0 && (
+            <li><a href="#section-world-persons">関連人物一覧（{worldPersonDirectory.totalCount}）</a></li>
           )}
           {entry.backlinks.length > 0 && (
             <li><a href="#section-backlinks">被リンク（{entry.backlinks.length}）</a></li>

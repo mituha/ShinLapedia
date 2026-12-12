@@ -1911,6 +1911,104 @@ a.world-badge:hover {
   font-weight: 600;
 }
 
+/* World Page Related Person Directory */
+.person-dir-group + .person-dir-group {
+  margin-top: 1.5rem;
+}
+
+.person-dir-heading {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 0.55rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--accent-link);
+}
+
+.person-dir-count {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.person-dir-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+}
+
+.person-dir-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.person-dir-table th,
+.person-dir-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+  text-align: left;
+}
+
+.person-dir-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.person-dir-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.person-dir-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.person-dir-table .col-name {
+  min-width: 7.5rem;
+  white-space: nowrap;
+}
+
+.person-dir-name {
+  display: inline-block;
+  font-weight: 600;
+}
+
+.person-dir-reading {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.person-dir-table .col-role {
+  min-width: 9rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.person-dir-table .col-rel {
+  width: 4.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.person-dir-table .col-summary {
+  min-width: 14rem;
+  color: var(--text-main);
+  font-size: 0.82rem;
+}
+
 /* Person entry format: profile table & relations (docs/dev/09) */
 .entry-profile {
   margin-top: 1.25rem;
