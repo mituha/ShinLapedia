@@ -1571,6 +1571,170 @@ a.world-badge:hover {
   text-decoration: none;
 }
 
+/* novelaidraw Diagram Viewer (SSG SVG + Light Zoom/Pan + Fullscreen Modal) */
+.relation-diagram-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.novelaidraw-figure {
+  margin: 1.25rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.novelaidraw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.novelaidraw-toolbar-hint {
+  white-space: nowrap;
+}
+
+.novelaidraw-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.novelaidraw-btn {
+  appearance: none;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 5px;
+  padding: 0.16rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.novelaidraw-btn:hover {
+  border-color: var(--accent-link);
+  background: var(--bg-card-hover);
+  color: var(--accent-link);
+}
+
+.novelaidraw-zoom-label {
+  min-width: 3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  color: var(--text-main);
+}
+
+.novelaidraw-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 220px;
+  max-height: 70vh;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+.novelaidraw-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.novelaidraw-stage {
+  transform-origin: center center;
+  will-change: transform;
+  max-width: 100%;
+}
+
+.novelaidraw-stage svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.novelaidraw-caption {
+  padding: 0.45rem 0.75rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* 2テーマ自動追従（既定: 生成り紙面 = sepia / ダーク = dark） */
+.novelaidraw-svg-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .novelaidraw-svg-paper {
+  display: none;
+}
+
+:root[data-theme="dark"] .novelaidraw-svg-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="paper"]) .novelaidraw-svg-paper {
+    display: none;
+  }
+
+  :root:not([data-theme="paper"]) .novelaidraw-svg-dark {
+    display: block;
+  }
+}
+
+/* 全画面拡大モーダルモード */
+.novelaidraw-figure.is-fullscreen {
+  position: fixed;
+  inset: 1.25rem;
+  z-index: 100;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.novelaidraw-figure.is-fullscreen .novelaidraw-viewport {
+  flex: 1 1 auto;
+  max-height: none;
+}
+
+.novelaidraw-figure.is-fullscreen .novelaidraw-stage {
+  max-width: none;
+}
+
+.novelaidraw-figure.is-fullscreen .novelaidraw-stage svg {
+  max-width: none;
+}
+
+.novelaidraw-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+@media (max-width: 640px) {
+  .novelaidraw-toolbar-hint {
+    display: none;
+  }
+}
+
 /* Person entry format: profile table & relations (docs/dev/09) */
 .entry-profile {
   margin-top: 1.25rem;

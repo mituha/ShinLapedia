@@ -16,8 +16,13 @@ import {
 } from '../../../../schema/world.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RedirectLayout from '../../layouts/RedirectLayout.astro';
-import { renderEntryMarkdown } from '../../lib/markdown.js';
+import { renderEntryMarkdownAsync } from '../../lib/markdown.js';
+import { renderNovelaidrawFigureHtml } from '../../lib/novelaidraw.js';
 import { categoryUrl, entryUrl, homeUrl, tagUrl } from '../../lib/paths.js';
+import {
+  buildEntryRelationDsl,
+  buildWorldRelationDsl,
+} from '../../lib/relation-diagram.js';
 import {
   collectSynonymRedirects,
   loadWikiData,
@@ -46,12 +51,12 @@ interface Props {
 }
 
 const { entry, redirect } = Astro.props;
-const { wiki, publishedIds, worldEntryMap } = await loadWikiData();
+const { wiki, entries: allEntries, publishedIds, worldEntryMap } = await loadWikiData();
 
 const fm = entry?.frontmatter ?? null;
 const rawBodyHtml =
   entry && fm
-    ? renderEntryMarkdown(entry.body, {
+    ? await renderEntryMarkdownAsync(entry.body, {
         lemma: fm.lemma,
         publishedIds,
         basePath: wiki.base_path,
@@ -100,7 +105,8 @@ const worldItems = fm
   : [];
 const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path) : '';
 
-// 人物記事フォーマット: profile からプロフィール表、relations から関係リストを表示生成
+// 人物記事フォーマット: profile からプロフィール表、relations から関係リスト＆人物相関図を表示生成
+const entryById = new Map(allEntries.map((e) => [e.frontmatter.id, e]));
 const profileRows = fm ? personProfileRows(fm.profile) : [];
 const relationItems = (fm?.relations ?? []).map((rel) => {
   const targetId = normalizeEntryId(rel.target);
@@ -119,6 +125,25 @@ const relationItems = (fm?.relations ?? []).map((rel) => {
     callNote: callParts.length > 0 ? `（${callParts.join('／')}）` : null,
   };
 });
+
+// frontmatter.relations からの自動人物相関図 SVG（ビルド時生成）
+const entryRelationDsl = entry ? buildEntryRelationDsl(entry, entryById) : null;
+const relationDiagramHtml = entryRelationDsl
+  ? await renderNovelaidrawFigureHtml(entryRelationDsl)
+  : null;
+
+// カテゴリ「世界観」記事では、同一 world に属する全人物の relations を集約した全体相関図を自動生成
+let worldRelationDiagramHtml: string | null = null;
+if (fm?.category === '世界観') {
+  const ownWorlds = normalizeEntryWorlds(fm.world);
+  const targetWorld = ownWorlds[0];
+  if (targetWorld && isSpecificWorld(targetWorld)) {
+    const worldDsl = buildWorldRelationDsl(targetWorld, WORLD_LABELS[targetWorld], allEntries);
+    if (worldDsl) {
+      worldRelationDiagramHtml = await renderNovelaidrawFigureHtml(worldDsl);
+    }
+  }
+}
 ---
 
 {redirect ? (
@@ -207,6 +232,9 @@ const relationItems = (fm?.relations ?? []).map((rel) => {
     {relationItems.length > 0 && (
       <section id="section-relations" class="entry-section" aria-label="関係">
         <h2 class="entry-section-title">関係</h2>
+        {relationDiagramHtml && (
+          <div class="relation-diagram-wrap" set:html={relationDiagramHtml} />
+        )}
         <ul class="relation-list">
           {relationItems.map((rel) => (
             <li class="relation-item">
@@ -223,6 +251,13 @@ const relationItems = (fm?.relations ?? []).map((rel) => {
             </li>
           ))}
         </ul>
+      </section>
+    )}
+
+    {worldRelationDiagramHtml && (
+      <section id="section-world-relations" class="entry-section" aria-label="人物相関図">
+        <h2 class="entry-section-title">人物相関図</h2>
+        <div class="relation-diagram-wrap" set:html={worldRelationDiagramHtml} />
       </section>
     )}
 
