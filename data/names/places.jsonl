@@ -135,3 +135,4 @@
 {"id":"pl-142","kind":"place","text":"治癒の泉","reading":"ちゆのいずみ","place_type":"facility","culture":"ja-modern","tags":["自然","伝承"],"note":"傷を癒すとされる泉（AI生成）","status":"published"}
 {"id":"pl-143","kind":"place","text":"勇者の丘","reading":"ゆうしゃのおか","place_type":"facility","culture":"ja-modern","tags":["自然","伝承"],"note":"勇者の伝説が残る丘（AI生成）","status":"published"}
 {"id":"pl-144","kind":"place","text":"栗原町","reading":"くりはらまち","place_type":"city","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗の木が多い町（AI生成）","status":"published"}
+{"id":"pl-145","kind":"place","text":"月野町","reading":"つきのまち","place_type":"city","culture":"ja-modern","tags":["星・空","穏やか"],"note":"月の見える町（AI生成）","status":"published"}
