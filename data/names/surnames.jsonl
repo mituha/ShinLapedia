@@ -232,3 +232,7 @@
 {"id":"sn-232","kind":"surname","text":"食堂","reading":"しょくどう","culture":"ja-modern","tags":["庶民的","都会的"],"note":"賑わう食堂を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-233","kind":"surname","text":"給食","reading":"きゅうしょく","culture":"ja-modern","tags":["学園","庶民的"],"note":"給食の懐かしさを思わせる姓（AI生成）","status":"published"}
 {"id":"sn-234","kind":"surname","text":"古地図","reading":"こちず","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"古地図の印を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-235","kind":"surname","text":"電車","reading":"でんしゃ","culture":"ja-modern","tags":["都会的","現代的"],"note":"電車の窓を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-236","kind":"surname","text":"自転","reading":"じてん","culture":"ja-modern","tags":["庶民的","学園"],"note":"自転車通学を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-237","kind":"surname","text":"飛行","reading":"ひこう","culture":"ja-modern","tags":["星・空","華やか"],"note":"空を飛ぶ姿を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-238","kind":"surname","text":"空港","reading":"くうこう","culture":"ja-modern","tags":["都会的","星・空"],"note":"空港の出発を思わせる姓（AI生成）","status":"published"}
