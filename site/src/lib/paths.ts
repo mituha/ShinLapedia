@@ -60,3 +60,10 @@ export function nameGeneratorUrl(basePath?: string): string {
 export function nameDataUrl(basePath?: string): string {
   return `${getBasePath(basePath)}data/names.json`;
 }
+
+/**
+ * 今日の項目・ランダム記事用 JSON の URL
+ */
+export function dailyEntriesUrl(basePath?: string): string {
+  return `${getBasePath(basePath)}data/daily-entries.json`;
+}

@@ -1,7 +1,17 @@
 ---
+import DailyFeaturedEntry from '../components/DailyFeaturedEntry.tsx';
 import WikiSearch from '../components/WikiSearch.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { categoryUrl, entryUrl, nameGeneratorUrl, searchIndexUrl, tagUrl } from '../lib/paths.js';
+import { getJstDateKey, pickDailyEntry } from '../lib/daily-entry.js';
+import { buildDailyEntryItems } from '../lib/daily-entry-builder.js';
+import {
+  categoryUrl,
+  dailyEntriesUrl,
+  entryUrl,
+  nameGeneratorUrl,
+  searchIndexUrl,
+  tagUrl,
+} from '../lib/paths.js';
 import { loadWikiData } from '../lib/wiki-data.js';
 import {
   getRecentEntries,
@@ -10,11 +20,15 @@ import {
   groupEntriesByTag,
 } from '../lib/wiki-index.js';
 
-const { wiki, entries } = await loadWikiData();
+const { wiki, entries, publishedIds, worldEntryMap } = await loadWikiData();
 const categoryGroups = groupEntriesByCategory(entries, { includeEmpty: ['世界観'] });
 const gojuonGroups = groupEntriesByGojuon(entries);
 const tagGroups = groupEntriesByTag(entries);
 const recentEntries = getRecentEntries(entries, 10);
+
+const buildDateKey = getJstDateKey();
+const dailyItems = buildDailyEntryItems(entries, publishedIds, worldEntryMap);
+const initialDailyItem = pickDailyEntry(dailyItems, buildDateKey);
 ---
 
 <BaseLayout wiki={wiki}>
@@ -38,6 +52,16 @@ const recentEntries = getRecentEntries(entries, 10);
       </p>
     </noscript>
   </section>
+
+  {initialDailyItem && (
+    <DailyFeaturedEntry
+      client:idle
+      initialItem={initialDailyItem}
+      initialDateKey={buildDateKey}
+      dataUrl={dailyEntriesUrl(wiki.base_path)}
+      basePath={wiki.base_path}
+    />
+  )}
 
   <section class="index-section" aria-labelledby="heading-categories">
     <h2 id="heading-categories" class="index-section-title">カテゴリ一覧</h2>
