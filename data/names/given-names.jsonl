@@ -233,3 +233,6 @@
 {"id":"gn-233","kind":"given_name","text":"メルリン","reading":"めるりん","gender":"female","culture":"fantasy-western","tags":["魔法・幻想","ミステリアス"],"note":"魔法使いを思わせる名。連載作品『ダンマスゲームの闇バイト』のスキル人格メルリンの名","status":"published"}
 {"id":"gn-234","kind":"given_name","text":"瑠那","reading":"るな","gender":"female","culture":"ja-modern","tags":["星・空","華やか"],"note":"瑠璃と那を合わせた名。連載作品『ダンマスゲームの闇バイト』の月観瑠那の名","status":"published"}
 {"id":"gn-235","kind":"given_name","text":"伽羅","reading":"きゃら","gender":"neutral","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"伽羅香を思わせる名。連載作品『ダンマスゲームの闇バイト』の西戸伽羅の名","status":"published"}
+{"id":"gn-236","kind":"given_name","text":"遥奈","reading":"はるな","gender":"female","culture":"ja-modern","tags":["華やか","凛々しい"],"note":"遥かと奈を合わせた名。連載作品『ダンマスゲームの闇バイト』の玲音遥奈の名。同音の榛名とは漢字が異なる","status":"published"}
+{"id":"gn-237","kind":"given_name","text":"遥斗","reading":"はると","gender":"male","culture":"ja-modern","tags":["凛々しい","現代的"],"note":"遥かと斗を合わせた名。連載作品『ダンマスゲームの闇バイト』の玲音遥斗の名","status":"published"}
+{"id":"gn-238","kind":"given_name","text":"鈴音","reading":"すずね","gender":"female","culture":"ja-modern","tags":["華やか","現代的"],"note":"鈴の音を思わせる名。連載作品『ダンマスゲームの闇バイト』の紅条鈴音の名","status":"published"}
