@@ -299,3 +299,7 @@
 {"id":"gn-299","kind":"given_name","text":"自転","reading":"じてん","gender":"neutral","culture":"ja-modern","tags":["学園","穏やか"],"note":"自転車の坂道を思わせる名（AI生成）","status":"published"}
 {"id":"gn-300","kind":"given_name","text":"飛行","reading":"ひこう","gender":"neutral","culture":"ja-modern","tags":["星・空","凛々しい"],"note":"飛行機の窓を思わせる名（AI生成）","status":"published"}
 {"id":"gn-301","kind":"given_name","text":"空港","reading":"くうこう","gender":"neutral","culture":"ja-modern","tags":["都会的","星・空"],"note":"空港の見送りを思わせる名（AI生成）","status":"published"}
+{"id":"gn-302","kind":"given_name","text":"砂浜","reading":"すなはま","gender":"neutral","culture":"ja-modern","tags":["自然","季節"],"note":"砂浜の夕日を思わせる名（AI生成）","status":"published"}
+{"id":"gn-303","kind":"given_name","text":"草原","reading":"そうげん","gender":"neutral","culture":"ja-modern","tags":["自然","穏やか"],"note":"草原の風を思わせる名（AI生成）","status":"published"}
+{"id":"gn-304","kind":"given_name","text":"雪原","reading":"せつげん","gender":"neutral","culture":"ja-modern","tags":["自然","季節"],"note":"雪原の静けさを思わせる名（AI生成）","status":"published"}
+{"id":"gn-305","kind":"given_name","text":"砂漠","reading":"さばく","gender":"neutral","culture":"ja-modern","tags":["自然","ミステリアス"],"note":"砂漠の旅を思わせる名（AI生成）","status":"published"}
