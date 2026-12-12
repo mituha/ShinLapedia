@@ -249,3 +249,5 @@
 {"id":"sn-250","kind":"surname","text":"納豆","reading":"なっとう","culture":"ja-modern","tags":["庶民的","古風"],"note":"納豆の発酵を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-252","kind":"surname","text":"家系","reading":"かけい","culture":"ja-modern","tags":["古風","伝承"],"note":"家系図を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-253","kind":"surname","text":"事件","reading":"じけん","culture":"ja-modern","tags":["ミステリアス","現代的"],"note":"事件簿を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-254","kind":"surname","text":"治癒","reading":"ちゆ","culture":"ja-modern","tags":["穏やか","伝承"],"note":"治癒魔法を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-255","kind":"surname","text":"鑑定","reading":"かんてい","culture":"ja-modern","tags":["知的","伝承"],"note":"鑑定士を思わせる姓（AI生成）","status":"published"}
