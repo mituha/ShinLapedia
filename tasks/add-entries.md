@@ -214,11 +214,21 @@ updated_at: "2026-12-10"
 
 ## 4. 検証とレポート作成
 
-1. 以下のコマンドをすべて実行し、エラー 0 件を確認します。
+1. **リンク候補チェック（推奨・任意）**:
+   新規・更新した記事について、以下のコマンドで関連リンクの追加候補・付け忘れ候補を確認できます（自動リンク化は行わず、文脈を見て必要なものだけ採用してください。無理に全件リンク化する必要はありません）。
+   ```powershell
+   # 既存記事の本文から、追加した記事への未リンク言及を探す
+   npm run link-candidates -- <追加した記事名> --unlinked-only
+
+   # 逆方向: 追加した記事自身の本文から、既存記事へのリンク付け忘れ候補を探す
+   npm run link-candidates -- --from <追加した記事名> --unlinked-only
+   ```
+   - 既存記事全体のリンク整備を行う場合は `npm run link-candidates -- --ranking --top 20`（`--json` 対応）も利用できます。
+2. 以下のコマンドをすべて実行し、エラー 0 件を確認します。
    ```powershell
    npm run validate
    npm test
    npm --prefix site run build
    ```
-2. `status: draft` として保留した記事がある場合は、`site/dist/entries/` および `site/dist/search-index.json` に出力されていないことを確認します（`status: published` の場合は正常に生成・索引登録されていることを確認します）。
-3. [reports/TEMPLATE.md](../reports/TEMPLATE.md) をコピーし、`reports/YYYY-MM-DD_add-entries.md` に追加ファイル一覧・選定理由・検証結果・レビュー観点を記録します。
+3. `status: draft` として保留した記事がある場合は、`site/dist/entries/` および `site/dist/search-index.json` に出力されていないことを確認します（`status: published` の場合は正常に生成・索引登録されていることを確認します）。
+4. [reports/TEMPLATE.md](../reports/TEMPLATE.md) をコピーし、`reports/YYYY-MM-DD_add-entries.md` に追加ファイル一覧・選定理由・検証結果・レビュー観点を記録します。
