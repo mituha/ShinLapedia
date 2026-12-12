@@ -245,3 +245,5 @@
 {"id":"sn-246","kind":"surname","text":"祭壇","reading":"さいだん","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"祭壇の蝋燭を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-247","kind":"surname","text":"蒐集","reading":"しゅうしゅう","culture":"ja-modern","tags":["知的","伝承"],"note":"蒐集家を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-248","kind":"surname","text":"観測","reading":"かんそく","culture":"ja-modern","tags":["知的","星・空"],"note":"観測者を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-249","kind":"surname","text":"豆腐","reading":"とうふ","culture":"ja-modern","tags":["庶民的","穏やか"],"note":"豆腐作りを思わせる姓（AI生成）","status":"published"}
+{"id":"sn-250","kind":"surname","text":"納豆","reading":"なっとう","culture":"ja-modern","tags":["庶民的","古風"],"note":"納豆の発酵を思わせる姓（AI生成）","status":"published"}
