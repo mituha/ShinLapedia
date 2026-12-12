@@ -236,3 +236,7 @@
 {"id":"sn-236","kind":"surname","text":"自転","reading":"じてん","culture":"ja-modern","tags":["庶民的","学園"],"note":"自転車通学を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-237","kind":"surname","text":"飛行","reading":"ひこう","culture":"ja-modern","tags":["星・空","華やか"],"note":"空を飛ぶ姿を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-238","kind":"surname","text":"空港","reading":"くうこう","culture":"ja-modern","tags":["都会的","星・空"],"note":"空港の出発を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-239","kind":"surname","text":"砂浜","reading":"すなはま","culture":"ja-modern","tags":["自然","水辺"],"note":"砂浜の足跡を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-240","kind":"surname","text":"草原","reading":"そうげん","culture":"ja-modern","tags":["自然","穏やか"],"note":"草原を渡る風を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-241","kind":"surname","text":"雪原","reading":"せつげん","culture":"ja-modern","tags":["自然","季節"],"note":"雪原の足跡を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-242","kind":"surname","text":"砂漠","reading":"さばく","culture":"ja-modern","tags":["自然","ミステリアス"],"note":"砂漠の遺跡を思わせる姓（AI生成）","status":"published"}

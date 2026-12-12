@@ -131,3 +131,5 @@
 {"id":"pl-131","kind":"place","text":"食堂街","reading":"しょくどうがい","place_type":"district","culture":"ja-modern","tags":["庶民的","都会的"],"note":"食堂が集まる一角（AI生成）","status":"published"}
 {"id":"pl-132","kind":"place","text":"電車通り","reading":"でんしゃどおり","place_type":"district","culture":"ja-modern","tags":["都会的","現代的"],"note":"電車が走る大通り（AI生成）","status":"published"}
 {"id":"pl-133","kind":"place","text":"空港町","reading":"くうこうまち","place_type":"city","culture":"ja-modern","tags":["都会的","星・空"],"note":"空港のある町（AI生成）","status":"published"}
+{"id":"pl-134","kind":"place","text":"砂浜町","reading":"すなはままち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"砂浜のある海辺の町（AI生成）","status":"published"}
+{"id":"pl-135","kind":"place","text":"草原村","reading":"そうげんむら","place_type":"city","culture":"ja-modern","tags":["自然","穏やか"],"note":"草原に囲まれた村（AI生成）","status":"published"}
