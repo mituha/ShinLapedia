@@ -154,3 +154,4 @@
 {"id":"pl-161","kind":"place","text":"渡野町","reading":"わたのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"渡し場のある町（AI生成）","status":"published"}
 {"id":"pl-162","kind":"place","text":"堤野町","reading":"つつみのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"堤のある町（AI生成）","status":"published"}
 {"id":"pl-163","kind":"place","text":"溝野町","reading":"みぞのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"水路の多い町（AI生成）","status":"published"}
+{"id":"pl-164","kind":"place","text":"門野町","reading":"かどのまち","place_type":"city","culture":"ja-modern","tags":["古風","穏やか"],"note":"門前町の面影が残る町（AI生成）","status":"published"}
