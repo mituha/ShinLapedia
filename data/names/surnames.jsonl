@@ -194,3 +194,7 @@
 {"id":"sn-194","kind":"surname","text":"鷺宮","reading":"さぎみや","culture":"ja-modern","tags":["自然","古風"],"note":"鷺と宮を冠する姓。連載作品『ミリしらTRPG』の鷺宮蒼真の姓","status":"published"}
 {"id":"sn-195","kind":"surname","text":"菅林","reading":"すがばやし","culture":"ja-modern","tags":["自然","庶民的"],"note":"菅と林を合わせた姓。短編『カクヨムからの挑戦状』の文芸部顧問の姓","status":"published"}
 {"id":"sn-196","kind":"surname","text":"鳥野","reading":"とりの","culture":"ja-modern","tags":["自然","ミステリアス"],"note":"鳥と野を合わせた姓。短編『デスゲーム ✕ デスノート ＝』の鳥野隆臨の姓","status":"published"}
+{"id":"sn-197","kind":"surname","text":"猫宮","reading":"ねこみや","culture":"ja-modern","tags":["自然","華やか"],"note":"猫と宮を合わせた姓。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
+{"id":"sn-198","kind":"surname","text":"米花","reading":"べいか","culture":"ja-modern","tags":["花・植物","庶民的"],"note":"米と花を合わせた姓。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
+{"id":"sn-199","kind":"surname","text":"赤部","reading":"あがべ","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"赤と部を合わせた姓。連載作品『妖精部隊(仮)』に登場","status":"published"}
+{"id":"sn-200","kind":"surname","text":"祝光","reading":"いわみつ","culture":"ja-modern","tags":["華やか","名家"],"note":"祝と光を合わせた姓。連載作品『妖精部隊(仮)』に登場","status":"published"}
