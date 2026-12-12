@@ -236,3 +236,5 @@
 {"id":"gn-236","kind":"given_name","text":"遥奈","reading":"はるな","gender":"female","culture":"ja-modern","tags":["華やか","凛々しい"],"note":"遥かと奈を合わせた名。連載作品『ダンマスゲームの闇バイト』の玲音遥奈の名。同音の榛名とは漢字が異なる","status":"published"}
 {"id":"gn-237","kind":"given_name","text":"遥斗","reading":"はると","gender":"male","culture":"ja-modern","tags":["凛々しい","現代的"],"note":"遥かと斗を合わせた名。連載作品『ダンマスゲームの闇バイト』の玲音遥斗の名","status":"published"}
 {"id":"gn-238","kind":"given_name","text":"鈴音","reading":"すずね","gender":"female","culture":"ja-modern","tags":["華やか","現代的"],"note":"鈴の音を思わせる名。連載作品『ダンマスゲームの闇バイト』の紅条鈴音の名","status":"published"}
+{"id":"gn-239","kind":"given_name","text":"鶫","reading":"つぐみ","gender":"female","culture":"ja-modern","tags":["自然","華やか"],"note":"鳥の鶫の一文字名。連載作品『妖精部隊(仮)』の八条鶫の名","status":"published"}
+{"id":"gn-240","kind":"given_name","text":"千姫","reading":"ちひめ","gender":"female","culture":"ja-historical","tags":["伝承","凛々しい"],"note":"千の姫を思わせる名。連載作品『妖精部隊(仮)』の八咫千姫の名","status":"published"}
