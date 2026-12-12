@@ -307,3 +307,5 @@
 {"id":"gn-307","kind":"given_name","text":"鳥居","reading":"とりい","gender":"neutral","culture":"ja-modern","tags":["古風","華やか"],"note":"鳥居をくぐる姿を思わせる名（AI生成）","status":"published"}
 {"id":"gn-308","kind":"given_name","text":"参道","reading":"さんどう","gender":"neutral","culture":"ja-modern","tags":["古風","穏やか"],"note":"参道を歩く姿を思わせる名（AI生成）","status":"published"}
 {"id":"gn-309","kind":"given_name","text":"祭壇","reading":"さいだん","gender":"neutral","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"祭壇の儀式を思わせる名（AI生成）","status":"published"}
+{"id":"gn-310","kind":"given_name","text":"蒐集","reading":"しゅうしゅう","gender":"neutral","culture":"ja-modern","tags":["知的","伝承"],"note":"話を集める姿を思わせる名（AI生成）","status":"published"}
+{"id":"gn-311","kind":"given_name","text":"観測","reading":"かんそく","gender":"neutral","culture":"ja-modern","tags":["知的","星・空"],"note":"魔力を視る観測者を思わせる名（AI生成）","status":"published"}

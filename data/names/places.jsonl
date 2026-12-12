@@ -135,3 +135,4 @@
 {"id":"pl-135","kind":"place","text":"草原村","reading":"そうげんむら","place_type":"city","culture":"ja-modern","tags":["自然","穏やか"],"note":"草原に囲まれた村（AI生成）","status":"published"}
 {"id":"pl-136","kind":"place","text":"神社町","reading":"じんじゃまち","place_type":"city","culture":"ja-modern","tags":["古風","伝承"],"note":"大きな神社のある町（AI生成）","status":"published"}
 {"id":"pl-137","kind":"place","text":"鳥居坂","reading":"とりいざか","place_type":"district","culture":"ja-modern","tags":["古風","華やか"],"note":"鳥居の見える坂道（AI生成）","status":"published"}
+{"id":"pl-138","kind":"place","text":"蒐集家通り","reading":"しゅうしゅうかどおり","place_type":"district","culture":"ja-modern","tags":["知的","伝承"],"note":"蒐集家が集まる通り（AI生成）","status":"published"}
