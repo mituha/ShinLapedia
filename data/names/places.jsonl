@@ -141,3 +141,4 @@
 {"id":"pl-148","kind":"place","text":"花野町","reading":"はなのまち","place_type":"city","culture":"ja-modern","tags":["自然","華やか"],"note":"花畑の広がる町（AI生成）","status":"published"}
 {"id":"pl-149","kind":"place","text":"山野町","reading":"やまのまち","place_type":"city","culture":"ja-modern","tags":["自然","山間"],"note":"山に囲まれた町（AI生成）","status":"published"}
 {"id":"pl-150","kind":"place","text":"島野町","reading":"しまのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"島にある町（AI生成）","status":"published"}
+{"id":"pl-151","kind":"place","text":"岡野町","reading":"おかのまち","place_type":"city","culture":"ja-modern","tags":["自然","穏やか"],"note":"丘の上の町（AI生成）","status":"published"}
