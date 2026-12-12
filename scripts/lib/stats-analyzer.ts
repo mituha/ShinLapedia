@@ -1,5 +1,6 @@
 import type { CommenterRecord } from '../../schema/commenter.js';
 import { getEntrySources, isAiSource, normalizeEntryId } from '../../schema/entry.js';
+import { evaluateKanjiUsability } from '../../schema/kanji-usability.js';
 import { normalizeEntryWorlds } from '../../schema/world.js';
 import {
   NAME_CULTURE_LABELS,
@@ -81,6 +82,15 @@ export interface WorkspaceStatsJson {
     placeParts?: {
       stems: number;
       affixes: number;
+    };
+    kanjiUsability: {
+      usable: number;
+      unusable: number;
+      byKind: {
+        surname: { usable: number; unusable: number };
+        given_name: { usable: number; unusable: number };
+        place: { usable: number; unusable: number };
+      };
     };
   };
   nameWikiLinks: NameWikiLinkStats;
@@ -302,6 +312,27 @@ export function analyzeWorkspaceStats(
     placeTypeCounts.set(label, (placeTypeCounts.get(label) ?? 0) + 1);
   }
 
+  // 戸籍名漢字使用可否の集計（派生情報）
+  const kanjiUsability = {
+    usable: 0,
+    unusable: 0,
+    byKind: {
+      surname: { usable: 0, unusable: 0 },
+      given_name: { usable: 0, unusable: 0 },
+      place: { usable: 0, unusable: 0 },
+    },
+  };
+  for (const r of nameRecords) {
+    const res = evaluateKanjiUsability(r.text);
+    if (res.usable) {
+      kanjiUsability.usable += 1;
+      kanjiUsability.byKind[r.kind].usable += 1;
+    } else {
+      kanjiUsability.unusable += 1;
+      kanjiUsability.byKind[r.kind].unusable += 1;
+    }
+  }
+
   // 名前⇔記事の未連携一覧と読み一致連携候補（表示には使わず参考情報のみ）
   const personNameRecords = [...surnames, ...givenNames];
   const personNameTexts = new Set(personNameRecords.map((r) => normalizeEntryId(r.text)));
@@ -459,6 +490,7 @@ export function analyzeWorkspaceStats(
               },
             }
           : {}),
+        kanjiUsability,
       },
       nameWikiLinks: {
         unlinkedNames,

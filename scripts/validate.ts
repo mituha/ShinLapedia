@@ -185,6 +185,7 @@ async function main() {
   for (const err of nameResult.errors) {
     errors.push(err);
   }
+  warnings.push(...nameResult.warnings);
   warnings.push(...checkNameDuplicates(nameResult.records));
   const surnameCount = nameResult.records.filter((r) => r.kind === 'surname').length;
   const givenCount = nameResult.records.filter((r) => r.kind === 'given_name').length;
@@ -194,6 +195,10 @@ async function main() {
     : '';
   console.log(
     `✓ 名前データ検証対象: ${nameResult.records.length} 件 (姓 ${surnameCount} / 名 ${givenCount} / 地名 ${placeCount} / 統制タグ ${nameResult.tagsConfig?.tags.length ?? 0} 種${partsSummary})`,
+  );
+  const ku = nameResult.kanjiUsability;
+  console.log(
+    `✓ 戸籍名漢字判定: 使用可 ${ku.usable} 件 / 使用不可の字を含む ${ku.unusable} 件 (姓 不可 ${ku.byKind.surname.unusable} / 名 不可 ${ku.byKind.given_name.unusable} / 地名 不可 ${ku.byKind.place.unusable})`,
   );
 
   // 5.5. 閲覧者名簿（data/commenters.jsonl）の検証

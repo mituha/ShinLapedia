@@ -108,6 +108,20 @@ async function main() {
   for (const [label, count] of Object.entries(json.names.byPlaceType)) {
     console.log(`  - ${label}: ${count} 件`);
   }
+  const ku = json.names.kanjiUsability;
+  console.log('[戸籍名漢字 使用可否（派生集計）]');
+  console.log(
+    `  - 全体: 使用可 ${ku.usable} 件 / 使用不可の字を含む ${ku.unusable} 件 (計 ${json.names.total} 件)`,
+  );
+  console.log(
+    `  - 姓: 使用可 ${ku.byKind.surname.usable} 件 / 不可含む ${ku.byKind.surname.unusable} 件`,
+  );
+  console.log(
+    `  - 名: 使用可 ${ku.byKind.given_name.usable} 件 / 不可含む ${ku.byKind.given_name.unusable} 件`,
+  );
+  console.log(
+    `  - 地名: 使用可 ${ku.byKind.place.usable} 件 / 不可含む ${ku.byKind.place.unusable} 件`,
+  );
 
   console.log('\n=== 名前⇔記事 連携状況 ===');
   console.log(

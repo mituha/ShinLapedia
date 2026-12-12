@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
+import { evaluateKanjiUsabilityDetail } from '../../schema/kanji-usability.js';
 import {
   nameRecordSchema,
   nameTagsConfigSchema,
@@ -11,11 +12,28 @@ import {
   type PlacePartsConfig,
 } from '../../schema/name.js';
 
+export interface KanjiUsabilityKindCount {
+  usable: number;
+  unusable: number;
+}
+
+export interface KanjiUsabilitySummary {
+  usable: number;
+  unusable: number;
+  byKind: {
+    surname: KanjiUsabilityKindCount;
+    given_name: KanjiUsabilityKindCount;
+    place: KanjiUsabilityKindCount;
+  };
+}
+
 export interface NameDataValidationResult {
   tagsConfig: NameTagsConfig | null;
   records: NameRecord[];
   placeParts: PlacePartsConfig | null;
   errors: string[];
+  warnings: string[];
+  kanjiUsability: KanjiUsabilitySummary;
 }
 
 const NAME_FILES: { file: string; expectedKind: NameKind }[] = [
@@ -27,6 +45,16 @@ const NAME_FILES: { file: string; expectedKind: NameKind }[] = [
 export async function loadAndValidateNameData(rootDir: string): Promise<NameDataValidationResult> {
   const namesDir = path.join(rootDir, 'data', 'names');
   const errors: string[] = [];
+  const warnings: string[] = [];
+  const kanjiUsability: KanjiUsabilitySummary = {
+    usable: 0,
+    unusable: 0,
+    byKind: {
+      surname: { usable: 0, unusable: 0 },
+      given_name: { usable: 0, unusable: 0 },
+      place: { usable: 0, unusable: 0 },
+    },
+  };
   let tagsConfig: NameTagsConfig | null = null;
   const allowedTags = new Set<string>();
 
@@ -109,6 +137,20 @@ export async function loadAndValidateNameData(rootDir: string): Promise<NameData
         }
       }
 
+      const ku = evaluateKanjiUsabilityDetail(rec.text);
+      if (ku.usable) {
+        kanjiUsability.usable += 1;
+        kanjiUsability.byKind[rec.kind].usable += 1;
+      } else {
+        kanjiUsability.unusable += 1;
+        kanjiUsability.byKind[rec.kind].unusable += 1;
+      }
+      if (ku.nonStandardChars.length > 0) {
+        warnings.push(
+          `[${loc}] 表記 "${rec.text}" に漢字・かな以外の文字（${ku.nonStandardChars.join(', ')}）が含まれています`,
+        );
+      }
+
       records.push(rec);
     }
   }
@@ -159,5 +201,5 @@ export async function loadAndValidateNameData(rootDir: string): Promise<NameData
     }
   }
 
-  return { tagsConfig, records, placeParts, errors };
+  return { tagsConfig, records, placeParts, errors, warnings, kanjiUsability };
 }
