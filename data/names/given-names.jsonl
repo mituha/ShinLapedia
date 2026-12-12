@@ -224,3 +224,4 @@
 {"id":"gn-224","kind":"given_name","text":"命","reading":"みこと","gender":"female","culture":"ja-modern","tags":["名家","華やか"],"note":"尊い響きを持つお嬢様らしい名。連載作品『ダンマスゲームの闇バイト』の九能命の名","status":"published"}
 {"id": "gn-225", "kind": "given_name", "text": "咲夜", "reading": "さくや", "gender": "female", "culture": "ja-modern", "tags": ["星・空", "ミステリアス"], "note": "短編『迷宮絶滅危惧種探索者記』の【全知の魔女】の名。同音の朔夜とは漢字が異なる", "status": "published"}
 {"id":"gn-226","kind":"given_name","text":"榛名","reading":"はるな","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"榛の木と春の名残を思わせる、柔らかな響きの名","status":"published"}
+{"id":"gn-227","kind":"given_name","text":"有那","reading":"ありな","gender":"female","culture":"ja-modern","tags":["華やか","現代的"],"note":"連載作品『妖精部隊(仮)』の千鳥有那の名","status":"published"}
