@@ -44,6 +44,61 @@ flowchart LR
 
 ---
 
+## 2.5 裏側の仕組み：YAML の `relations` からテキストと相関図が自動生成されるまで
+
+今回の仕組みは **「すべて Astro の静的サイト生成（SSG）ビルド時に Node.js 上で自動変換して静的 HTML / SVG へ焼き込む」** 構成になっています。どの技術がどの工程を担っているかを整理すると次の通りです。
+
+| 工程 | 担当技術・モジュール | 役割 |
+| :--- | :--- | :--- |
+| **① 読込・型検証** | `gray-matter` + `Zod`（[schema/person.ts](../../schema/person.ts)） | 記事先頭の YAML `relations` を読み込み、`type` 統制値（6 種）と型を検証 |
+| **② 関係テキスト生成** | Astro テンプレート（[entries/[slug].astro](../../site/src/pages/entries/%5Bslug%5D.astro)） | ビルド時にループし、公開済み記事へのリンク・`（→「呼び方」／←「呼ばれ方」）`・色付きバッジを静的 HTML として直描画 |
+| **③ DSL 機械変換** | 純粋関数（[relation-diagram.ts](../../site/src/lib/relation-diagram.ts)） | `relations` 配列から `novelaidraw` の `relation` DSL 文字列を自動生成（連番 ID `p0, p1...`・中心人物ハイライト・相手 `profile.role` 補完・1-hop 相互関係補完） |
+| **④ SVG 描画** | `novelaidraw`（内部: `langium` パーサー + `elkjs` 自動配置） | [novelaidraw.ts](../../site/src/lib/novelaidraw.ts) が `renderResult()` をビルド時に呼び、`sepia` / `dark` 2 枚の SVG を生成 |
+| **⑤ ズーム＆パン** | 軽量 Vanilla JS + CSS（[BaseLayout.astro](../../site/src/layouts/BaseLayout.astro)） | ブラウザ側で Pointer Events と `transform` によるズーム・ドラッグ移動・拡大モーダルを制御 |
+
+### Before / After：YAML から自動生成されるテキストと DSL の実例
+
+たとえば [千鳥有碓.md](../../content/entries/千鳥有碓.md) の frontmatter に以下のような YAML を書くだけで――
+
+```yaml
+profile:
+  role: 妖精部隊(仮)メンバー
+relations:
+  - target: 鴻鳥凛
+    type: ally
+    label: 命の恩人・チームメイト
+    call: [凛]
+    called: [アリウス君]
+  - target: 千鳥有那
+    type: family
+    label: 妹
+```
+
+ビルド時に **① 関係テキストリスト** と **② 相関図 DSL（→ 静的 SVG）** の両方が自動生成されます。
+
+- **自動生成される関係テキスト（HTML）**:
+  - `鴻鳥凛：命の恩人・チームメイト（→「凛」／←「アリウス君」） [協力・同盟]`
+  - `千鳥有那：妹 [家族・血縁]`
+- **自動生成される `novelaidraw` DSL（[relation-diagram.ts](../../site/src/lib/relation-diagram.ts) 出力）**:
+
+```text
+---
+title: 千鳥有碓 人物相関図
+---
+relation
+
+p0 "千鳥有碓" [role: "妖精部隊(仮)メンバー", color: "#38bdf8"]
+p1 "鴻鳥凛"
+p2 "千鳥有那"
+
+p0 --> p1 : "命の恩人・チームメイト" [type: ally]
+p0 --> p2 : "妹" [type: family]
+```
+
+このように **YAML の 1 箇所（Single Source of Truth）に構造化データを書くだけで、「関係テキスト一覧」「記事間リンク」「被リンク・未作成リンク集計」「個別人物相関図」「世界観全体の人物相関図」の 5 つが同時に育つ** 設計になっています（詳細仕様: [09_人物記事フォーマット仕様.md](../../docs/dev/09_人物記事フォーマット仕様.md) §4.2）。
+
+---
+
 ## 3. 実際の表示（`千鳥有碓` の自動人物相関図・ダークモード）
 
 見本記事 [千鳥有碓.md](../../content/entries/千鳥有碓.md) の `relations`（10 名）から、追加の手作業ゼロで自動生成された人物相関図のダークモード表示です。
