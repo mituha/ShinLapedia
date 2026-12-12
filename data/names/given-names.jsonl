@@ -252,3 +252,5 @@
 {"id":"gn-252","kind":"given_name","text":"隆臨","reading":"たかおみ","gender":"male","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"隆臨と書いてたかおみと読む名。短編『デスゲーム ✕ デスノート ＝』の鳥野隆臨の名","status":"published"}
 {"id":"gn-253","kind":"given_name","text":"ケント","reading":"けんと","gender":"male","culture":"ja-modern","tags":["知的","現代的"],"note":"短編『おめがねにかなう知識チート』の、知識チートを形にする側の人物の名","status":"published"}
 {"id":"gn-254","kind":"given_name","text":"ヒカル","reading":"ひかる","gender":"neutral","culture":"ja-modern","tags":["華やか","現代的"],"note":"短編『おめがねにかなう知識チート』の勇者の名","status":"published"}
+{"id":"gn-255","kind":"given_name","text":"ネーメ","reading":"ねーめ","gender":"female","culture":"fantasy-western","tags":["知的","ミステリアス"],"note":"ラナ王立図書館のエルフ司書の名。『わんメモ』に登場","status":"published"}
+{"id":"gn-256","kind":"given_name","text":"ミラ","reading":"みら","gender":"female","culture":"fantasy-western","tags":["華やか","ミステリアス"],"note":"ルーダン魔王国の魔王代理を務める吸血鬼の名。『わんメモ』に登場","status":"published"}
