@@ -116,3 +116,4 @@
 {"id":"pl-116","kind":"place","text":"大迷宮","reading":"だいめいきゅう","place_type":"region","culture":"fantasy-western","tags":["辺境・迷宮","魔法・幻想"],"note":"百階層の開かずの間を持つ未攻略ダンジョン。短編『王国の闇、密室殺人事件』に登場","status":"published"}
 {"id":"pl-117","kind":"place","text":"楽園","reading":"えでん","place_type":"district","culture":"fantasy-western","tags":["辺境・迷宮","静寂"],"note":"迷宮の狭間にある小さな村エデン。短編『エデン育ちの探索者』の舞台","status":"published"}
 {"id":"pl-118","kind":"place","text":"白樺","reading":"しらかば","place_type":"district","culture":"ja-modern","tags":["自然","静寂"],"note":"白樺並木の続く高原の住宅地や保養地を想起させる地区名","status":"published"}
+{"id":"pl-119","kind":"place","text":"月読峠","reading":"つくよみとうげ","place_type":"nature","culture":"ja-modern","tags":["星・空","ミステリアス"],"note":"巨大蛇の化石と古地図で話題の峠。『猫乃わん太の事件簿～渇いた月に遠吠えを～』の舞台","status":"published"}

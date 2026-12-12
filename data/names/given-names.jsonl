@@ -225,3 +225,5 @@
 {"id": "gn-225", "kind": "given_name", "text": "咲夜", "reading": "さくや", "gender": "female", "culture": "ja-modern", "tags": ["星・空", "ミステリアス"], "note": "短編『迷宮絶滅危惧種探索者記』の【全知の魔女】の名。同音の朔夜とは漢字が異なる", "status": "published"}
 {"id":"gn-226","kind":"given_name","text":"榛名","reading":"はるな","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"榛の木と春の名残を思わせる、柔らかな響きの名","status":"published"}
 {"id":"gn-227","kind":"given_name","text":"有那","reading":"ありな","gender":"female","culture":"ja-modern","tags":["華やか","現代的"],"note":"連載作品『妖精部隊(仮)』の千鳥有那の名","status":"published"}
+{"id":"gn-228","kind":"given_name","text":"夜","reading":"よる","gender":"male","culture":"ja-modern","tags":["星・空","ミステリアス"],"note":"夜の一字名。『猫乃わん太の事件簿～渇いた月に遠吠えを～』の楽々浦夜の名","status":"published"}
+{"id":"gn-229","kind":"given_name","text":"七巳","reading":"ななみ","gender":"female","culture":"ja-modern","tags":["華やか","現代的"],"note":"七と巳を合わせた名。『猫乃わん太の事件簿～渇いた月に遠吠えを～』の辻文七巳の名","status":"published"}
