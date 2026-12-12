@@ -13,7 +13,7 @@ import {
 } from '../../../schema/entry.js';
 import { extractReferences } from '../../../schema/links.js';
 import { wikiConfigSchema, type WikiConfig } from '../../../schema/wiki.js';
-import type { WorldId } from '../../../schema/world.js';
+import { normalizeEntryWorlds, type WorldId } from '../../../schema/world.js';
 
 export interface RawWikiEntry {
   frontmatter: EntryFrontmatter;
@@ -90,9 +90,10 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
   const worldEntryMap = new Map<WorldId, EntryRef>();
   for (const e of published) {
     backlinkMap.set(e.frontmatter.id, []);
-    if (e.frontmatter.category === '世界観' && e.frontmatter.world) {
-      if (!worldEntryMap.has(e.frontmatter.world)) {
-        worldEntryMap.set(e.frontmatter.world, toEntryRef(e));
+    if (e.frontmatter.category === '世界観') {
+      const worlds = normalizeEntryWorlds(e.frontmatter.world);
+      if (worlds.length > 0 && !worldEntryMap.has(worlds[0])) {
+        worldEntryMap.set(worlds[0], toEntryRef(e));
       }
     }
     if (e.frontmatter.category === '作品') {

@@ -1,5 +1,5 @@
 import MiniSearch from 'minisearch';
-import { WORLD_LABELS } from '../../../schema/world.js';
+import { normalizeEntryWorlds, WORLD_LABELS, type WorldId } from '../../../schema/world.js';
 import { stripDuplicateHeader } from './markdown.js';
 import { extractRubyText, stripRuby } from './ruby.js';
 import type { WikiEntry } from './wiki-data.js';
@@ -9,8 +9,9 @@ export interface SearchDocument {
   lemma: string;
   reading: string;
   category: string;
-  world: string;
-  worldLabel: string;
+  world: WorldId[];
+  worldLabels: string[];
+  worldLabelsText: string;
   tags: string[];
   tagsText: string;
   rubyReading: string;
@@ -23,8 +24,8 @@ export interface SearchHit {
   lemma: string;
   reading: string;
   category: string;
-  world: string;
-  worldLabel: string;
+  world: WorldId[];
+  worldLabels: string[];
   tags: string[];
   excerpt: string;
   score: number;
@@ -100,13 +101,17 @@ export function buildSearchDocuments(entries: WikiEntry[]): SearchDocument[] {
     const uniqueRuby = Array.from(new Set(rawRuby.split(/\s+/).filter(Boolean))).join(' ');
     const excerpt = bodyText.length > 120 ? `${bodyText.slice(0, 120)}…` : bodyText;
 
+    const worlds = normalizeEntryWorlds(fm.world);
+    const worldLabels = worlds.map((w) => WORLD_LABELS[w]);
+
     return {
       id: fm.id,
       lemma: fm.lemma,
       reading: fm.reading,
       category: fm.category,
-      world: fm.world ?? '',
-      worldLabel: fm.world ? WORLD_LABELS[fm.world] : '',
+      world: worlds,
+      worldLabels,
+      worldLabelsText: worldLabels.join(' '),
       tags: fm.tags,
       tagsText: fm.tags.join(' '),
       rubyReading: uniqueRuby,
@@ -121,8 +126,8 @@ export function buildSearchDocuments(entries: WikiEntry[]): SearchDocument[] {
  */
 export function createSearchIndex(documents: SearchDocument[]): MiniSearch<SearchDocument> {
   const index = new MiniSearch<SearchDocument>({
-    fields: ['lemma', 'reading', 'tagsText', 'rubyReading', 'category', 'worldLabel', 'bodyText'],
-    storeFields: ['id', 'lemma', 'reading', 'category', 'world', 'worldLabel', 'tags', 'excerpt'],
+    fields: ['lemma', 'reading', 'tagsText', 'rubyReading', 'category', 'worldLabelsText', 'bodyText'],
+    storeFields: ['id', 'lemma', 'reading', 'category', 'world', 'worldLabels', 'tags', 'excerpt'],
     tokenize: tokenizeJapanese,
     processTerm: (term) => term,
   });
@@ -150,7 +155,7 @@ export function searchEntries(
       tagsText: 3,
       rubyReading: 2.5,
       category: 2,
-      worldLabel: 2,
+      worldLabelsText: 2,
       bodyText: 1,
     },
   });
@@ -160,8 +165,8 @@ export function searchEntries(
     lemma: String(r.lemma ?? r.id),
     reading: String(r.reading ?? ''),
     category: String(r.category ?? ''),
-    world: String(r.world ?? ''),
-    worldLabel: String(r.worldLabel ?? ''),
+    world: Array.isArray(r.world) ? (r.world as WorldId[]) : [],
+    worldLabels: Array.isArray(r.worldLabels) ? (r.worldLabels as string[]) : [],
     tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
     excerpt: String(r.excerpt ?? ''),
     score: r.score,
