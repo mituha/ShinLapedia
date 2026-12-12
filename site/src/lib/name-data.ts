@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { evaluateKanjiUsability, type KanjiUsability } from '../../../schema/kanji-usability.js';
 import {
   givenNameRecordSchema,
   nameTagsConfigSchema,
@@ -16,11 +17,19 @@ import {
   type SurnameRecord,
 } from '../../../schema/name.js';
 
+export type EnrichedSurnameRecord = SurnameRecord & { kanjiUsability?: KanjiUsability };
+export type EnrichedGivenNameRecord = GivenNameRecord & { kanjiUsability?: KanjiUsability };
+export type EnrichedPlaceRecord = PlaceRecord & { kanjiUsability?: KanjiUsability };
+export type EnrichedNameRecord =
+  | EnrichedSurnameRecord
+  | EnrichedGivenNameRecord
+  | EnrichedPlaceRecord;
+
 export interface NameDataset {
   tags: NameTagDefinition[];
-  surnames: SurnameRecord[];
-  givenNames: GivenNameRecord[];
-  places: PlaceRecord[];
+  surnames: EnrichedSurnameRecord[];
+  givenNames: EnrichedGivenNameRecord[];
+  places: EnrichedPlaceRecord[];
   placeParts: PlacePartsConfig;
 }
 
@@ -77,9 +86,15 @@ export function loadNameDataset(repoRoot?: string): Promise<NameDataset> {
 
     return {
       tags: tagsConfig.tags,
-      surnames: surnames.filter((r) => r.status === 'published'),
-      givenNames: givenNames.filter((r) => r.status === 'published'),
-      places: places.filter((r) => r.status === 'published'),
+      surnames: surnames
+        .filter((r) => r.status === 'published')
+        .map((r) => ({ ...r, kanjiUsability: evaluateKanjiUsability(r.text) })),
+      givenNames: givenNames
+        .filter((r) => r.status === 'published')
+        .map((r) => ({ ...r, kanjiUsability: evaluateKanjiUsability(r.text) })),
+      places: places
+        .filter((r) => r.status === 'published')
+        .map((r) => ({ ...r, kanjiUsability: evaluateKanjiUsability(r.text) })),
       placeParts,
     };
   })();

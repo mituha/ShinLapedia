@@ -1,29 +1,34 @@
 import type {
-  GivenNameRecord,
   NameCulture,
   NameGender,
   NameRecord,
   PlaceAffix,
   PlacePartsConfig,
-  PlaceRecord,
   PlaceStem,
   PlaceType,
-  SurnameRecord,
 } from '../../../schema/name.js';
-import type { NameDataset } from './name-data.js';
+import type {
+  EnrichedGivenNameRecord,
+  EnrichedNameRecord,
+  EnrichedPlaceRecord,
+  EnrichedSurnameRecord,
+  NameDataset,
+} from './name-data.js';
 
 export type PersonCultureFilter = NameCulture | 'all' | 'ja-western-mix';
 export type PlaceCultureFilter = NameCulture | 'all';
+export type KanjiUsabilityFilter = 'all' | 'usable' | 'unusable';
 
 export interface PersonCandidate {
-  surname: SurnameRecord;
-  givenName: GivenNameRecord;
+  surname: EnrichedSurnameRecord;
+  givenName: EnrichedGivenNameRecord;
 }
 
 export interface PersonFilter {
   culture?: PersonCultureFilter;
   gender?: NameGender | 'all';
   tags?: string[];
+  kanjiUsability?: KanjiUsabilityFilter;
 }
 
 export interface PlaceFilter {
@@ -73,21 +78,31 @@ export function needsRuby(text: string): boolean {
 }
 
 export function filterSurnames(
-  surnames: SurnameRecord[],
+  surnames: EnrichedSurnameRecord[],
   tags?: string[],
   culture?: PersonCultureFilter,
-): SurnameRecord[] {
+  kanjiUsability?: KanjiUsabilityFilter,
+): EnrichedSurnameRecord[] {
   return surnames.filter((s) => {
     if (culture === 'ja-western-mix') {
       if (!isJapaneseCulture(s.culture)) return false;
     } else if (culture && culture !== 'all' && s.culture !== culture) {
       return false;
     }
+    if (kanjiUsability === 'usable' && s.kanjiUsability && !s.kanjiUsability.usable) {
+      return false;
+    }
+    if (kanjiUsability === 'unusable' && (!s.kanjiUsability || s.kanjiUsability.usable)) {
+      return false;
+    }
     return matchesAnyTag(s.tags, tags);
   });
 }
 
-export function filterGivenNames(givenNames: GivenNameRecord[], filter: PersonFilter): GivenNameRecord[] {
+export function filterGivenNames(
+  givenNames: EnrichedGivenNameRecord[],
+  filter: PersonFilter,
+): EnrichedGivenNameRecord[] {
   return givenNames.filter((g) => {
     if (filter.culture === 'ja-western-mix') {
       if (g.culture !== 'fantasy-western') return false;
@@ -97,11 +112,20 @@ export function filterGivenNames(givenNames: GivenNameRecord[], filter: PersonFi
     if (filter.gender && filter.gender !== 'all' && g.gender !== filter.gender) {
       return false;
     }
+    if (filter.kanjiUsability === 'usable' && g.kanjiUsability && !g.kanjiUsability.usable) {
+      return false;
+    }
+    if (filter.kanjiUsability === 'unusable' && (!g.kanjiUsability || g.kanjiUsability.usable)) {
+      return false;
+    }
     return matchesAnyTag(g.tags, filter.tags);
   });
 }
 
-export function filterPlaces(places: PlaceRecord[], filter: PlaceFilter): PlaceRecord[] {
+export function filterPlaces(
+  places: EnrichedPlaceRecord[],
+  filter: PlaceFilter,
+): EnrichedPlaceRecord[] {
   return places.filter((p) => {
     if (filter.culture && filter.culture !== 'all' && p.culture !== filter.culture) {
       return false;
@@ -141,12 +165,66 @@ export function generatePerson(
   } = options;
 
   const culture = filter.culture ?? 'all';
+  const kuFilter = filter.kanjiUsability ?? 'all';
+
+  // 「使用不可の字を含む（創作向け）」指定時は、姓または名に使用不可の字を含む組み合わせを確実に抽選する
+  if (kuFilter === 'unusable') {
+    const unusableGivens = filterGivenNames(dataset.givenNames, { ...filter, kanjiUsability: 'unusable' });
+    const unusableSurnames = filterSurnames(dataset.surnames, filter.tags, culture, 'unusable');
+    const allGivens = filterGivenNames(dataset.givenNames, { ...filter, kanjiUsability: 'all' });
+    const allSurnames = filterSurnames(dataset.surnames, filter.tags, culture, 'all');
+
+    if (lockSurname && current) {
+      const surnameIsUnusable = current.surname.kanjiUsability?.usable === false;
+      const targetGivenPool = surnameIsUnusable ? allGivens : unusableGivens;
+      const g = lockGivenName ? current.givenName : pickRandom(targetGivenPool, rng);
+      if (!g) return null;
+      if (!surnameIsUnusable && g.kanjiUsability?.usable !== false) return null;
+      return { surname: current.surname, givenName: g };
+    }
+    if (lockGivenName && current) {
+      const givenIsUnusable = current.givenName.kanjiUsability?.usable === false;
+      const targetSurnamePool = givenIsUnusable ? allSurnames : unusableSurnames;
+      const s = pickRandom(targetSurnamePool, rng);
+      if (!s) return null;
+      return { surname: s, givenName: current.givenName };
+    }
+
+    const validPairs: Array<() => PersonCandidate | null> = [];
+    if (unusableGivens.length > 0) {
+      validPairs.push(() => {
+        const g = pickRandom(unusableGivens, rng);
+        if (!g) return null;
+        const sPool =
+          culture === 'all'
+            ? filterSurnames(dataset.surnames, filter.tags, g.culture, 'all')
+            : allSurnames;
+        const s = pickRandom(sPool.length > 0 ? sPool : dataset.surnames, rng);
+        return s ? { surname: s, givenName: g } : null;
+      });
+    }
+    if (unusableSurnames.length > 0) {
+      validPairs.push(() => {
+        const s = pickRandom(unusableSurnames, rng);
+        if (!s) return null;
+        const gPool =
+          culture === 'all'
+            ? filterGivenNames(dataset.givenNames, { ...filter, culture: s.culture, kanjiUsability: 'all' })
+            : allGivens;
+        const g = pickRandom(gPool.length > 0 ? gPool : dataset.givenNames, rng);
+        return g ? { surname: s, givenName: g } : null;
+      });
+    }
+    if (validPairs.length === 0) return null;
+    const chosenBuilder = pickRandom(validPairs, rng);
+    return chosenBuilder ? chosenBuilder() : null;
+  }
 
   // 名ロック中で姓を振り直す場合、all モードでは既存名の文化圏に合わせる
   if (lockGivenName && !lockSurname && current && culture === 'all') {
     const targetCulture = current.givenName.culture;
-    const sameCultureSurnames = filterSurnames(dataset.surnames, filter.tags, targetCulture);
-    const fallbackSurnames = dataset.surnames.filter((s) => s.culture === targetCulture);
+    const sameCultureSurnames = filterSurnames(dataset.surnames, filter.tags, targetCulture, kuFilter);
+    const fallbackSurnames = filterSurnames(dataset.surnames, undefined, targetCulture, kuFilter);
     const surname = pickRandom(
       sameCultureSurnames.length > 0 ? sameCultureSurnames : fallbackSurnames,
       rng,
@@ -155,24 +233,28 @@ export function generatePerson(
   }
 
   // 姓の決定
-  let surname: SurnameRecord | null;
+  let surname: EnrichedSurnameRecord | null;
   if (lockSurname && current) {
     surname = current.surname;
   } else {
-    const surnamePool = filterSurnames(dataset.surnames, filter.tags, culture);
-    const cultureOnlySurnames = filterSurnames(dataset.surnames, undefined, culture);
+    const surnamePool = filterSurnames(dataset.surnames, filter.tags, culture, kuFilter);
+    const cultureOnlySurnames = filterSurnames(dataset.surnames, undefined, culture, kuFilter);
+    const usableFallback =
+      kuFilter === 'usable'
+        ? filterSurnames(dataset.surnames, undefined, 'all', 'usable')
+        : dataset.surnames;
     const effectiveSurnames =
       surnamePool.length > 0
         ? surnamePool
         : cultureOnlySurnames.length > 0
           ? cultureOnlySurnames
-          : dataset.surnames;
+          : usableFallback;
     surname = pickRandom(effectiveSurnames, rng);
   }
   if (!surname) return null;
 
   // 名の決定（culture === 'all' の場合は姓と同じ文化圏から引いて意図しない混在を防ぐ）
-  let givenName: GivenNameRecord | null;
+  let givenName: EnrichedGivenNameRecord | null;
   if (lockGivenName && current) {
     givenName = current.givenName;
   } else {
@@ -181,6 +263,7 @@ export function generatePerson(
     const givenPool = filterGivenNames(dataset.givenNames, {
       ...filter,
       culture: effectiveGivenCulture,
+      kanjiUsability: kuFilter,
     });
     const fallbackGiven =
       givenPool.length > 0
@@ -188,6 +271,7 @@ export function generatePerson(
         : filterGivenNames(dataset.givenNames, {
             gender: filter.gender,
             culture: effectiveGivenCulture,
+            kanjiUsability: kuFilter,
           });
     givenName = pickRandom(fallbackGiven, rng);
   }
@@ -301,11 +385,11 @@ export function searchNameRecords(
   query: string,
   limit = 60,
   culture: PlaceCultureFilter = 'all',
-): NameRecord[] {
+): EnrichedNameRecord[] {
   const q = normalizeForSearch(query.trim());
   if (!q) return [];
 
-  const all: NameRecord[] = [...dataset.surnames, ...dataset.givenNames, ...dataset.places];
+  const all: EnrichedNameRecord[] = [...dataset.surnames, ...dataset.givenNames, ...dataset.places];
   const matched = all.filter((rec) => {
     if (culture !== 'all' && rec.culture !== culture) return false;
     const haystack = normalizeForSearch(

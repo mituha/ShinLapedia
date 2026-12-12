@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export interface KanjiUsability {
   /** 全文字が戸籍の「名」に使用可能なら true */
@@ -30,8 +32,19 @@ interface JinmeiyoKanjiFile {
   jinmeiyo: string[];
 }
 
-const DATA_URL = new URL('../data/kanji/jinmeiyo-kanji.json', import.meta.url);
-const rawFile = JSON.parse(fs.readFileSync(DATA_URL, 'utf-8')) as JinmeiyoKanjiFile;
+function resolveKanjiDataPath(): string {
+  const candidates = [
+    fileURLToPath(new URL('../data/kanji/jinmeiyo-kanji.json', import.meta.url)),
+    path.join(process.cwd(), 'data', 'kanji', 'jinmeiyo-kanji.json'),
+    path.resolve(process.cwd(), '..', 'data', 'kanji', 'jinmeiyo-kanji.json'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error(`人名漢字参照データが見つかりません: ${candidates.join(', ')}`);
+}
+
+const rawFile = JSON.parse(fs.readFileSync(resolveKanjiDataPath(), 'utf-8')) as JinmeiyoKanjiFile;
 
 const JOYO_SET = new Set<string>([...rawFile.joyo.join('')]);
 const JOYO_VARIANT_SET = new Set<string>([...rawFile.joyoVariants]);

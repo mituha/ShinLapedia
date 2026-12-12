@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { KanjiUsability } from '../../../schema/kanji-usability.js';
 import {
   NAME_CULTURE_LABELS,
   NAME_CULTURES,
@@ -7,11 +8,10 @@ import {
   PLACE_TYPE_LABELS,
   PLACE_TYPES,
   type NameGender,
-  type NameRecord,
   type PlaceRecord,
   type PlaceType,
 } from '../../../schema/name.js';
-import type { NameDataset } from '../lib/name-data.js';
+import type { EnrichedNameRecord, NameDataset } from '../lib/name-data.js';
 import { entryUrl } from '../lib/paths.js';
 import {
   filterPlaces,
@@ -26,6 +26,7 @@ import {
   searchNameRecords,
   type ComposedPlaceCandidate,
   type CopyFormat,
+  type KanjiUsabilityFilter,
   type PersonCandidate,
   type PersonCultureFilter,
   type PlaceCultureFilter,
@@ -58,6 +59,31 @@ const PLACE_CULTURE_OPTIONS: { value: PlaceCultureFilter; label: string }[] = [
   ...NAME_CULTURES.map((c) => ({ value: c as PlaceCultureFilter, label: NAME_CULTURE_LABELS[c] })),
 ];
 
+const KANJI_USABILITY_OPTIONS: { value: KanjiUsabilityFilter; label: string }[] = [
+  { value: 'all', label: '指定なし' },
+  { value: 'usable', label: '戸籍使用可のみ' },
+  { value: 'unusable', label: '不可の字を含む（創作向け）' },
+];
+
+function renderKanjiBadge(ku: KanjiUsability | undefined, isSurname = false) {
+  if (!ku) return null;
+  const tooltip = isSurname
+    ? '戸籍の「名」に使える漢字かどうかの判定です（姓の戸籍上の制限とは異なります）'
+    : '戸籍の「名」に使える漢字かどうかの判定です（常用漢字2,136字＋人名用漢字864字＋かな・々）';
+  if (ku.usable) {
+    return (
+      <span className="gen-kanji-badge is-usable" title={tooltip}>
+        戸籍使用可
+      </span>
+    );
+  }
+  return (
+    <span className="gen-kanji-badge is-unusable" title={tooltip}>
+      戸籍使用不可（創作向け） 不可: {ku.unusableChars.join('・')}
+    </span>
+  );
+}
+
 export default function NameGenerator({
   dataUrl,
   basePath,
@@ -76,6 +102,7 @@ export default function NameGenerator({
   // 人名タブ状態
   const [personCulture, setPersonCulture] = useState<PersonCultureFilter>('all');
   const [gender, setGender] = useState<NameGender | 'all'>('all');
+  const [kanjiFilter, setKanjiFilter] = useState<KanjiUsabilityFilter>('all');
   const [personTags, setPersonTags] = useState<string[]>([]);
   const [lockSurname, setLockSurname] = useState(false);
   const [lockGivenName, setLockGivenName] = useState(false);
@@ -149,7 +176,20 @@ export default function NameGenerator({
     if (dataset) {
       setCurrentPerson(
         generatePerson(dataset, {
-          filter: { culture: nextCulture, gender, tags: personTags },
+          filter: { culture: nextCulture, gender, tags: personTags, kanjiUsability: kanjiFilter },
+        }),
+      );
+    }
+  };
+
+  const handleSelectKanjiFilter = (nextKanji: KanjiUsabilityFilter) => {
+    setKanjiFilter(nextKanji);
+    setLockSurname(false);
+    setLockGivenName(false);
+    if (dataset) {
+      setCurrentPerson(
+        generatePerson(dataset, {
+          filter: { culture: personCulture, gender, tags: personTags, kanjiUsability: nextKanji },
         }),
       );
     }
@@ -158,7 +198,7 @@ export default function NameGenerator({
   const handleGeneratePerson = (overrideLock?: { surname?: boolean; given?: boolean }) => {
     if (!dataset) return;
     const next = generatePerson(dataset, {
-      filter: { culture: personCulture, gender, tags: personTags },
+      filter: { culture: personCulture, gender, tags: personTags, kanjiUsability: kanjiFilter },
       current: currentPerson,
       lockSurname: overrideLock?.surname ?? lockSurname,
       lockGivenName: overrideLock?.given ?? lockGivenName,
@@ -171,7 +211,7 @@ export default function NameGenerator({
     const list: PersonCandidate[] = [];
     for (let i = 0; i < 5; i++) {
       const candidate = generatePerson(dataset, {
-        filter: { culture: personCulture, gender, tags: personTags },
+        filter: { culture: personCulture, gender, tags: personTags, kanjiUsability: kanjiFilter },
         current: currentPerson,
         lockSurname,
         lockGivenName,
@@ -229,7 +269,7 @@ export default function NameGenerator({
     setBatchComposedPlaces(list);
   };
 
-  const searchHits: NameRecord[] = useMemo(() => {
+  const searchHits: EnrichedNameRecord[] = useMemo(() => {
     if (!dataset) return [];
     return searchNameRecords(dataset, searchQuery, 60, searchCulture);
   }, [dataset, searchQuery, searchCulture]);
@@ -332,6 +372,22 @@ export default function NameGenerator({
             </div>
 
             <div className="gen-filter-row">
+              <span className="gen-filter-label">戸籍漢字</span>
+              <div className="gen-chip-group">
+                {KANJI_USABILITY_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`gen-chip ${kanjiFilter === opt.value ? 'is-selected' : ''}`}
+                    onClick={() => handleSelectKanjiFilter(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="gen-filter-row">
               <span className="gen-filter-label">
                 タグ絞り込み
                 {personTags.length > 0 && (
@@ -369,6 +425,7 @@ export default function NameGenerator({
                     <div className="gen-name-part" key="surname">
                       <span className="gen-reading">{currentPerson.surname.reading}</span>
                       <span className="gen-text">{currentPerson.surname.text}</span>
+                      {renderKanjiBadge(currentPerson.surname.kanjiUsability, true)}
                       <button
                         type="button"
                         className={`gen-lock-btn ${lockSurname ? 'is-locked' : ''}`}
@@ -383,6 +440,7 @@ export default function NameGenerator({
                     <div className="gen-name-part" key="given">
                       <span className="gen-reading">{currentPerson.givenName.reading}</span>
                       <span className="gen-text">{currentPerson.givenName.text}</span>
+                      {renderKanjiBadge(currentPerson.givenName.kanjiUsability, false)}
                       <button
                         type="button"
                         className={`gen-lock-btn ${lockGivenName ? 'is-locked' : ''}`}
@@ -514,6 +572,17 @@ export default function NameGenerator({
                             ? NAME_CULTURE_LABELS[cand.surname.culture]
                             : 'ミックス'}
                         </span>
+                        {(() => {
+                          const sKu = cand.surname.kanjiUsability;
+                          const gKu = cand.givenName.kanjiUsability;
+                          const unusable = Array.from(
+                            new Set([...(sKu?.unusableChars ?? []), ...(gKu?.unusableChars ?? [])]),
+                          );
+                          return renderKanjiBadge(
+                            { usable: unusable.length === 0, unusableChars: unusable },
+                            false,
+                          );
+                        })()}
                         {matchedWiki.map((id) => (
                           <a
                             key={id}
@@ -600,6 +669,22 @@ export default function NameGenerator({
                     onClick={() => setPlaceType(pt)}
                   >
                     {PLACE_TYPE_LABELS[pt]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="gen-filter-row">
+              <span className="gen-filter-label">戸籍漢字</span>
+              <div className="gen-chip-group">
+                {KANJI_USABILITY_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`gen-chip ${kanjiFilter === opt.value ? 'is-selected' : ''}`}
+                    onClick={() => handleSelectKanjiFilter(opt.value)}
+                  >
+                    {opt.label}
                   </button>
                 ))}
               </div>
@@ -937,6 +1022,7 @@ export default function NameGenerator({
                         <span className="gen-cand-reading">（{rec.reading}）</span>
                         <span className="gen-cand-badge">{NAME_CULTURE_LABELS[rec.culture]}</span>
                         <span className="gen-cand-badge">{kindLabel}</span>
+                        {renderKanjiBadge(rec.kanjiUsability, rec.kind === 'surname')}
                         {wikiId && (
                           <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
                             Wiki
