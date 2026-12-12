@@ -85,6 +85,14 @@ export interface WorkspaceStatsJson {
   };
   nameWikiLinks: NameWikiLinkStats;
   comments: CommentStats;
+  personFormat: {
+    personEntries: number;
+    entriesWithProfile: number;
+    entriesWithRelations: number;
+    totalRelations: number;
+    relationsByType: Record<string, number>;
+    personEntriesWithoutProfile: string[];
+  };
 }
 
 export interface AnalyzedStats {
@@ -210,6 +218,7 @@ export function analyzeWorkspaceStats(
       ...e.references.links.map((l) => l.target),
       ...e.frontmatter.synonyms.map((s) => normalizeEntryId(s)),
       ...e.frontmatter.antonyms.map((a) => normalizeEntryId(a)),
+      ...(e.frontmatter.relations ?? []).map((r) => normalizeEntryId(r.target)),
     ]);
     uniqueTargets.delete(e.frontmatter.id);
 
@@ -388,6 +397,33 @@ export function analyzeWorkspaceStats(
     withoutCountMap.set(wKey, sortedList.length);
   }
 
+  // 人物記事フォーマット集計（profile / relations の整備状況）
+  let personEntries = 0;
+  let entriesWithProfile = 0;
+  let entriesWithRelations = 0;
+  let totalRelations = 0;
+  const relationsByTypeMap = new Map<string, number>();
+  const personEntriesWithoutProfile: string[] = [];
+  for (const e of entries) {
+    const fm = e.frontmatter;
+    if (fm.category === '人物') {
+      personEntries += 1;
+      if (fm.status === 'published' && !fm.profile) {
+        personEntriesWithoutProfile.push(fm.id);
+      }
+    }
+    if (fm.profile) entriesWithProfile += 1;
+    if (fm.relations && fm.relations.length > 0) {
+      entriesWithRelations += 1;
+      totalRelations += fm.relations.length;
+      for (const rel of fm.relations) {
+        const key = rel.type ?? '(未指定)';
+        relationsByTypeMap.set(key, (relationsByTypeMap.get(key) ?? 0) + 1);
+      }
+    }
+  }
+  personEntriesWithoutProfile.sort((a, b) => a.localeCompare(b, 'ja'));
+
   const commentersByWorldMap = new Map<string, number>();
   for (const c of commenterRecords) {
     commentersByWorldMap.set(c.world, (commentersByWorldMap.get(c.world) ?? 0) + 1);
@@ -438,6 +474,14 @@ export function analyzeWorkspaceStats(
         entriesWithoutCommentsByWorld,
         entriesWithoutCommentsCountByWorld: mapToRecord(withoutCountMap),
         commentersByWorld: mapToRecord(commentersByWorldMap),
+      },
+      personFormat: {
+        personEntries,
+        entriesWithProfile,
+        entriesWithRelations,
+        totalRelations,
+        relationsByType: mapToRecord(relationsByTypeMap),
+        personEntriesWithoutProfile,
       },
     },
     sourceCounts,

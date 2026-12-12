@@ -1570,3 +1570,78 @@ a.world-badge:hover {
   color: var(--bg-card);
   text-decoration: none;
 }
+
+/* Person entry format: profile table & relations (docs/dev/09) */
+.entry-profile {
+  margin-top: 1.25rem;
+}
+
+.profile-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 36rem;
+  font-size: 0.94rem;
+}
+
+.profile-table th,
+.profile-table td {
+  border: 1px solid var(--border-color);
+  padding: 0.45rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.profile-table th {
+  background: var(--bg-subtle);
+  font-weight: 600;
+  white-space: nowrap;
+  width: 8rem;
+}
+
+.relation-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.relation-item {
+  padding: 0.45rem 0.7rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.relation-uncreated {
+  color: var(--text-muted);
+}
+
+.relation-call {
+  color: var(--text-muted);
+  margin-left: 0.35rem;
+}
+
+.relation-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.5rem;
+  margin-left: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.relation-type-ally { border-color: #4c9a6c; color: #35704c; }
+.relation-type-family { border-color: #c98a2d; color: #96650f; }
+.relation-type-trust { border-color: #4a7fb5; color: #33608c; }
+.relation-type-love { border-color: #c05a7e; color: #96405f; }
+.relation-type-rival { border-color: #8a5fb0; color: #68438a; }
+.relation-type-hostile { border-color: #b04a4a; color: #8c3333; }

@@ -6,6 +6,10 @@ import {
   normalizeEntryId,
 } from '../../../../schema/entry.js';
 import {
+  personProfileRows,
+  RELATION_TYPE_LABELS,
+} from '../../../../schema/person.js';
+import {
   isSpecificWorld,
   normalizeEntryWorlds,
   WORLD_LABELS,
@@ -95,6 +99,26 @@ const worldItems = fm
     }))
   : [];
 const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path) : '';
+
+// 人物記事フォーマット: profile からプロフィール表、relations から関係リストを表示生成
+const profileRows = fm ? personProfileRows(fm.profile) : [];
+const relationItems = (fm?.relations ?? []).map((rel) => {
+  const targetId = normalizeEntryId(rel.target);
+  const callText = (rel.call ?? []).map((c) => `「${c}」`).join('');
+  const calledText = (rel.called ?? []).map((c) => `「${c}」`).join('');
+  const callParts: string[] = [];
+  if (callText) callParts.push(`→${callText}`);
+  if (calledText) callParts.push(`←${calledText}`);
+  return {
+    target: rel.target,
+    targetId,
+    linked: publishedIds.has(targetId),
+    type: rel.type ?? null,
+    typeLabel: rel.type ? RELATION_TYPE_LABELS[rel.type] : null,
+    label: rel.label ?? null,
+    callNote: callParts.length > 0 ? `（${callParts.join('／')}）` : null,
+  };
+});
 ---
 
 {redirect ? (
@@ -162,7 +186,45 @@ const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path)
       )}
     </header>
 
+    {profileRows.length > 0 && (
+      <section id="section-profile" class="entry-profile" aria-label="プロフィール">
+        <h2 class="entry-section-title">プロフィール</h2>
+        <table class="profile-table">
+          <tbody>
+            {profileRows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                <td>{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+
     <div class="entry-body" set:html={bodyHtml} />
+
+    {relationItems.length > 0 && (
+      <section id="section-relations" class="entry-section" aria-label="関係">
+        <h2 class="entry-section-title">関係</h2>
+        <ul class="relation-list">
+          {relationItems.map((rel) => (
+            <li class="relation-item">
+              {rel.linked ? (
+                <a href={entryUrl(rel.targetId, wiki.base_path)} class="wiki-link">{rel.target}</a>
+              ) : (
+                <span class="relation-uncreated">{rel.target}</span>
+              )}
+              {rel.label && <span>：{rel.label}</span>}
+              {rel.callNote && <span class="relation-call">{rel.callNote}</span>}
+              {rel.type && rel.typeLabel && (
+                <span class={`relation-type-badge relation-type-${rel.type}`}>{rel.typeLabel}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     {fm.synonyms.length > 0 && (
       <section class="entry-section" aria-label="類義語・関連語">
@@ -277,9 +339,15 @@ const redirectTargetUrl = redirect ? entryUrl(redirect.targetId, wiki.base_path)
       <nav class="aside-block" aria-label="このページの目次">
         <p class="sidebar-heading">このページの目次</p>
         <ul class="sidebar-link-list">
+          {profileRows.length > 0 && (
+            <li><a href="#section-profile">プロフィール</a></li>
+          )}
           {tocHeadings.map((h) => (
             <li><a href={`#${h.id}`}>{h.text}</a></li>
           ))}
+          {relationItems.length > 0 && (
+            <li><a href="#section-relations">関係</a></li>
+          )}
           {entry.backlinks.length > 0 && (
             <li><a href="#section-backlinks">被リンク（{entry.backlinks.length}）</a></li>
           )}

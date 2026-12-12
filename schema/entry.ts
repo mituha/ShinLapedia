@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personProfileSchema, personRelationSchema } from './person.js';
 import { entryWorldSchema } from './world.js';
 
 /**
@@ -142,6 +143,10 @@ export const entryFrontmatterSchema = z.object({
     })
     .optional(),
   world: entryWorldSchema.optional(),
+  /** 人物記事フォーマット: プロフィール表データ（任意、docs/dev/09 参照） */
+  profile: personProfileSchema.optional(),
+  /** 人物記事フォーマット: 関係リスト構造化データ（任意、docs/dev/09 参照） */
+  relations: z.array(personRelationSchema).optional(),
   source: entrySourceSchema.optional(),
   sources: z.array(entrySourceSchema).optional().default([]),
   updated_at: dateStringSchema,
