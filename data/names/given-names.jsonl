@@ -313,3 +313,5 @@
 {"id":"gn-313","kind":"given_name","text":"納豆","reading":"なっとう","gender":"neutral","culture":"ja-modern","tags":["古風","庶民的"],"note":"糸を引く納豆を思わせる名（AI生成）","status":"published"}
 {"id":"gn-314","kind":"given_name","text":"相関","reading":"そうかん","gender":"neutral","culture":"ja-modern","tags":["知的","現代的"],"note":"人物の関係を思わせる名（AI生成）","status":"published"}
 {"id":"gn-315","kind":"given_name","text":"家系","reading":"かけい","gender":"neutral","culture":"ja-modern","tags":["古風","伝承"],"note":"一族の系譜を思わせる名（AI生成）","status":"published"}
+{"id":"gn-317","kind":"given_name","text":"治癒","reading":"ちゆ","gender":"neutral","culture":"ja-modern","tags":["穏やか","伝承"],"note":"傷を癒す魔法を思わせる名（AI生成）","status":"published"}
+{"id":"gn-318","kind":"given_name","text":"鑑定","reading":"かんてい","gender":"neutral","culture":"ja-modern","tags":["知的","伝承"],"note":"品物を見極める姿を思わせる名（AI生成）","status":"published"}
