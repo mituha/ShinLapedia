@@ -11,7 +11,7 @@ import {
 } from '../lib/wiki-index.js';
 
 const { wiki, entries } = await loadWikiData();
-const categoryGroups = groupEntriesByCategory(entries);
+const categoryGroups = groupEntriesByCategory(entries, { includeEmpty: ['世界観'] });
 const gojuonGroups = groupEntriesByGojuon(entries);
 const tagGroups = groupEntriesByTag(entries);
 const recentEntries = getRecentEntries(entries, 10);

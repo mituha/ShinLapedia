@@ -1549,3 +1549,24 @@ ruby rt {
   font-size: 0.82rem;
   color: var(--text-muted);
 }
+
+/* World badge in entry metadata */
+.world-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-link);
+  background: var(--bg-subtle);
+  color: var(--accent-link);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+a.world-badge:hover {
+  background: var(--accent-link);
+  color: var(--bg-card);
+  text-decoration: none;
+}

@@ -1,4 +1,5 @@
 import MiniSearch from 'minisearch';
+import { WORLD_LABELS } from '../../../schema/world.js';
 import { stripDuplicateHeader } from './markdown.js';
 import { extractRubyText, stripRuby } from './ruby.js';
 import type { WikiEntry } from './wiki-data.js';
@@ -8,6 +9,8 @@ export interface SearchDocument {
   lemma: string;
   reading: string;
   category: string;
+  world: string;
+  worldLabel: string;
   tags: string[];
   tagsText: string;
   rubyReading: string;
@@ -20,6 +23,8 @@ export interface SearchHit {
   lemma: string;
   reading: string;
   category: string;
+  world: string;
+  worldLabel: string;
   tags: string[];
   excerpt: string;
   score: number;
@@ -100,6 +105,8 @@ export function buildSearchDocuments(entries: WikiEntry[]): SearchDocument[] {
       lemma: fm.lemma,
       reading: fm.reading,
       category: fm.category,
+      world: fm.world ?? '',
+      worldLabel: fm.world ? WORLD_LABELS[fm.world] : '',
       tags: fm.tags,
       tagsText: fm.tags.join(' '),
       rubyReading: uniqueRuby,
@@ -114,8 +121,8 @@ export function buildSearchDocuments(entries: WikiEntry[]): SearchDocument[] {
  */
 export function createSearchIndex(documents: SearchDocument[]): MiniSearch<SearchDocument> {
   const index = new MiniSearch<SearchDocument>({
-    fields: ['lemma', 'reading', 'tagsText', 'rubyReading', 'category', 'bodyText'],
-    storeFields: ['id', 'lemma', 'reading', 'category', 'tags', 'excerpt'],
+    fields: ['lemma', 'reading', 'tagsText', 'rubyReading', 'category', 'worldLabel', 'bodyText'],
+    storeFields: ['id', 'lemma', 'reading', 'category', 'world', 'worldLabel', 'tags', 'excerpt'],
     tokenize: tokenizeJapanese,
     processTerm: (term) => term,
   });
@@ -143,6 +150,7 @@ export function searchEntries(
       tagsText: 3,
       rubyReading: 2.5,
       category: 2,
+      worldLabel: 2,
       bodyText: 1,
     },
   });
@@ -152,6 +160,8 @@ export function searchEntries(
     lemma: String(r.lemma ?? r.id),
     reading: String(r.reading ?? ''),
     category: String(r.category ?? ''),
+    world: String(r.world ?? ''),
+    worldLabel: String(r.worldLabel ?? ''),
     tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
     excerpt: String(r.excerpt ?? ''),
     score: r.score,

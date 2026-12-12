@@ -20,7 +20,7 @@ const generatorHref = nameGeneratorUrl(wiki.base_path);
 const siteVersion = sitePkg.version;
 
 const { entries } = await loadWikiData();
-const sidebarCategories = groupEntriesByCategory(entries);
+const sidebarCategories = groupEntriesByCategory(entries, { includeEmpty: ['世界観'] });
 const hasAside = Astro.slots.has('aside');
 ---
 

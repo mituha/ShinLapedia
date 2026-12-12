@@ -77,9 +77,14 @@ export function groupEntriesByGojuon(entries: WikiEntry[]): GojuonGroup[] {
 }
 
 /**
- * 記事一覧を統制カテゴリ別にグルーピングする（記事が 1 件以上あるカテゴリのみ）
+ * 記事一覧を統制カテゴリ別にグルーピングする
+ * - 既定では記事が 1 件以上あるカテゴリのみ返す
+ * - includeEmpty に指定されたカテゴリ（例: ['世界観']）は 0 件でも返す
  */
-export function groupEntriesByCategory(entries: WikiEntry[]): CategoryGroup[] {
+export function groupEntriesByCategory(
+  entries: WikiEntry[],
+  options?: { includeEmpty?: readonly EntryCategory[] },
+): CategoryGroup[] {
   const map = new Map<EntryCategory, WikiEntry[]>();
   for (const entry of entries) {
     const cat = entry.frontmatter.category;
@@ -88,7 +93,11 @@ export function groupEntriesByCategory(entries: WikiEntry[]): CategoryGroup[] {
     map.set(cat, list);
   }
 
-  return ENTRY_CATEGORIES.filter((cat) => (map.get(cat)?.length ?? 0) > 0).map((cat) => ({
+  const alwaysInclude = new Set<EntryCategory>(options?.includeEmpty ?? []);
+
+  return ENTRY_CATEGORIES.filter(
+    (cat) => (map.get(cat)?.length ?? 0) > 0 || alwaysInclude.has(cat),
+  ).map((cat) => ({
     category: cat,
     entries: map.get(cat) ?? [],
   }));

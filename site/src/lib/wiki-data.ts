@@ -13,6 +13,7 @@ import {
 } from '../../../schema/entry.js';
 import { extractReferences } from '../../../schema/links.js';
 import { wikiConfigSchema, type WikiConfig } from '../../../schema/wiki.js';
+import type { WorldId } from '../../../schema/world.js';
 
 export interface RawWikiEntry {
   frontmatter: EntryFrontmatter;
@@ -49,6 +50,7 @@ export interface WikiSiteData {
   entries: WikiEntry[];
   publishedIds: Set<string>;
   missingLinks: MissingLinkStat[];
+  worldEntryMap: Map<WorldId, EntryRef>;
 }
 
 function toEntryRef(entry: RawWikiEntry): EntryRef {
@@ -82,10 +84,17 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
   const missingMap = new Map<string, EntryRef[]>();
 
   // category === '作品' の記事から repo -> 作品ページ・カクヨム URL マップを構築
+  // category === '世界観' の記事から world -> 世界観記事マップを構築
   const repoToWork = new Map<string, { workEntry: EntryRef; url?: string }>();
   const workUrlById = new Map<string, string>();
+  const worldEntryMap = new Map<WorldId, EntryRef>();
   for (const e of published) {
     backlinkMap.set(e.frontmatter.id, []);
+    if (e.frontmatter.category === '世界観' && e.frontmatter.world) {
+      if (!worldEntryMap.has(e.frontmatter.world)) {
+        worldEntryMap.set(e.frontmatter.world, toEntryRef(e));
+      }
+    }
     if (e.frontmatter.category === '作品') {
       const workRef = toEntryRef(e);
       for (const src of getEntrySources(e.frontmatter)) {
@@ -185,6 +194,7 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
     entries,
     publishedIds,
     missingLinks,
+    worldEntryMap,
   };
 }
 
