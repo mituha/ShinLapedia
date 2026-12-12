@@ -317,3 +317,4 @@
 {"id":"gn-318","kind":"given_name","text":"鑑定","reading":"かんてい","gender":"neutral","culture":"ja-modern","tags":["知的","伝承"],"note":"品物を見極める姿を思わせる名（AI生成）","status":"published"}
 {"id":"gn-319","kind":"given_name","text":"勇者","reading":"ゆうしゃ","gender":"neutral","culture":"ja-modern","tags":["凛々しい","伝承"],"note":"勇者の役職を思わせる名（AI生成）","status":"published"}
 {"id":"gn-320","kind":"given_name","text":"聖女","reading":"せいじょ","gender":"neutral","culture":"ja-modern","tags":["華やか","伝承"],"note":"聖女の祈りを思わせる名（AI生成）","status":"published"}
+{"id":"gn-321","kind":"given_name","text":"部長","reading":"ぶちょう","gender":"neutral","culture":"ja-modern","tags":["学園","凛々しい"],"note":"部活動を率いる姿を思わせる名（AI生成）","status":"published"}

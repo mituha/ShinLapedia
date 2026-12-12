@@ -253,3 +253,4 @@
 {"id":"sn-255","kind":"surname","text":"鑑定","reading":"かんてい","culture":"ja-modern","tags":["知的","伝承"],"note":"鑑定士を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-256","kind":"surname","text":"勇者","reading":"ゆうしゃ","culture":"ja-modern","tags":["凛々しい","伝承"],"note":"勇者パーティを思わせる姓（AI生成）","status":"published"}
 {"id":"sn-257","kind":"surname","text":"聖女","reading":"せいじょ","culture":"ja-modern","tags":["華やか","伝承"],"note":"聖女の役職を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-258","kind":"surname","text":"部長","reading":"ぶちょう","culture":"ja-modern","tags":["学園","凛々しい"],"note":"文芸部部長を思わせる姓（AI生成）","status":"published"}
