@@ -107,7 +107,8 @@
   - リダイレクトページはトップ索引・カテゴリ/タグ一覧・検索インデックス（`search-index.json`）には含めない。
 - **`novelaidraw` による人物相関図・ダイアグラム描画（SSG SVG＋軽量ズーム・パン）**:
   - 人物記事の `frontmatter.relations` から `novelaidraw` の `relation` DSL をビルド時に自動生成し、`## 関係` セクションに文字リストと併せて人物相関図 SVG を自動表示する（相手記事に定義された図内ノード間の 1-hop 関係も自動補完。詳細な変換ルールは [09_人物記事フォーマット仕様](./09_人物記事フォーマット仕様.md) §4.2 を参照）。
-  - `category: 世界観` の記事では、同一 `world` に属する全人物記事の `relations` を集約した世界観全体の人物相関図を自動表示する（エッジ 1 本以上時）。
+  - `category: 世界観` の記事では、同一 `world` に属する全人物記事の `relations` を集約した世界観全体の人物相関図（`#section-world-relations`）を自動表示する（エッジ 1 本以上時）。
+  - さらに `category: 世界観` の記事では、人物相関図の直下に同一 `world` に属する `category: 人物` の公開記事を集約した **関連人物一覧（`#section-world-persons`）** を自動生成する（対象 0 人時は非表示）。再利用可能な純粋モジュール [site/src/lib/person-directory.ts](../../site/src/lib/person-directory.ts) により、`profile.affiliation` でグループ分け（人数降順・同数五十音順、「その他」末尾）、グループ内は双方向ユニーク関係数降順→五十音順で表形式描画し、右サイドバー目次へもリンクを追加する。
   - 記事 Markdown 本文中の ```` ```novelaidraw ````（`novelaid-draw` / `ndraw`）コードブロックもビルド時に静的 SVG へ変換する（`npm run validate` で `validateMarkdown()` による構文検証を実施し、検索抜粋には生 DSL を残さない）。
   - 既定では生成り紙面（`sepia`）とダーク（`dark`）の 2 つの SVG を生成して CSS で自動切替し、約 2〜3 KB の Vanilla JS でズーム（25%〜400%）・ドラッグパン・リセット・全画面拡大モーダルを提供する。
   - **ビルド時パイプラインとモジュール責務**:
