@@ -8,6 +8,8 @@ export interface StyleWarning {
 
 const SKIP_BODY_SECTIONS = new Set([
   '例文',
+  // 人物記事のセリフ抜粋は原文ママのため語尾チェック対象外（解説は著者文体で書く運用）
+  'セリフ・口癖',
   '関連項目',
   '類義語',
   '対義語',
@@ -16,7 +18,21 @@ const SKIP_BODY_SECTIONS = new Set([
   '閲覧者コメント',
   '追記メモ',
 ]);
-const TARGET_BODY_SECTIONS = new Set(['概要', '説明', '意味', '解説', '詳細']);
+const TARGET_BODY_SECTIONS = new Set([
+  '概要',
+  '説明',
+  '意味',
+  '解説',
+  '詳細',
+  // 人物記事フォーマットの本文節（docs/dev/09）
+  '性格',
+  '能力・特技',
+  '弱点・苦手',
+  '趣味・好物',
+  '背景・経歴',
+  '登場・初登場',
+  '名前の由来',
+]);
 
 function isExcludedLine(trimmed: string): boolean {
   if (!trimmed) return true;

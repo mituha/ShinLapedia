@@ -130,6 +130,17 @@ async function main() {
     }
   }
 
+  console.log('\n=== 人物記事フォーマット統計 ===');
+  console.log(
+    `人物記事: ${json.personFormat.personEntries} 件 / profile あり: ${json.personFormat.entriesWithProfile} 件 / relations あり: ${json.personFormat.entriesWithRelations} 件（延べ関係 ${json.personFormat.totalRelations} 件） / profile 未整備の公開人物記事: ${json.personFormat.personEntriesWithoutProfile.length} 件`,
+  );
+  if (Object.keys(json.personFormat.relationsByType).length > 0) {
+    console.log('[関係 type 別]');
+    for (const [type, count] of Object.entries(json.personFormat.relationsByType)) {
+      console.log(`  - ${type}: ${count} 件`);
+    }
+  }
+
   console.log('\n=== 閲覧者コメント統計 ===');
   console.log(
     `コメント付き記事: ${json.comments.entriesWithComments} 件 / 未付与記事（公開・作品/世界観除く）: ${json.comments.entriesWithoutCommentsCount} 件 / 延べコメント数: ${json.comments.totalComments} 件 / 登録閲覧者: ${json.comments.commentersCount} 名`,

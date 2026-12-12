@@ -95,6 +95,27 @@ async function main() {
       }
     }
 
+    // 人物記事フォーマット（profile / relations）の整合チェック
+    const fm = entry.frontmatter;
+    if ((fm.profile || (fm.relations && fm.relations.length > 0)) && fm.category !== '人物') {
+      warnings.push(
+        `[${entry.fileName}] profile / relations はカテゴリ「人物」の記事向けです（現在: ${fm.category}）`,
+      );
+    }
+    if (fm.relations) {
+      const seenTargets = new Set<string>();
+      for (const rel of fm.relations) {
+        const targetId = normalizeEntryId(rel.target);
+        if (targetId === fm.id) {
+          errors.push(`[${entry.fileName}] relations[].target に自分自身（${rel.target}）は指定できません`);
+        }
+        if (seenTargets.has(targetId)) {
+          warnings.push(`[${entry.fileName}] relations[].target "${rel.target}" が重複しています`);
+        }
+        seenTargets.add(targetId);
+      }
+    }
+
     const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
     for (const sw of styleWarnings) {
       warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
@@ -140,6 +161,7 @@ async function main() {
       ...entry.references.links.map((l) => l.target),
       ...entry.frontmatter.synonyms.map((s) => normalizeEntryId(s)),
       ...entry.frontmatter.antonyms.map((a) => normalizeEntryId(a)),
+      ...(entry.frontmatter.relations ?? []).map((r) => normalizeEntryId(r.target)),
     ];
     for (const target of targets) {
       totalLinks++;
