@@ -254,3 +254,4 @@
 {"id":"gn-254","kind":"given_name","text":"ヒカル","reading":"ひかる","gender":"neutral","culture":"ja-modern","tags":["華やか","現代的"],"note":"短編『おめがねにかなう知識チート』の勇者の名","status":"published"}
 {"id":"gn-255","kind":"given_name","text":"ネーメ","reading":"ねーめ","gender":"female","culture":"fantasy-western","tags":["知的","ミステリアス"],"note":"ラナ王立図書館のエルフ司書の名。『わんメモ』に登場","status":"published"}
 {"id":"gn-256","kind":"given_name","text":"ミラ","reading":"みら","gender":"female","culture":"fantasy-western","tags":["華やか","ミステリアス"],"note":"ルーダン魔王国の魔王代理を務める吸血鬼の名。『わんメモ』に登場","status":"published"}
+{"id":"gn-257","kind":"given_name","text":"メッシ","reading":"めっし","gender":"male","culture":"fantasy-western","tags":["庶民的","ミステリアス"],"note":"短編『禁忌スキルは世界を壊す』の主人公の名","status":"published"}
