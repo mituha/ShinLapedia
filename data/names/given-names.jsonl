@@ -288,3 +288,5 @@
 {"id":"gn-288","kind":"given_name","text":"川乃","reading":"かわの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"川を思わせる名（AI生成）","status":"published"}
 {"id":"gn-289","kind":"given_name","text":"海乃","reading":"うみの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"海を思わせる名（AI生成）","status":"published"}
 {"id":"gn-290","kind":"given_name","text":"空乃","reading":"そらの","gender":"female","culture":"ja-modern","tags":["星・空","穏やか"],"note":"空を思わせる名（AI生成）","status":"published"}
+{"id":"gn-291","kind":"given_name","text":"風乃","reading":"かぜの","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"風を思わせる名（AI生成）","status":"published"}
+{"id":"gn-292","kind":"given_name","text":"花乃","reading":"はなの","gender":"female","culture":"ja-modern","tags":["自然","華やか"],"note":"花を思わせる名（AI生成）","status":"published"}
