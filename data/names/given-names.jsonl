@@ -284,3 +284,5 @@
 {"id":"gn-284","kind":"given_name","text":"栗中","reading":"くりなか","gender":"neutral","culture":"ja-modern","tags":["自然","庶民的"],"note":"栗と中を合わせた名（AI生成）","status":"published"}
 {"id":"gn-285","kind":"given_name","text":"栗来","reading":"くりらい","gender":"neutral","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗と来を合わせた名（AI生成）","status":"published"}
 {"id":"gn-286","kind":"given_name","text":"月乃","reading":"つきの","gender":"female","culture":"ja-modern","tags":["星・空","穏やか"],"note":"月を思わせる名（AI生成）","status":"published"}
+{"id":"gn-287","kind":"given_name","text":"森乃","reading":"もりの","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"森を思わせる名（AI生成）","status":"published"}
+{"id":"gn-288","kind":"given_name","text":"川乃","reading":"かわの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"川を思わせる名（AI生成）","status":"published"}
