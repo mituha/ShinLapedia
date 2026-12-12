@@ -17,6 +17,7 @@ export const ENTRY_CATEGORIES = [
   '現象・出来事',
   '概念',
   '書物・媒体',
+  '食べ物・料理',
   'その他',
 ] as const;
 
