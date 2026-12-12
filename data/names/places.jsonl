@@ -120,3 +120,5 @@
 {"id":"pl-120","kind":"place","text":"御神座学園","reading":"みかぐらがくえん","place_type":"facility","culture":"ja-modern","tags":["学園","伝承"],"note":"私立御神座学園高等学校。短編『カクヨムからの挑戦状』の文芸部の学校","status":"published"}
 {"id":"pl-121","kind":"place","text":"インバス村","reading":"いんばすむら","place_type":"region","culture":"fantasy-western","tags":["庶民的","伝承"],"note":"短編『禁忌スキルは世界を壊す』の舞台となる村","status":"published"}
 {"id":"pl-122","kind":"place","text":"冬栗村","reading":"ふゆくりむら","place_type":"region","culture":"ja-modern","tags":["自然","季節"],"note":"冬の栗林に囲まれた村（AI生成）","status":"published"}
+{"id":"pl-123","kind":"place","text":"栗灯台","reading":"くりとうだい","place_type":"facility","culture":"ja-modern","tags":["自然","海辺"],"note":"栗の名を冠した灯台（AI生成）","status":"published"}
+{"id":"pl-124","kind":"place","text":"栗広場","reading":"くりひろば","place_type":"district","culture":"ja-modern","tags":["自然","庶民的"],"note":"栗の木のある広場（AI生成）","status":"published"}
