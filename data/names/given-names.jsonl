@@ -296,3 +296,5 @@
 {"id":"gn-296","kind":"given_name","text":"浜乃","reading":"はまの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"浜を思わせる名（AI生成）","status":"published"}
 {"id":"gn-297","kind":"given_name","text":"岡乃","reading":"おかの","gender":"female","culture":"ja-modern","tags":["自然","穏やか"],"note":"岡を思わせる名（AI生成）","status":"published"}
 {"id":"gn-298","kind":"given_name","text":"谷乃","reading":"たにの","gender":"female","culture":"ja-modern","tags":["自然","山間"],"note":"谷を思わせる名（AI生成）","status":"published"}
+{"id":"gn-299","kind":"given_name","text":"池乃","reading":"いけの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"池を思わせる名（AI生成）","status":"published"}
+{"id":"gn-300","kind":"given_name","text":"沼乃","reading":"ぬまの","gender":"female","culture":"ja-modern","tags":["自然","水辺"],"note":"沼を思わせる名（AI生成）","status":"published"}
