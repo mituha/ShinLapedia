@@ -123,3 +123,5 @@
 {"id":"pl-123","kind":"place","text":"栗灯台","reading":"くりとうだい","place_type":"facility","culture":"ja-modern","tags":["自然","海辺"],"note":"栗の名を冠した灯台（AI生成）","status":"published"}
 {"id":"pl-124","kind":"place","text":"栗広場","reading":"くりひろば","place_type":"district","culture":"ja-modern","tags":["自然","庶民的"],"note":"栗の木のある広場（AI生成）","status":"published"}
 {"id":"pl-125","kind":"place","text":"栗北町","reading":"くりきたまち","place_type":"city","culture":"ja-modern","tags":["自然","山間"],"note":"栗林の北にある町（AI生成）","status":"published"}
+{"id":"pl-126","kind":"place","text":"文芸部室","reading":"ぶんげいぶしつ","place_type":"facility","culture":"ja-modern","tags":["学園","穏やか"],"note":"放課後の文芸部員が集まる部室（AI生成）","status":"published"}
+{"id":"pl-127","kind":"place","text":"古書店街","reading":"こしょてんがい","place_type":"district","culture":"ja-modern","tags":["古風","都会的"],"note":"古書店が並ぶ通り（AI生成）","status":"published"}
