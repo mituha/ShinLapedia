@@ -19,6 +19,8 @@ const SKIP_BODY_SECTIONS = new Set([
   '出典',
   '参考',
   '閲覧者コメント',
+  // フレーバーテキストは通常文体（著者の語尾なし）。2026-12-13 決定、tasks/add-flavor.md
+  'フレーバーテキスト',
   '追記メモ',
 ]);
 const TARGET_BODY_SECTIONS = new Set([
