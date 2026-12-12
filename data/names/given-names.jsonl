@@ -311,3 +311,5 @@
 {"id":"gn-311","kind":"given_name","text":"観測","reading":"かんそく","gender":"neutral","culture":"ja-modern","tags":["知的","星・空"],"note":"魔力を視る観測者を思わせる名（AI生成）","status":"published"}
 {"id":"gn-312","kind":"given_name","text":"豆腐","reading":"とうふ","gender":"neutral","culture":"ja-modern","tags":["穏やか","庶民的"],"note":"白い豆腐を思わせる名（AI生成）","status":"published"}
 {"id":"gn-313","kind":"given_name","text":"納豆","reading":"なっとう","gender":"neutral","culture":"ja-modern","tags":["古風","庶民的"],"note":"糸を引く納豆を思わせる名（AI生成）","status":"published"}
+{"id":"gn-314","kind":"given_name","text":"相関","reading":"そうかん","gender":"neutral","culture":"ja-modern","tags":["知的","現代的"],"note":"人物の関係を思わせる名（AI生成）","status":"published"}
+{"id":"gn-315","kind":"given_name","text":"家系","reading":"かけい","gender":"neutral","culture":"ja-modern","tags":["古風","伝承"],"note":"一族の系譜を思わせる名（AI生成）","status":"published"}
