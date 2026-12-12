@@ -187,3 +187,7 @@
 {"id":"sn-187","kind":"surname","text":"葦屋","reading":"あしや","culture":"ja-modern","tags":["自然","古風"],"note":"葦の屋を思わせる姓。連載作品『妖精部隊(仮)』の葦屋花音の姓","status":"published"}
 {"id":"sn-188","kind":"surname","text":"浦之","reading":"うらの","culture":"ja-modern","tags":["海辺","古風"],"note":"浦の字を冠する姓。連載作品『妖精部隊(仮)』の浦之つかさの姓","status":"published"}
 {"id":"sn-189","kind":"surname","text":"後光","reading":"ごこう","culture":"ja-modern","tags":["伝承","華やか"],"note":"後光を冠する姓。連載作品『妖精部隊(仮)』の後光剛の姓","status":"published"}
+{"id":"sn-190","kind":"surname","text":"十月","reading":"とつき","culture":"ja-modern","tags":["季節","古風"],"note":"十月の異名を冠する姓。連載作品『ミリしらTRPG』の十月晦の姓","status":"published"}
+{"id":"sn-191","kind":"surname","text":"桜桃","reading":"ゆすらうめ","culture":"ja-modern","tags":["花・植物","華やか"],"note":"桜桃（ゆすらうめ）を冠する姓。連載作品『ミリしらTRPG』の桜桃弥生の姓","status":"published"}
+{"id":"sn-192","kind":"surname","text":"綿貫","reading":"わたぬき","culture":"ja-modern","tags":["古風","穏やか"],"note":"綿貫を冠する姓。連載作品『ミリしらTRPG』の綿貫御夜の姓","status":"published"}
+{"id":"sn-193","kind":"surname","text":"落葉","reading":"らくよう","culture":"ja-modern","tags":["季節","自然"],"note":"落葉を冠する姓。連載作品『ミリしらTRPG』の落葉葉月の姓","status":"published"}
