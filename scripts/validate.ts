@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { validateMarkdown as validateNovelaidrawMarkdown } from 'novelaidraw';
 import { normalizeEntryId } from '../schema/entry.js';
 import { normalizeEntryWorlds } from '../schema/world.js';
 import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
@@ -119,6 +120,14 @@ async function main() {
     const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
     for (const sw of styleWarnings) {
       warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
+    }
+
+    // 記事本文中の ```novelaidraw コードブロックの構文検証
+    if (/(?:```|~~~)[ \t]*(?:novelaidraw|novelaid-draw|ndraw)\b/i.test(entry.body)) {
+      const ndDiags = validateNovelaidrawMarkdown(entry.body);
+      for (const d of ndDiags) {
+        errors.push(`[${entry.fileName}:${d.line}] novelaidraw: ${d.message}`);
+      }
     }
   }
 
