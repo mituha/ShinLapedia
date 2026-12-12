@@ -230,3 +230,5 @@
 {"id":"sn-230","kind":"surname","text":"花野","reading":"はなの","culture":"ja-modern","tags":["自然","華やか"],"note":"花の野を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-231","kind":"surname","text":"山野","reading":"やまの","culture":"ja-modern","tags":["自然","山間"],"note":"山の野を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-232","kind":"surname","text":"里野","reading":"さとの","culture":"ja-modern","tags":["自然","穏やか"],"note":"里の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-233","kind":"surname","text":"島野","reading":"しまの","culture":"ja-modern","tags":["自然","水辺"],"note":"島の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-234","kind":"surname","text":"浜野","reading":"はまの","culture":"ja-modern","tags":["自然","水辺"],"note":"浜の野を思わせる姓（AI生成）","status":"published"}
