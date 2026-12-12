@@ -136,3 +136,4 @@
 {"id":"pl-136","kind":"place","text":"神社町","reading":"じんじゃまち","place_type":"city","culture":"ja-modern","tags":["古風","伝承"],"note":"大きな神社のある町（AI生成）","status":"published"}
 {"id":"pl-137","kind":"place","text":"鳥居坂","reading":"とりいざか","place_type":"district","culture":"ja-modern","tags":["古風","華やか"],"note":"鳥居の見える坂道（AI生成）","status":"published"}
 {"id":"pl-138","kind":"place","text":"蒐集家通り","reading":"しゅうしゅうかどおり","place_type":"district","culture":"ja-modern","tags":["知的","伝承"],"note":"蒐集家が集まる通り（AI生成）","status":"published"}
+{"id":"pl-139","kind":"place","text":"豆腐屋通り","reading":"とうふやどおり","place_type":"district","culture":"ja-modern","tags":["庶民的","都会的"],"note":"豆腐屋が並ぶ通り（AI生成）","status":"published"}
