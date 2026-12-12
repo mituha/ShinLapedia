@@ -7,6 +7,7 @@
   "scripts": {
     "validate": "tsx scripts/validate.ts",
     "stats": "tsx scripts/stats.ts",
+    "link-candidates": "tsx scripts/link-candidates.ts",
     "import": "tsx scripts/import.ts",
     "promote": "tsx scripts/promote-draft.ts",
     "report": "tsx scripts/create-report.ts",
