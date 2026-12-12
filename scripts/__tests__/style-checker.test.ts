@@ -89,4 +89,26 @@ describe('scripts/lib/style-checker', () => {
     expect(warnings[0]?.line).toBe(11);
     expect(warnings[1]?.message).toContain('わんね');
   });
+
+  it('「## フレーバーテキスト」節は通常文体のため語尾チェック対象外', () => {
+    const md = [
+      '---',
+      'id: テスト',
+      'author: genja',
+      '---',
+      '',
+      '## 概要',
+      '概要は辞典文体で書く。',
+      '',
+      '## 説明',
+      '正常な文ぱう。',
+      '',
+      '## フレーバーテキスト',
+      '',
+      '> 「角の先が欠けた個体は、生き残った証拠である」――『迷宮生態図鑑』彼津野版',
+      '彼津野では、第三迷宮の最深部に空を泳ぐ鮫が棲むという。',
+    ].join('\n');
+
+    expect(checkEntryStyle(md, 'genja')).toEqual([]);
+  });
 });
