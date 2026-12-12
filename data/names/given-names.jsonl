@@ -240,3 +240,7 @@
 {"id":"gn-240","kind":"given_name","text":"千姫","reading":"ちひめ","gender":"female","culture":"ja-historical","tags":["伝承","凛々しい"],"note":"千の姫を思わせる名。連載作品『妖精部隊(仮)』の八咫千姫の名","status":"published"}
 {"id":"gn-241","kind":"given_name","text":"つかさ","reading":"つかさ","gender":"neutral","culture":"ja-modern","tags":["古風","穏やか"],"note":"司を思わせる名。連載作品『妖精部隊(仮)』の浦之つかさの名","status":"published"}
 {"id":"gn-242","kind":"given_name","text":"剛","reading":"たけし","gender":"male","culture":"ja-modern","tags":["凛々しい","庶民的"],"note":"剛の一文字名。連載作品『妖精部隊(仮)』の後光剛の名","status":"published"}
+{"id":"gn-243","kind":"given_name","text":"晦","reading":"かい","gender":"male","culture":"ja-modern","tags":["星・空","ミステリアス"],"note":"晦（つごもり）を思わせる一文字名。連載作品『ミリしらTRPG』の十月晦の名","status":"published"}
+{"id":"gn-244","kind":"given_name","text":"弥生","reading":"やよい","gender":"female","culture":"ja-modern","tags":["季節","華やか"],"note":"三月の異名を思わせる名。連載作品『ミリしらTRPG』の桜桃弥生の名","status":"published"}
+{"id":"gn-245","kind":"given_name","text":"佩刀","reading":"はかせ","gender":"male","culture":"ja-modern","tags":["知的","古風"],"note":"佩刀と書いてはかせと読む名。連載作品『ミリしらTRPG』の立秋佩刀の名","status":"published"}
+{"id":"gn-246","kind":"given_name","text":"御夜","reading":"みよ","gender":"female","culture":"ja-modern","tags":["星・空","穏やか"],"note":"御夜を冠する名。連載作品『ミリしらTRPG』の綿貫御夜の名","status":"published"}
