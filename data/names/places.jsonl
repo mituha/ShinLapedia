@@ -151,3 +151,4 @@
 {"id":"pl-158","kind":"place","text":"潮野町","reading":"しおのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"潮の満ち引きが見える町（AI生成）","status":"published"}
 {"id":"pl-159","kind":"place","text":"港野町","reading":"みなとのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"港のある町（AI生成）","status":"published"}
 {"id":"pl-160","kind":"place","text":"帆野町","reading":"ほのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"帆船の見える町（AI生成）","status":"published"}
+{"id":"pl-161","kind":"place","text":"渡野町","reading":"わたのまち","place_type":"city","culture":"ja-modern","tags":["自然","水辺"],"note":"渡し場のある町（AI生成）","status":"published"}
