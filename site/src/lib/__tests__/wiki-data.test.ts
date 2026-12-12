@@ -6,6 +6,7 @@ const dummyWiki = {
   subtitle: '',
   description: 'テスト用 Wiki',
   author: { name: '水城みつは', description: '' },
+  editors: [],
   base_path: '/ShinLapedia/',
 };
 
