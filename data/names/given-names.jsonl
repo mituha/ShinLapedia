@@ -295,3 +295,7 @@
 {"id":"gn-295","kind":"given_name","text":"食堂","reading":"しょくどう","gender":"neutral","culture":"ja-modern","tags":["庶民的","穏やか"],"note":"食堂の賑わいを思わせる名（AI生成）","status":"published"}
 {"id":"gn-296","kind":"given_name","text":"給食","reading":"きゅうしょく","gender":"neutral","culture":"ja-modern","tags":["学園","季節"],"note":"給食の時間を思わせる名（AI生成）","status":"published"}
 {"id":"gn-297","kind":"given_name","text":"古地図","reading":"こちず","gender":"neutral","culture":"ja-modern","tags":["古風","知的"],"note":"古地図を読み解く姿を思わせる名（AI生成）","status":"published"}
+{"id":"gn-298","kind":"given_name","text":"電車","reading":"でんしゃ","gender":"neutral","culture":"ja-modern","tags":["都会的","現代的"],"note":"電車の旅を思わせる名（AI生成）","status":"published"}
+{"id":"gn-299","kind":"given_name","text":"自転","reading":"じてん","gender":"neutral","culture":"ja-modern","tags":["学園","穏やか"],"note":"自転車の坂道を思わせる名（AI生成）","status":"published"}
+{"id":"gn-300","kind":"given_name","text":"飛行","reading":"ひこう","gender":"neutral","culture":"ja-modern","tags":["星・空","凛々しい"],"note":"飛行機の窓を思わせる名（AI生成）","status":"published"}
+{"id":"gn-301","kind":"given_name","text":"空港","reading":"くうこう","gender":"neutral","culture":"ja-modern","tags":["都会的","星・空"],"note":"空港の見送りを思わせる名（AI生成）","status":"published"}

@@ -129,3 +129,5 @@
 {"id":"pl-129","kind":"place","text":"屋上庭園","reading":"おくじょうていえん","place_type":"facility","culture":"ja-modern","tags":["自然","都会的"],"note":"建物の屋上にある庭園（AI生成）","status":"published"}
 {"id":"pl-130","kind":"place","text":"弁当通り","reading":"べんとうどおり","place_type":"district","culture":"ja-modern","tags":["庶民的","都会的"],"note":"弁当屋が並ぶ通り（AI生成）","status":"published"}
 {"id":"pl-131","kind":"place","text":"食堂街","reading":"しょくどうがい","place_type":"district","culture":"ja-modern","tags":["庶民的","都会的"],"note":"食堂が集まる一角（AI生成）","status":"published"}
+{"id":"pl-132","kind":"place","text":"電車通り","reading":"でんしゃどおり","place_type":"district","culture":"ja-modern","tags":["都会的","現代的"],"note":"電車が走る大通り（AI生成）","status":"published"}
+{"id":"pl-133","kind":"place","text":"空港町","reading":"くうこうまち","place_type":"city","culture":"ja-modern","tags":["都会的","星・空"],"note":"空港のある町（AI生成）","status":"published"}
