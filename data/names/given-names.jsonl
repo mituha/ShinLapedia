@@ -231,3 +231,5 @@
 {"id":"gn-231","kind":"given_name","text":"秋都","reading":"あきと","gender":"male","culture":"ja-modern","tags":["季節","都会的"],"note":"秋と都を合わせた名。連載作品『ダンマスゲームの闇バイト』の主人公・遊佐秋都の名","status":"published"}
 {"id":"gn-232","kind":"given_name","text":"琉唯","reading":"るい","gender":"male","culture":"ja-modern","tags":["ミステリアス","凛々しい"],"note":"琉と唯を合わせた名。連載作品『ダンマスゲームの闇バイト』の黒瀬琉唯の名","status":"published"}
 {"id":"gn-233","kind":"given_name","text":"メルリン","reading":"めるりん","gender":"female","culture":"fantasy-western","tags":["魔法・幻想","ミステリアス"],"note":"魔法使いを思わせる名。連載作品『ダンマスゲームの闇バイト』のスキル人格メルリンの名","status":"published"}
+{"id":"gn-234","kind":"given_name","text":"瑠那","reading":"るな","gender":"female","culture":"ja-modern","tags":["星・空","華やか"],"note":"瑠璃と那を合わせた名。連載作品『ダンマスゲームの闇バイト』の月観瑠那の名","status":"published"}
+{"id":"gn-235","kind":"given_name","text":"伽羅","reading":"きゃら","gender":"neutral","culture":"ja-modern","tags":["古風","ミステリアス"],"note":"伽羅香を思わせる名。連載作品『ダンマスゲームの闇バイト』の西戸伽羅の名","status":"published"}
