@@ -58,6 +58,21 @@ describe('scripts/lib/duplicate-checker', () => {
     expect(warnings.some((w) => w.includes('synonym "迷宮核"'))).toBe(true);
   });
 
+  it('synonyms への自己参照と自分の reading の混入を警告する', () => {
+    const entries: LoadedEntry[] = [
+      makeEntry({
+        id: '魔素',
+        reading: 'エーテル',
+        synonyms: ['魔素', 'えーてる', '魔力'],
+      }),
+    ];
+
+    const warnings = checkEntryDuplicates(entries);
+    expect(warnings).toHaveLength(2);
+    expect(warnings.some((w) => w.includes('synonym "魔素" が自分自身'))).toBe(true);
+    expect(warnings.some((w) => w.includes('synonym "えーてる" が自分の reading'))).toBe(true);
+  });
+
   it('名前データの同種別内 text 重複と reading + kind 重複を警告する', () => {
     const records: NameRecord[] = [
       {
