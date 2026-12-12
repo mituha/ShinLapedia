@@ -222,3 +222,5 @@
 {"id":"sn-222","kind":"surname","text":"栗昔","reading":"くりむかし","culture":"ja-modern","tags":["自然","穏やか"],"note":"栗と昔を合わせた姓（AI生成）","status":"published"}
 {"id":"sn-223","kind":"surname","text":"月野","reading":"つきの","culture":"ja-modern","tags":["星・空","穏やか"],"note":"月の野を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-224","kind":"surname","text":"雪野","reading":"ゆきの","culture":"ja-modern","tags":["自然","季節"],"note":"雪の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-225","kind":"surname","text":"森野","reading":"もりの","culture":"ja-modern","tags":["自然","穏やか"],"note":"森の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-226","kind":"surname","text":"川野","reading":"かわの","culture":"ja-modern","tags":["自然","水辺"],"note":"川の野を思わせる姓（AI生成）","status":"published"}
