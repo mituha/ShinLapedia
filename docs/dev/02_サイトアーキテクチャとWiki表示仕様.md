@@ -127,6 +127,27 @@ flowchart LR
   SVG --> JS["BaseLayout.astro<br/>(軽量ズーム・パン・拡大)"]
 ```
 
+### 7.2 トップページ「今日の項目・ランダム記事」仕様
+
+トップページ（`site/src/pages/index.astro`）のヒーロー直下に **「今日の項目」** セクションを配置し、読者の回遊および作者による設定の深掘り・加筆のきっかけを提供する。
+
+- **日替わり安定選定（JST × Rendezvous Hashing）**:
+  - 選定キーは JST 日付（`YYYY-MM-DD`、UTC+9 固定で環境タイムゾーン非依存）とする。
+  - 単純な `hash(date) % entries.length` ではなく、各記事ごとに `FNV-1a 32bit("${dateKey}:${scopeKey}:${id}")` のスコアを算出して最大値を選ぶ **Rendezvous Hashing（最高ランダム重み法）** を採用する。これにより、同日中に新規記事が追加されても当日の「今日の項目」がほぼ変動せず、記事配列の並び順にも依存しない。
+  - `scopeKey` / `category` オプションにより、将来の「今日の人物」「今日のモンスター」等カテゴリ別日替わりへそのまま再利用できる純粋モジュール（[site/src/lib/daily-entry.ts](../../site/src/lib/daily-entry.ts)）として分離する。
+- **対象記事のフィルタリング**:
+  - `status === 'published'` の公開記事全体を対象とする（`draft` は除外）。
+  - 概要抜粋（2〜3 文・最大約 180 文字）が 20 文字未満の極端に短い記事は除外する（対象が 0 件になる場合のみ全公開記事へフォールバック）。
+- **軽量な専用静的 JSON とクライアント側引き直し**:
+  - ビルド時に `site/dist/data/daily-entries.json`（[site/src/pages/data/daily-entries.json.ts](../../site/src/pages/data/daily-entries.json.ts)）を出力する。本文全文を含む `search-index.json` とは分離し、表示に必要な最小フィールド（`id`・`lemma`・`reading`・`category`・`worlds`・`synonyms`・`excerpt`・`relatedLinks`・`backlinks`・`backlinkCount`・`commentCount`・`hints`）のみを格納する。
+  - ビルド側ビルダー（[site/src/lib/daily-entry-builder.ts](../../site/src/lib/daily-entry-builder.ts)）とブラウザ側純粋ロジック（`daily-entry.ts`）を分離し、クライアントバンドルへ Node 依存モジュールが混入しないようにする。
+  - 初回描画はビルド日（JST）の選定結果を SSR で出力し、JS 無効環境でもそのまま閲覧可能とする。クライアント側（[site/src/components/DailyFeaturedEntry.tsx](../../site/src/components/DailyFeaturedEntry.tsx)）はマウント時に現在 JST 日付とビルド日を比較し、日付が変わっていれば `/data/daily-entries.json` を遅延取得して当日の項目へ自動更新する。
+  - **「別の項目を見る」** ボタン押下時は現在表示中の `id` を除外してランダムに引き直し、同じカード形式で切り替える。引き直し中は **「今日の項目に戻る」** ボタンを表示する。
+- **表示要素と深掘り導線**:
+  - 見出し語（記事リンク）・読み・カテゴリバッジ・世界観バッジ（世界観記事リンク付き）・類義語（ある場合）・概要冒頭 2〜3 文。
+  - **深掘り導線**: 関連項目（公開記事への内部リンク上位 5 件）、被リンク（「この項目を参照している記事」上位 5 件＋総件数）、閲覧者コメント件数（1 件以上時）。
+  - **控えめな加筆ヒント**: 作者の深掘り用として、人物記事の `profile` 未整備や（作品・世界観以外の）閲覧者コメント未付与を、カード最下部に極小ミュート表記の 1 行メモとして控えめに表示する。
+
 ---
 
 ## 8. ローカル開発・動作確認手順
