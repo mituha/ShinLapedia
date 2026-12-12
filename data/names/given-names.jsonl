@@ -303,3 +303,7 @@
 {"id":"gn-303","kind":"given_name","text":"草原","reading":"そうげん","gender":"neutral","culture":"ja-modern","tags":["自然","穏やか"],"note":"草原の風を思わせる名（AI生成）","status":"published"}
 {"id":"gn-304","kind":"given_name","text":"雪原","reading":"せつげん","gender":"neutral","culture":"ja-modern","tags":["自然","季節"],"note":"雪原の静けさを思わせる名（AI生成）","status":"published"}
 {"id":"gn-305","kind":"given_name","text":"砂漠","reading":"さばく","gender":"neutral","culture":"ja-modern","tags":["自然","ミステリアス"],"note":"砂漠の旅を思わせる名（AI生成）","status":"published"}
+{"id":"gn-306","kind":"given_name","text":"神社","reading":"じんじゃ","gender":"neutral","culture":"ja-modern","tags":["古風","伝承"],"note":"神社の祭りを思わせる名（AI生成）","status":"published"}
+{"id":"gn-307","kind":"given_name","text":"鳥居","reading":"とりい","gender":"neutral","culture":"ja-modern","tags":["古風","華やか"],"note":"鳥居をくぐる姿を思わせる名（AI生成）","status":"published"}
+{"id":"gn-308","kind":"given_name","text":"参道","reading":"さんどう","gender":"neutral","culture":"ja-modern","tags":["古風","穏やか"],"note":"参道を歩く姿を思わせる名（AI生成）","status":"published"}
+{"id":"gn-309","kind":"given_name","text":"祭壇","reading":"さいだん","gender":"neutral","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"祭壇の儀式を思わせる名（AI生成）","status":"published"}
