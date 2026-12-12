@@ -13,6 +13,7 @@ export const WORLD_IDS = [
   'unmemory-world-online',
   'millishira-trpg',
   'hello-world',
+  'bungeibu',
   'common',
   'unknown',
 ] as const;
@@ -30,6 +31,7 @@ export const WORLD_LABELS: Record<WorldId, string> = {
   'unmemory-world-online': 'アンメモ',
   'millishira-trpg': 'ミリしらTRPG',
   'hello-world': 'ハローワールド',
+  bungeibu: '文芸部',
   common: '共通',
   unknown: '未分類',
 };
