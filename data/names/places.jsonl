@@ -140,3 +140,4 @@
 {"id":"pl-140","kind":"place","text":"相関通り","reading":"そうかんどおり","place_type":"district","culture":"ja-modern","tags":["知的","都会的"],"note":"情報屋が集まる通り（AI生成）","status":"published"}
 {"id":"pl-141","kind":"place","text":"事件坂","reading":"じけんざか","place_type":"district","culture":"ja-modern","tags":["ミステリアス","都会的"],"note":"事件の起きる坂道（AI生成）","status":"published"}
 {"id":"pl-142","kind":"place","text":"治癒の泉","reading":"ちゆのいずみ","place_type":"facility","culture":"ja-modern","tags":["自然","伝承"],"note":"傷を癒すとされる泉（AI生成）","status":"published"}
+{"id":"pl-143","kind":"place","text":"勇者の丘","reading":"ゆうしゃのおか","place_type":"facility","culture":"ja-modern","tags":["自然","伝承"],"note":"勇者の伝説が残る丘（AI生成）","status":"published"}
