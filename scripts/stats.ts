@@ -48,7 +48,7 @@ async function main() {
     console.log(`  - ${cat}: ${count} 件`);
   }
 
-  console.log('\n[世界観別]');
+  console.log('\n[世界観別]（※複数世界観を持つ記事は各世界観に計上）');
   for (const [world, count] of Object.entries(json.entries.byWorld)) {
     console.log(`  - ${world}: ${count} 件`);
   }

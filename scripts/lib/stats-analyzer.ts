@@ -1,5 +1,6 @@
 import type { CommenterRecord } from '../../schema/commenter.js';
 import { getEntrySources, isAiSource, normalizeEntryId } from '../../schema/entry.js';
+import { normalizeEntryWorlds } from '../../schema/world.js';
 import {
   NAME_CULTURE_LABELS,
   NAME_GENDER_LABELS,
@@ -160,8 +161,14 @@ export function analyzeWorkspaceStats(
     existingLemmas.add(normalizeEntryId(fm.lemma));
 
     categoryCounts.set(fm.category, (categoryCounts.get(fm.category) ?? 0) + 1);
-    const worldKey = fm.world ?? '(未指定)';
-    worldCounts.set(worldKey, (worldCounts.get(worldKey) ?? 0) + 1);
+    const entryWorlds = normalizeEntryWorlds(fm.world);
+    if (entryWorlds.length === 0) {
+      worldCounts.set('(未指定)', (worldCounts.get('(未指定)') ?? 0) + 1);
+    } else {
+      for (const wKey of entryWorlds) {
+        worldCounts.set(wKey, (worldCounts.get(wKey) ?? 0) + 1);
+      }
+    }
 
     const entrySources = getEntrySources(fm);
     if (entrySources.length === 0) {
@@ -360,10 +367,13 @@ export function analyzeWorkspaceStats(
       e.frontmatter.category !== '世界観'
     ) {
       entriesWithoutComments.push(e.frontmatter.id);
-      const wKey = e.frontmatter.world ?? '(未指定)';
-      const list = withoutByWorldMap.get(wKey) ?? [];
-      list.push(e.frontmatter.id);
-      withoutByWorldMap.set(wKey, list);
+      const entryWorlds = normalizeEntryWorlds(e.frontmatter.world);
+      const wKeys = entryWorlds.length > 0 ? entryWorlds : ['(未指定)'];
+      for (const wKey of wKeys) {
+        const list = withoutByWorldMap.get(wKey) ?? [];
+        list.push(e.frontmatter.id);
+        withoutByWorldMap.set(wKey, list);
+      }
     }
   }
   entriesWithoutComments.sort((a, b) => a.localeCompare(b, 'ja'));

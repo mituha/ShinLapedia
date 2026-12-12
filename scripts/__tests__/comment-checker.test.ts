@@ -97,7 +97,30 @@ describe('scripts/lib/comment-checker', () => {
       {
         fileName: 'ダンジョン.md',
         entryId: 'ダンジョン',
-        entryWorld: 'dungeon-pedia',
+        entryWorlds: ['dungeon-pedia'],
+        commenterName: '猫乃わん太',
+        commenterWorld: 'nekono-wanta',
+      },
+    ]);
+  });
+
+  it('複数 world を持つ記事はいずれかに一致すれば同世界観、どれにも一致しなければ他世界観情報として扱う', () => {
+    const entries = [
+      makeEntry(
+        '迷宮管理者',
+        `## 閲覧者コメント\n* なるほど -- 情報屋 アッシュ\n* わん！ -- VTuber 猫乃わん太`,
+        ['dungeon-pedia', 'danmas-game'],
+      ),
+    ];
+
+    const res = checkReaderCommentsAgainstRoster(entries, ROSTER);
+    expect(res.unregisteredSigners).toEqual([]);
+    // アッシュ(dungeon-pedia)は一致なので除外、猫乃わん太(nekono-wanta)のみ他世界観情報
+    expect(res.crossWorldComments).toEqual([
+      {
+        fileName: '迷宮管理者.md',
+        entryId: '迷宮管理者',
+        entryWorlds: ['dungeon-pedia', 'danmas-game'],
         commenterName: '猫乃わん太',
         commenterWorld: 'nekono-wanta',
       },

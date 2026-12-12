@@ -1,5 +1,5 @@
 import type { CommenterRecord } from '../../schema/commenter.js';
-import { isSpecificWorld, type WorldId } from '../../schema/world.js';
+import { isSpecificWorld, normalizeEntryWorlds, type WorldId } from '../../schema/world.js';
 import type { LoadedEntry } from './content-loader.js';
 
 export interface UnregisteredSignerIssue {
@@ -11,7 +11,7 @@ export interface UnregisteredSignerIssue {
 export interface CrossWorldCommentInfo {
   fileName: string;
   entryId: string;
-  entryWorld: WorldId;
+  entryWorlds: WorldId[];
   commenterName: string;
   commenterWorld: WorldId;
 }
@@ -110,17 +110,19 @@ export function checkReaderCommentsAgainstRoster(
         continue;
       }
 
-      const entryWorld = entry.frontmatter.world;
+      const entrySpecificWorlds = normalizeEntryWorlds(entry.frontmatter.world).filter(
+        isSpecificWorld,
+      );
       const commenterWorld = matched.record.world;
       if (
-        isSpecificWorld(entryWorld) &&
+        entrySpecificWorlds.length > 0 &&
         isSpecificWorld(commenterWorld) &&
-        entryWorld !== commenterWorld
+        !entrySpecificWorlds.includes(commenterWorld)
       ) {
         crossWorldComments.push({
           fileName: entry.fileName,
           entryId: entry.frontmatter.id,
-          entryWorld,
+          entryWorlds: entrySpecificWorlds,
           commenterName: matched.record.name,
           commenterWorld,
         });

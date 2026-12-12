@@ -44,6 +44,31 @@ export const worldIdSchema = z.enum(WORLD_IDS, {
 });
 
 /**
+ * 記事用 world 配列スキーマ（1 件以上・重複なし）
+ */
+export const entryWorldArraySchema = z
+  .array(worldIdSchema)
+  .min(1, 'world を配列で指定する場合は 1 件以上必要です')
+  .refine((arr) => new Set(arr).size === arr.length, {
+    message: 'world 配列に重複した世界観 ID を指定することはできません',
+  });
+
+/**
+ * 記事 frontmatter 用 world スキーマ（単一文字列または配列）
+ */
+export const entryWorldSchema = z.union([worldIdSchema, entryWorldArraySchema]);
+
+export type EntryWorld = z.infer<typeof entryWorldSchema>;
+
+/**
+ * 記事の world（未指定・単一文字列・配列）を常に WorldId[] へ正規化する
+ */
+export function normalizeEntryWorlds(world: EntryWorld | undefined): WorldId[] {
+  if (!world) return [];
+  return Array.isArray(world) ? world : [world];
+}
+
+/**
  * 固有世界観（common / unknown 以外）かどうかを判定する
  */
 export function isSpecificWorld(world: WorldId | undefined): world is Exclude<WorldId, 'common' | 'unknown'> {

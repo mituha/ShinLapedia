@@ -124,6 +124,61 @@ describe('schema/entry', () => {
       }),
     ).toThrow();
   });
+
+  it('world は単一統制値または重複のない統制値配列を受け付け、空配列・重複・不正値を拒否する', () => {
+    const single = entryFrontmatterSchema.parse({
+      id: '迷宮',
+      lemma: '迷宮',
+      category: '世界観',
+      status: 'published',
+      world: 'dungeon-pedia',
+      updated_at: '2026-12-12',
+    });
+    expect(single.world).toBe('dungeon-pedia');
+
+    const multi = entryFrontmatterSchema.parse({
+      id: '迷宮管理者',
+      lemma: '迷宮管理者',
+      category: '概念',
+      status: 'published',
+      world: ['dungeon-pedia', 'danmas-game'],
+      updated_at: '2026-12-12',
+    });
+    expect(multi.world).toEqual(['dungeon-pedia', 'danmas-game']);
+
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: '空配列',
+        lemma: '空配列',
+        category: '概念',
+        status: 'published',
+        world: [],
+        updated_at: '2026-12-12',
+      }),
+    ).toThrow();
+
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: '重複配列',
+        lemma: '重複配列',
+        category: '概念',
+        status: 'published',
+        world: ['dungeon-pedia', 'dungeon-pedia'],
+        updated_at: '2026-12-12',
+      }),
+    ).toThrow();
+
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: '不正ID',
+        lemma: '不正ID',
+        category: '概念',
+        status: 'published',
+        world: ['dungeon-pedia', 'no-such-world'],
+        updated_at: '2026-12-12',
+      }),
+    ).toThrow();
+  });
 });
 
 describe('schema/wiki', () => {

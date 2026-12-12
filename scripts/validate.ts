@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeEntryId } from '../schema/entry.js';
+import { normalizeEntryWorlds } from '../schema/world.js';
 import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
 import { loadAndValidateCommenters } from './lib/commenter-loader.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
@@ -75,8 +76,23 @@ async function main() {
       warnings.push(`[${entry.fileName}] reading（読み）が未設定です`);
     }
 
-    if (!entry.frontmatter.world) {
+    const entryWorlds = normalizeEntryWorlds(entry.frontmatter.world);
+    if (entryWorlds.length === 0) {
       missingWorldFiles.push(entry.fileName);
+    } else {
+      if (
+        entryWorlds.length > 1 &&
+        entryWorlds.some((w) => w === 'common' || w === 'unknown')
+      ) {
+        warnings.push(
+          `[${entry.fileName}] world に common / unknown と他の世界観が併記されています（${entryWorlds.join(', ')}）`,
+        );
+      }
+      if (entry.frontmatter.category === '世界観' && entryWorlds.length > 1) {
+        warnings.push(
+          `[${entry.fileName}] カテゴリ「世界観」の記事は world を単一指定にしてください（現在: ${entryWorlds.join(', ')}）`,
+        );
+      }
     }
 
     const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
@@ -179,7 +195,7 @@ async function main() {
   }
   for (const cw of commentCheck.crossWorldComments) {
     infos.push(
-      `[${cw.fileName}] 他世界観からのコメント: ${cw.commenterName} (${cw.commenterWorld}) → 記事 (${cw.entryWorld})`,
+      `[${cw.fileName}] 他世界観からのコメント: ${cw.commenterName} (${cw.commenterWorld}) → 記事 (${cw.entryWorlds.join(', ')})`,
     );
   }
 

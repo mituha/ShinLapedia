@@ -131,9 +131,10 @@ describe('scripts/lib/stats-analyzer', () => {
     expect(analyzed.json.nameWikiLinks.readingLinkCandidates[0]?.matchedEntries[0]?.id).toBe('真神');
   });
 
-  it('world 別の記事数・コメント未付与記事内訳・閲覧者数を集計できる', () => {
+  it('world 別の記事数・コメント未付与記事内訳・閲覧者数を集計できる（複数 world は各 world へ計上）', () => {
     const entries: LoadedEntry[] = [
       makeEntry({ id: '迷宮', world: 'dungeon-pedia' }),
+      makeEntry({ id: '迷宮管理者', world: ['dungeon-pedia', 'danmas-game'] }),
       makeEntry({ id: 'ダンジョン辞典', category: '世界観', world: 'dungeon-pedia' }),
       makeEntry({ id: '汎用概念', world: 'common' }),
       makeEntry({ id: '未分類項目' }),
@@ -167,15 +168,17 @@ describe('scripts/lib/stats-analyzer', () => {
 
     const analyzed = analyzeWorkspaceStats(entries, [], 26, null, commenters);
     expect(analyzed.json.entries.byWorld).toEqual({
-      'dungeon-pedia': 2,
+      'dungeon-pedia': 3,
       '(未指定)': 1,
       common: 1,
+      'danmas-game': 1,
     });
-    // 世界観カテゴリ記事は未付与キューから除外される
+    // 世界観カテゴリ記事は未付与キューから除外され、複数 world 記事は各 world へ計上される
     expect(analyzed.json.comments.entriesWithoutCommentsByWorld).toEqual({
+      'dungeon-pedia': ['迷宮', '迷宮管理者'],
       '(未指定)': ['未分類項目'],
       common: ['汎用概念'],
-      'dungeon-pedia': ['迷宮'],
+      'danmas-game': ['迷宮管理者'],
     });
     expect(analyzed.json.comments.commentersByWorld).toEqual({
       common: 1,

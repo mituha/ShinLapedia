@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { worldIdSchema } from './world.js';
+import { entryWorldSchema } from './world.js';
 
 /**
  * 統制カテゴリ一覧（仕様 §4・詳細仕様書 §4.2）
@@ -141,7 +141,7 @@ export const entryFrontmatterSchema = z.object({
       }),
     })
     .optional(),
-  world: worldIdSchema.optional(),
+  world: entryWorldSchema.optional(),
   source: entrySourceSchema.optional(),
   sources: z.array(entrySourceSchema).optional().default([]),
   updated_at: dateStringSchema,
