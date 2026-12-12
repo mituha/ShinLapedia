@@ -118,3 +118,4 @@
 {"id":"pl-118","kind":"place","text":"白樺","reading":"しらかば","place_type":"district","culture":"ja-modern","tags":["自然","静寂"],"note":"白樺並木の続く高原の住宅地や保養地を想起させる地区名","status":"published"}
 {"id":"pl-119","kind":"place","text":"月読峠","reading":"つくよみとうげ","place_type":"nature","culture":"ja-modern","tags":["星・空","ミステリアス"],"note":"巨大蛇の化石と古地図で話題の峠。『猫乃わん太の事件簿～渇いた月に遠吠えを～』の舞台","status":"published"}
 {"id":"pl-120","kind":"place","text":"御神座学園","reading":"みかぐらがくえん","place_type":"facility","culture":"ja-modern","tags":["学園","伝承"],"note":"私立御神座学園高等学校。短編『カクヨムからの挑戦状』の文芸部の学校","status":"published"}
+{"id":"pl-121","kind":"place","text":"インバス村","reading":"いんばすむら","place_type":"region","culture":"fantasy-western","tags":["庶民的","伝承"],"note":"短編『禁忌スキルは世界を壊す』の舞台となる村","status":"published"}
