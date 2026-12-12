@@ -255,3 +255,6 @@
 {"id":"gn-255","kind":"given_name","text":"ネーメ","reading":"ねーめ","gender":"female","culture":"fantasy-western","tags":["知的","ミステリアス"],"note":"ラナ王立図書館のエルフ司書の名。『わんメモ』に登場","status":"published"}
 {"id":"gn-256","kind":"given_name","text":"ミラ","reading":"みら","gender":"female","culture":"fantasy-western","tags":["華やか","ミステリアス"],"note":"ルーダン魔王国の魔王代理を務める吸血鬼の名。『わんメモ』に登場","status":"published"}
 {"id":"gn-257","kind":"given_name","text":"メッシ","reading":"めっし","gender":"male","culture":"fantasy-western","tags":["庶民的","ミステリアス"],"note":"短編『禁忌スキルは世界を壊す』の主人公の名","status":"published"}
+{"id":"gn-258","kind":"given_name","text":"千紗","reading":"ちさ","gender":"female","culture":"ja-modern","tags":["穏やか","現代的"],"note":"千と紗を合わせた名。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
+{"id":"gn-259","kind":"given_name","text":"美凛","reading":"みりん","gender":"female","culture":"ja-modern","tags":["華やか","凛々しい"],"note":"美と凛を合わせた名。連載作品『ダンマスゲームの闇バイト』に登場","status":"published"}
+{"id":"gn-260","kind":"given_name","text":"愛未","reading":"あいみ","gender":"female","culture":"ja-modern","tags":["穏やか","現代的"],"note":"愛と未を合わせた名。連載作品『妖精部隊(仮)』に登場","status":"published"}
