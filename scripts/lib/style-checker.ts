@@ -7,6 +7,9 @@ export interface StyleWarning {
 }
 
 const SKIP_BODY_SECTIONS = new Set([
+  // 概要は辞典文体（常体・定義形、著者の語尾なし）。2026-12-12 決定で新規・修正分から適用し、
+  // 既存記事の一括変換はしないため、概要内の「ぱう」「わん」有無は警告対象にしない
+  '概要',
   '例文',
   // 人物記事のセリフ抜粋は原文ママのため語尾チェック対象外（解説は著者文体で書く運用）
   'セリフ・口癖',
@@ -19,7 +22,6 @@ const SKIP_BODY_SECTIONS = new Set([
   '追記メモ',
 ]);
 const TARGET_BODY_SECTIONS = new Set([
-  '概要',
   '説明',
   '意味',
   '解説',
@@ -131,7 +133,13 @@ export function checkEntryStyle(rawMarkdown: string, author?: EntryAuthor): Styl
         });
       }
     } else if (author === 'nekono-wanta') {
-      if (!/わん[ねよか]?$/.test(core)) {
+      if (/わん[よね]$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message: '猫乃わん太文体の不自然な接続（わんよ／わんね）が検出されました（「〜わん。」の形に寄せてください）',
+          text: trimmed,
+        });
+      } else if (!/わん[ねよか]?$/.test(core)) {
         warnings.push({
           line: lineNum,
           message: 'author: nekono-wanta の本文行が「わん」語尾で終わっていません',

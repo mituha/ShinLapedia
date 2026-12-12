@@ -25,7 +25,7 @@ describe('scripts/lib/style-checker', () => {
     expect(warnings[0]?.message).toContain('例文');
   });
 
-  it('author: genja の本文（概要・説明）で「ぱう」語尾でない行や二重語尾を警告し、見出し・箇条書き・引用・リンク行は除外する', () => {
+  it('author: genja の本文（説明）で「ぱう」語尾でない行や二重語尾を警告し、見出し・箇条書き・引用・リンク行は除外する', () => {
     const md = [
       '---',
       'id: テスト',
@@ -33,11 +33,12 @@ describe('scripts/lib/style-checker', () => {
       '---',
       '',
       '## 概要',
+      '概要は辞典文体で書く。語尾は付けない。',
+      '',
+      '## 説明',
       '正常な文ぱう。',
       '語尾が抜けている文です。',
       '二重になっている文だぱう。',
-      '',
-      '## 説明',
       '- 箇条書きは除外される',
       '> 引用も除外される',
       '[[関連用語]]',
@@ -46,8 +47,8 @@ describe('scripts/lib/style-checker', () => {
 
     const warnings = checkEntryStyle(md, 'genja');
     expect(warnings).toHaveLength(2);
-    expect(warnings[0]?.line).toBe(8);
-    expect(warnings[1]?.line).toBe(9);
+    expect(warnings[0]?.line).toBe(11);
+    expect(warnings[1]?.line).toBe(12);
     expect(warnings[1]?.message).toContain('二重語尾');
   });
 
@@ -75,12 +76,17 @@ describe('scripts/lib/style-checker', () => {
       '---',
       '',
       '## 概要',
+      '概要は辞典文体で書く。',
+      '',
+      '## 解説',
       'これは正常だわん！',
       '語尾がない行です。',
+      '不自然な接続だわんね。',
     ].join('\n');
 
     const warnings = checkEntryStyle(md, 'nekono-wanta');
-    expect(warnings).toHaveLength(1);
-    expect(warnings[0]?.line).toBe(8);
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]?.line).toBe(11);
+    expect(warnings[1]?.message).toContain('わんね');
   });
 });
