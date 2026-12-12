@@ -224,3 +224,7 @@
 {"id":"sn-224","kind":"surname","text":"文芸","reading":"ぶんげい","culture":"ja-modern","tags":["知的","学園"],"note":"文芸部を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-225","kind":"surname","text":"古書","reading":"こしょ","culture":"ja-modern","tags":["古風","知的"],"note":"古書店を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-226","kind":"surname","text":"探偵","reading":"たんてい","culture":"ja-modern","tags":["ミステリアス","都会的"],"note":"事件を追う探偵を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-227","kind":"surname","text":"放課","reading":"ほうか","culture":"ja-modern","tags":["学園","穏やか"],"note":"放課後を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-228","kind":"surname","text":"屋上","reading":"おくじょう","culture":"ja-modern","tags":["学園","都会的"],"note":"屋上の空を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-229","kind":"surname","text":"制服","reading":"せいふく","culture":"ja-modern","tags":["学園","現代的"],"note":"学園の制服を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-230","kind":"surname","text":"校庭","reading":"こうてい","culture":"ja-modern","tags":["学園","庶民的"],"note":"夕日の校庭を思わせる姓（AI生成）","status":"published"}

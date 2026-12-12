@@ -287,3 +287,7 @@
 {"id":"gn-287","kind":"given_name","text":"図書","reading":"としょ","gender":"neutral","culture":"ja-modern","tags":["知的","学園"],"note":"図書室を思わせる名（AI生成）","status":"published"}
 {"id":"gn-288","kind":"given_name","text":"事件","reading":"じけん","gender":"neutral","culture":"ja-modern","tags":["ミステリアス","現代的"],"note":"事件簿を思わせる名（AI生成）","status":"published"}
 {"id":"gn-289","kind":"given_name","text":"部活","reading":"ぶかつ","gender":"neutral","culture":"ja-modern","tags":["学園","庶民的"],"note":"放課後の部活動を思わせる名（AI生成）","status":"published"}
+{"id":"gn-290","kind":"given_name","text":"文化","reading":"ぶんか","gender":"neutral","culture":"ja-modern","tags":["知的","学園"],"note":"文化祭を思わせる名（AI生成）","status":"published"}
+{"id":"gn-291","kind":"given_name","text":"体育","reading":"たいいく","gender":"neutral","culture":"ja-modern","tags":["凛々しい","学園"],"note":"体育祭を思わせる名（AI生成）","status":"published"}
+{"id":"gn-292","kind":"given_name","text":"卒業","reading":"そつぎょう","gender":"neutral","culture":"ja-modern","tags":["季節","学園"],"note":"卒業式の別れを思わせる名（AI生成）","status":"published"}
+{"id":"gn-293","kind":"given_name","text":"入学","reading":"にゅうがく","gender":"neutral","culture":"ja-modern","tags":["季節","学園"],"note":"入学式の始まりを思わせる名（AI生成）","status":"published"}
