@@ -245,3 +245,7 @@
 {"id":"gn-245","kind":"given_name","text":"佩刀","reading":"はかせ","gender":"male","culture":"ja-modern","tags":["知的","古風"],"note":"佩刀と書いてはかせと読む名。連載作品『ミリしらTRPG』の立秋佩刀の名","status":"published"}
 {"id":"gn-246","kind":"given_name","text":"御夜","reading":"みよ","gender":"female","culture":"ja-modern","tags":["星・空","穏やか"],"note":"御夜を冠する名。連載作品『ミリしらTRPG』の綿貫御夜の名","status":"published"}
 {"id":"gn-247","kind":"given_name","text":"朔良","reading":"さくら","gender":"female","culture":"ja-modern","tags":["花・植物","華やか"],"note":"朔と良を合わせた名。連載作品『ミリしらTRPG』の霜月朔良の名。同音の桜とは漢字が異なる","status":"published"}
+{"id":"gn-248","kind":"given_name","text":"ジャック","reading":"じゃっく","gender":"male","culture":"fantasy-western","tags":["庶民的","現代的"],"note":"短編『とあるエージェント試験の試験官』の主人公のコードネーム","status":"published"}
+{"id":"gn-249","kind":"given_name","text":"キング","reading":"きんぐ","gender":"male","culture":"fantasy-western","tags":["王族・貴族","凛々しい"],"note":"短編『とあるエージェント試験の試験官』の武闘派エージェントのコードネーム","status":"published"}
+{"id":"gn-250","kind":"given_name","text":"クイーン","reading":"くいーん","gender":"female","culture":"fantasy-western","tags":["王族・貴族","華やか"],"note":"短編『とあるエージェント試験の試験官』の変装が得意なエージェントのコードネーム","status":"published"}
+{"id":"gn-251","kind":"given_name","text":"エース","reading":"えーす","gender":"male","culture":"fantasy-western","tags":["知的","現代的"],"note":"短編『とあるエージェント試験の試験官』の頭の切れるエージェントのコードネーム","status":"published"}
