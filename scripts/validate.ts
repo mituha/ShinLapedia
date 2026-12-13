@@ -8,6 +8,7 @@ import { loadAndValidateCommenters } from './lib/commenter-loader.js';
 import { loadAllEntries, loadWikiConfig } from './lib/content-loader.js';
 import { checkEntryDuplicates, checkNameDuplicates } from './lib/duplicate-checker.js';
 import { loadAndValidateNameData } from './lib/name-loader.js';
+import { checkEntrySectionOrder } from './lib/section-order-checker.js';
 import { checkEntryStyle } from './lib/style-checker.js';
 
 async function fileExists(filePath: string): Promise<boolean> {
@@ -115,6 +116,10 @@ async function main() {
         }
         seenTargets.add(targetId);
       }
+    }
+
+    for (const ow of checkEntrySectionOrder(entry.raw)) {
+      warnings.push(`[${entry.fileName}:${ow.line}] ${ow.message} -> ${ow.text}`);
     }
 
     const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
