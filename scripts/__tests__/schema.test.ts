@@ -1,13 +1,52 @@
 import { describe, expect, it } from 'vitest';
 import {
   entryFrontmatterSchema,
+  getEntryAuthor,
   getEntrySources,
+  getEntryUpdatedAt,
   isAiSource,
   normalizeEntryId,
 } from '../../schema/entry.js';
 import { wikiConfigSchema } from '../../schema/wiki.js';
 
 describe('schema/entry', () => {
+  it('generated {by, at} のみでパースでき、generated 優先で読み取る', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: 'テスト',
+      lemma: 'テスト',
+      category: '概念',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-13T11:20:00+09:00' },
+    });
+    expect(getEntryAuthor(parsed)).toBe('genja');
+    expect(getEntryUpdatedAt(parsed)).toBe('2026-12-13T11:20:00+09:00');
+  });
+
+  it('generated と旧書式が両方ある場合は generated を優先する', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: 'テスト',
+      lemma: 'テスト',
+      category: '概念',
+      status: 'published',
+      author: 'nekono-wanta',
+      updated_at: '2026-12-09',
+      generated: { by: 'genja', at: '2026-12-13T11:20:00+09:00' },
+    });
+    expect(getEntryAuthor(parsed)).toBe('genja');
+    expect(getEntryUpdatedAt(parsed)).toBe('2026-12-13T11:20:00+09:00');
+  });
+
+  it('generated.at も updated_at も無い場合は拒否する', () => {
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: 'テスト',
+        lemma: 'テスト',
+        category: '概念',
+        status: 'published',
+      }),
+    ).toThrow();
+  });
+
   it('日本語 ID・取り込み出典の正常な frontmatter をパースできる', () => {
     const parsed = entryFrontmatterSchema.parse({
       id: 'ダンジョンコア',

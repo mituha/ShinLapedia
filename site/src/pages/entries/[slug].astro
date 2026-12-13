@@ -1,7 +1,9 @@
 ---
 import {
   ENTRY_AUTHOR_LABELS,
+  getEntryAuthor,
   getEntrySources,
+  getEntryUpdatedDate,
   isAiSource,
   normalizeEntryId,
 } from '../../../../schema/entry.js';
@@ -99,7 +101,8 @@ const bodyHtml = bodyWithAnchors.replace(
 const allSources = fm ? getEntrySources(fm) : [];
 const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
-const authorLabel = fm?.author ? ENTRY_AUTHOR_LABELS[fm.author] : null;
+const entryAuthor = fm ? getEntryAuthor(fm) : undefined;
+const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : null;
 const worldItems = fm
   ? normalizeEntryWorlds(fm.world).map((wId) => ({
       id: wId,
@@ -185,7 +188,7 @@ if (fm?.category === '世界観') {
             <span class="world-badge">世界観: {w.label}</span>
           ),
         )}
-        {authorLabel && fm.author !== 'genja' && (
+        {authorLabel && entryAuthor !== 'genja' && (
           <span class="category-badge">著: {authorLabel}</span>
         )}
         {fm.tags.map((tag) => (
@@ -193,9 +196,9 @@ if (fm?.category === '世界観') {
         ))}
       </div>
 
-      {(aiSource || fm.author === 'genja') && (
+      {(aiSource || entryAuthor === 'genja') && (
         <div class="ai-badge" role="note">
-          {fm.author === 'genja' ? (
+          {entryAuthor === 'genja' ? (
             <>
               <strong>著: {authorLabel}（AI 生成記事）</strong>
               {aiSource && (
@@ -415,7 +418,7 @@ if (fm?.category === '世界観') {
         )}
         {entry.resolvedWorks.length === 0 && !aiSource && <span>出典: 編纂者記述</span>}
       </div>
-      <div>最終更新: {fm.updated_at}</div>
+      <div>最終更新: {getEntryUpdatedDate(fm)}</div>
     </aside>
   </article>
 

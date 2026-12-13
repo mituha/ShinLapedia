@@ -77,4 +77,16 @@ describe('site/src/lib/wiki-index', () => {
     const recent = getRecentEntries(entries, 1);
     expect(recent.map((e) => e.frontmatter.id)).toEqual(['ダンジョンコア']);
   });
+
+  it('最近の更新は generated.at の日時順（同日でも時刻順）になる', () => {
+    const entries = [
+      makeWikiEntry({ id: '朝', lemma: '朝', updated_at: '2026-12-13' }),
+      makeWikiEntry({
+        id: '昼',
+        lemma: '昼',
+        generated: { by: 'genja', at: '2026-12-13T11:20:00+09:00' },
+      }),
+    ];
+    expect(getRecentEntries(entries, 2).map((e) => e.frontmatter.id)).toEqual(['昼', '朝']);
+  });
 });

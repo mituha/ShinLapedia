@@ -13,6 +13,7 @@ import {
   tagUrl,
 } from '../lib/paths.js';
 import { loadWikiData } from '../lib/wiki-data.js';
+import { getEntryUpdatedDate } from '../../../schema/entry.js';
 import {
   getRecentEntries,
   groupEntriesByCategory,
@@ -143,7 +144,7 @@ const initialDailyItem = pickDailyEntry(dailyItems, buildDateKey);
             {entry.frontmatter.lemma}
           </a>
           <span class="aside-recent-meta">
-            {entry.frontmatter.updated_at} · {entry.frontmatter.category}
+            {getEntryUpdatedDate(entry.frontmatter)} · {entry.frontmatter.category}
           </span>
         </li>
       ))}

@@ -1,4 +1,4 @@
-import { ENTRY_CATEGORIES, type EntryCategory } from '../../../schema/entry.js';
+import { ENTRY_CATEGORIES, getEntryUpdatedAt, type EntryCategory } from '../../../schema/entry.js';
 import type { WikiEntry } from './wiki-data.js';
 
 export const GOJUON_ROWS = [
@@ -127,7 +127,7 @@ export function groupEntriesByTag(entries: WikiEntry[]): TagGroup[] {
 export function getRecentEntries(entries: WikiEntry[], limit = 10): WikiEntry[] {
   return [...entries]
     .sort((a, b) => {
-      const dateCmp = b.frontmatter.updated_at.localeCompare(a.frontmatter.updated_at);
+      const dateCmp = getEntryUpdatedAt(b.frontmatter).localeCompare(getEntryUpdatedAt(a.frontmatter));
       if (dateCmp !== 0) return dateCmp;
       const keyA = a.frontmatter.reading || a.frontmatter.lemma;
       const keyB = b.frontmatter.reading || b.frontmatter.lemma;

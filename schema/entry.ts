@@ -99,6 +99,19 @@ export type EntrySource = z.infer<typeof entrySourceSchema>;
 /**
  * YAML パーサが Date オブジェクトとして読み込んだ日付も YYYY-MM-DD へ正規化する
  */
+/** OKF 寄りの生成情報（generated.by / generated.at）。日時はオフセット付き ISO 8601 */
+export const entryGeneratedSchema = z.object({
+  by: z.enum(ENTRY_AUTHORS, {
+    errorMap: () => ({
+      message: `generated.by は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
+    }),
+  }),
+  at: z.preprocess(
+    (value) => (value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : value),
+    z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})$/, 'generated.at はオフセット付き ISO 8601 日時で指定してください'),
+  ),
+});
+
 const dateStringSchema = z.preprocess(
   (value) => {
     if (value instanceof Date && !Number.isNaN(value.getTime())) {
@@ -151,7 +164,12 @@ export const entryFrontmatterSchema = z.object({
   relations: z.array(personRelationSchema).optional(),
   source: entrySourceSchema.optional(),
   sources: z.array(entrySourceSchema).optional().default([]),
-  updated_at: dateStringSchema,
+  /** OKF 寄りの生成情報。今後の新規・更新は generated で記載する */
+  generated: entryGeneratedSchema.optional(),
+  /** 旧書式（互換読み取り用）。generated.at が無い場合に使う */
+  updated_at: dateStringSchema.optional(),
+}).refine((v) => Boolean(v.generated?.at || v.updated_at), {
+  message: 'generated.at か updated_at のいずれかが必要です',
 });
 
 export type EntryFrontmatter = z.infer<typeof entryFrontmatterSchema>;
@@ -179,4 +197,25 @@ export function getEntrySources(
     list.push(...frontmatter.sources);
   }
   return list;
+}
+
+/** 著者を取得する（generated.by 優先、旧 author フォールバック） */
+export function getEntryAuthor(
+  frontmatter: Pick<EntryFrontmatter, 'generated' | 'author'>,
+): EntryAuthor | undefined {
+  return frontmatter.generated?.by ?? frontmatter.author;
+}
+
+/** 更新日時文字列を取得する（generated.at 優先、旧 updated_at フォールバック） */
+export function getEntryUpdatedAt(
+  frontmatter: Pick<EntryFrontmatter, 'generated' | 'updated_at'>,
+): string {
+  return frontmatter.generated?.at ?? frontmatter.updated_at ?? '';
+}
+
+/** 更新日時の表示用文字列（日時の場合は日付部分のみ） */
+export function getEntryUpdatedDate(
+  frontmatter: Pick<EntryFrontmatter, 'generated' | 'updated_at'>,
+): string {
+  return getEntryUpdatedAt(frontmatter).slice(0, 10);
 }
