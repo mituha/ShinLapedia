@@ -158,3 +158,5 @@
 {"id":"pl-165","kind":"place","text":"窓野町","reading":"まどのまち","place_type":"city","culture":"ja-modern","tags":["古風","穏やか"],"note":"窓の多い家並みの町（AI生成）","status":"published"}
 {"id":"pl-166","kind":"place","text":"梁野町","reading":"はりのまち","place_type":"city","culture":"ja-modern","tags":["古風","穏やか"],"note":"古い家並みの町（AI生成）","status":"published"}
 {"id":"pl-167","kind":"place","text":"屋野町","reading":"やのまち","place_type":"city","culture":"ja-modern","tags":["古風","穏やか"],"note":"古い家並みの町（AI生成）","status":"published"}
+{"id":"pl-168","kind":"place","text":"夢ノ宮","reading":"ゆめのみや","place_type":"city","culture":"ja-modern","tags":["ミステリアス","静寂"],"note":"夢ノ宮市など連載作品『ダンマスゲームの闇バイト』に登場する地名","status":"published"}
+{"id":"pl-169","kind":"place","text":"神在","reading":"かみあり","place_type":"city","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"神在市など連載作品『ダンマスゲームの闇バイト』『妖精部隊(仮)』に登場する地名","status":"published"}
