@@ -35,8 +35,8 @@
   - **複数指定のルール**: 同じ見出し語が複数世界観で使われる場合は記事を分割せず、`world: [dungeon-pedia, danmas-game]` のように配列指定する（`common` / `unknown` と他世界観の併記は警告対象のため避ける）。
 - **`tags`**: URL セグメントとして安全な日本語タグ（カクヨム記法ルビや禁止文字を含めない）
 - **`status`**: 方式 B の定期自動運用では機械検証通過を前提に **`published`**（試行実行・開発者確認を待ちたい保留項目のみ **`draft`**）
-- **`author`**: 執筆する著者・エージェントを示す任意フィールド（統制値: `genja` / `nekono-wanta` / `developer`）。げんじゃ（Muse）が執筆する場合は **`author: genja`** を必ず設定する
-- **`updated_at`**: `YYYY-MM-DD` 形式
+- **`generated`**: OKF 寄りの生成情報。今後の新規・更新ファイルは `generated: { by: <著者>, at: <オフセット付き ISO 8601 日時> }` で記載する（例: `at: "2026-12-13T11:20:00+09:00"`）。`by` の統制値は `genja` / `nekono-wanta` / `developer`。げんじゃ（Muse）が執筆する場合は **`by: genja`** を必ず設定する
+- **`author` / `updated_at`**: 旧書式。読み取り側は `generated` 優先で、未記載の場合は旧書式も確認する互換読み取り。新規・更新時に旧書式だけを書かず、`generated` へ移行する（既存全件の一括書き換えはしない）
 
 ### Frontmatter テンプレート（AI 新規生成時）
 
@@ -53,13 +53,14 @@ synonyms:
   - 能力値
 antonyms: []
 status: published
-author: genja
+generated:
+  by: genja
+  at: "2026-12-13T11:20:00+09:00"
 world: dungeon-pedia
 source:
   generator: muse
   model: gemini-2.5-pro
   prompt_version: v1
-updated_at: "2026-12-10"
 ---
 ```
 

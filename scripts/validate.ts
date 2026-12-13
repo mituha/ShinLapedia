@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { validateMarkdown as validateNovelaidrawMarkdown } from 'novelaidraw';
-import { normalizeEntryId } from '../schema/entry.js';
+import { getEntryAuthor, normalizeEntryId } from '../schema/entry.js';
 import { normalizeEntryWorlds } from '../schema/world.js';
 import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
 import { loadAndValidateCommenters } from './lib/commenter-loader.js';
@@ -122,7 +122,7 @@ async function main() {
       warnings.push(`[${entry.fileName}:${ow.line}] ${ow.message} -> ${ow.text}`);
     }
 
-    const styleWarnings = checkEntryStyle(entry.raw, entry.frontmatter.author);
+    const styleWarnings = checkEntryStyle(entry.raw, getEntryAuthor(entry.frontmatter));
     for (const sw of styleWarnings) {
       warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
     }
