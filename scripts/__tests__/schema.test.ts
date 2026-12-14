@@ -10,17 +10,16 @@ import {
 import { wikiConfigSchema } from '../../schema/wiki.js';
 
 describe('schema/entry', () => {
-  it('統制外タグを拒否する', () => {
-    expect(() =>
-      entryFrontmatterSchema.parse({
-        id: 'テスト',
-        lemma: 'テスト',
-        category: '概念',
-        tags: ['薬・回復'],
-        status: 'published',
-        generated: { by: 'genja', at: '2026-12-14T20:00:00+09:00' },
-      }),
-    ).toThrow();
+  it('推奨タグ以外のタグ（所属組織名等）も許容する', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: 'テスト',
+      lemma: 'テスト',
+      category: '人物',
+      tags: ['人名', '夢ノ宮探索者育成高校'],
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-14T20:00:00+09:00' },
+    });
+    expect(parsed.tags).toEqual(['人名', '夢ノ宮探索者育成高校']);
   });
 
   it('generated {by, at} のみでパースでき、generated 優先で読み取る', () => {

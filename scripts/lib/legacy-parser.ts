@@ -1,6 +1,7 @@
 import matter from 'gray-matter';
 import YAML from 'yaml';
 import {
+  ENTRY_TAG_ALIASES,
   ENTRY_TAGS,
   entryFrontmatterSchema,
   normalizeEntryId,
@@ -195,7 +196,8 @@ export function parseLegacyMarkdown(raw: string, options: LegacyParseOptions): P
       [...existingTags, ...trailingTags]
         .map((t) => normalizeEntryId(stripKakuyomuRuby(t)))
         .filter((t) => t.length > 0 && !ADMIN_TAGS.has(t.toLowerCase()))
-        // 統制タグ以外は取り込まない（2026-12-14 タグ整理）
+        // 表記ゆれを推奨タグへ寄せ、推奨タグ以外は取り込まない（レガシー取り込み時のみ）
+        .map((t) => ENTRY_TAG_ALIASES[t] ?? t)
         .filter((t) => (ENTRY_TAGS as readonly string[]).includes(t)),
     ),
   );
