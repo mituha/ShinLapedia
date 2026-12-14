@@ -330,3 +330,5 @@
 {"id":"gn-330","kind":"given_name","text":"棟乃","reading":"むねの","gender":"female","culture":"ja-modern","tags":["古風","穏やか"],"note":"棟を思わせる名（AI生成）","status":"published"}
 {"id":"gn-331","kind":"given_name","text":"京","reading":"きょう","gender":"male","culture":"ja-modern","tags":["現代的","学園"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する主人公の悪友の名","status":"published"}
 {"id":"gn-332","kind":"given_name","text":"雪代","reading":"ゆきしろ","gender":"female","culture":"ja-modern","tags":["季節","静寂"],"note":"雪の白さを思わせる名（AI生成）","status":"published"}
+{"id":"gn-333","kind":"given_name","text":"東","reading":"あずま","gender":"male","culture":"ja-modern","tags":["学園","現代的"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』の主人公・品束東の名","status":"published"}
+{"id":"gn-334","kind":"given_name","text":"雪月","reading":"ゆづき","gender":"female","culture":"ja-modern","tags":["季節","星・空"],"note":"雪と月を思わせる名（AI生成）","status":"published"}
