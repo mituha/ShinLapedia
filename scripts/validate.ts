@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { validateMarkdown as validateNovelaidrawMarkdown } from 'novelaidraw';
-import { getEntryAuthor, normalizeEntryId } from '../schema/entry.js';
+import { ENTRY_TAG_ALIASES, getEntryAuthor, normalizeEntryId } from '../schema/entry.js';
 import { normalizeEntryWorlds } from '../schema/world.js';
 import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
 import { loadAndValidateCommenters } from './lib/commenter-loader.js';
@@ -76,6 +76,16 @@ async function main() {
 
     if (!reading) {
       warnings.push(`[${entry.fileName}] reading（読み）が未設定です`);
+    }
+
+    // タグ表記ゆれの提案（統制外タグ自体は許容し、既知のゆれのみ警告）
+    for (const tag of entry.frontmatter.tags ?? []) {
+      const canonical = ENTRY_TAG_ALIASES[tag];
+      if (canonical) {
+        warnings.push(
+          `[${entry.fileName}] タグ「${tag}」は表記ゆれの可能性があります。「${canonical}」への置き換えを検討してください`,
+        );
+      }
     }
 
     const entryWorlds = normalizeEntryWorlds(entry.frontmatter.world);
