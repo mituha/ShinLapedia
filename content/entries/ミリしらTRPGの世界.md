@@ -5,7 +5,7 @@ reading: みりしらてぃーあーるぴーじーのせかい
 category: 世界観
 tags:
   - 世界観
-  - TRPG
+  - ゲーム
 synonyms: []
 antonyms: []
 status: published

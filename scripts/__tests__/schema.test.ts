@@ -10,6 +10,19 @@ import {
 import { wikiConfigSchema } from '../../schema/wiki.js';
 
 describe('schema/entry', () => {
+  it('統制外タグを拒否する', () => {
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: 'テスト',
+        lemma: 'テスト',
+        category: '概念',
+        tags: ['薬・回復'],
+        status: 'published',
+        generated: { by: 'genja', at: '2026-12-14T20:00:00+09:00' },
+      }),
+    ).toThrow();
+  });
+
   it('generated {by, at} のみでパースでき、generated 優先で読み取る', () => {
     const parsed = entryFrontmatterSchema.parse({
       id: 'テスト',
@@ -53,7 +66,7 @@ describe('schema/entry', () => {
       lemma: 'ダンジョンコア',
       reading: 'だんじょんこあ',
       category: '概念',
-      tags: ['ダンジョン', '中核'],
+      tags: ['ダンジョン'],
       synonyms: ['迷宮核'],
       antonyms: [],
       status: 'published',

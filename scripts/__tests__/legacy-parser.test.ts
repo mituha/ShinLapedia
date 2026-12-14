@@ -29,7 +29,7 @@ describe('scripts/lib/legacy-parser', () => {
     expect(parsed.frontmatter.reading).toBe('アイテム');
     expect(parsed.frontmatter.category).toBe('道具・アイテム');
     expect(parsed.frontmatter.synonyms).toEqual(['道具', '消費アイテム', '彼津高']);
-    expect(parsed.frontmatter.tags).toEqual(['ダンジョンアイテム', '探索', 'ポーション']);
+    expect(parsed.frontmatter.tags).toEqual(['探索']);
     expect(parsed.body).not.toContain('#ダンジョンアイテム');
 
     const serialized = formatEntryMarkdown(parsed.frontmatter, parsed.body);
@@ -58,7 +58,7 @@ tags:
 
     expect(parsed.frontmatter.id).toBe('アレン・クレスト');
     expect(parsed.frontmatter.category).toBe('人物');
-    expect(parsed.frontmatter.tags).toEqual(['主人公', '魔道具師']);
+    expect(parsed.frontmatter.tags).toEqual([]);
     expect(parsed.frontmatter.status).toBe('published');
   });
 

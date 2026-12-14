@@ -10,7 +10,7 @@ describe('promoteEntryMarkdown', () => {
       'reading: すてーたす',
       'category: 概念',
       'tags:',
-      '  - 迷宮',
+      '  - ダンジョン',
       'status: draft',
       'updated_at: "2026-12-09"',
       '---',
