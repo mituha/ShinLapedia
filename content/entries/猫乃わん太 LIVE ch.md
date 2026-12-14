@@ -4,9 +4,7 @@ lemma: 猫乃わん太 LIVE ch
 reading: ねこのわんた らいぶ ちゃんねる
 category: 作品
 tags:
-  - VTuber
   - 配信
-  - 雑談
 synonyms: []
 antonyms: []
 status: published

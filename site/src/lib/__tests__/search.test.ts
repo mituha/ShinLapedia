@@ -56,7 +56,7 @@ describe('site/src/lib/search', () => {
           lemma: 'ダンジョンコア',
           reading: 'だんじょんこあ',
           category: '概念',
-          tags: ['中核'],
+          tags: ['ダンジョン'],
         },
         '# ダンジョンコア\n\n## 意味\n迷宮の中心に位置する球体。',
       ),

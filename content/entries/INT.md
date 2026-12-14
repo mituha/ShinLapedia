@@ -4,7 +4,7 @@ lemma: INT
 reading: いんと
 category: 概念
 tags:
-  - 能力
+  - スキル
   - ステータス
 synonyms: []
 antonyms: []
