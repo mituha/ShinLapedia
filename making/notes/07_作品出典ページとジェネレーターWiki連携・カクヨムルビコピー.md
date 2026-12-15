@@ -34,7 +34,7 @@
 
 ### ポイント2：自作品限定ルールの明文化と全ページ免責注意書き
 
-- [GEMINI.md](../../GEMINI.md) に §6 を新設し、直接参照元を開発者自身の `Novel_*` リポジトリおよびカクヨム公開作品（`https://kakuyomu.jp/users/mituha/works`）に厳格限定。
+- [GEMINI.md](../../GEMINI.md) に §6 を新設し、直接参照元を開発者自身の `Novel_*` リポジトリおよび[カクヨム公開作品](https://kakuyomu.jp/users/mituha/works)に厳格限定。
 - [site/src/layouts/BaseLayout.astro](../../site/src/layouts/BaseLayout.astro) のフッター上部へ、全ページ共通の注意書き（ネタバレ・嘘バレ・ネタ・AI 誤情報）を配置しました。
 
 ### ポイント3：名前ジェネレーターの「カクヨム記法ルビコピー」と「Wiki 一致リンク」

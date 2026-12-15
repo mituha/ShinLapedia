@@ -79,7 +79,7 @@ flowchart LR
 
 Phase 3 の完了により、ShinLapedia の **Wiki メイン機能（静的生成・ルビ/傍点・2 テーマ切替・被リンク・五十音/カテゴリ/タグ索引・日本語全文検索）** がひと通り揃いました（`site` `v0.6.0`）。
 
-次のフェーズでは、先行作成済みの人名・地名データ（280 件 JSONL）と `design-memo.md` を統合する **Phase 4（名前ジェネレーター React アイランド）**、または **Phase 5（GitHub Actions 検証 CI・GitHub Pages 自動公開）** へ進んでいく予定です。
+次回は、名前ジェネレーター（Phase 4）より先に **Phase 5（GitHub Actions 検証 CI・GitHub Pages 自動公開）** を先行整備し、Wiki 本体を自動デプロイできる公開基盤を固めていきます。
 
 * [詳細仕様書：03_Wiki索引・検索仕様](../../docs/dev/03_Wiki索引・検索仕様.md)
 * [利用者マニュアル：01_サイト利用ガイド](../../docs/manual/01_サイト利用ガイド.md)

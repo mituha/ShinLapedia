@@ -69,7 +69,7 @@ flowchart LR
 
 Phase 5 により、GitHub Actions による検証 CI と GitHub Pages（`https://mituha.github.io/ShinLapedia/`）への自動公開基盤が整いました。
 
-次回は、先行作成済みの人名・地名データ（280 件）を統合する **Phase 4（名前ジェネレーター React アイランド）**、あるいは未作成リンク優先キューから記事を育てていく **Phase 6（AI タスク運用基盤）** へ進んでいきます。
+次回は **Phase 4（人名・地名データ基盤と名前ジェネレーター React アイランド）** に進み、和風現代の種データ 280 件と対話的な命名ツールを実装していきます。
 
 * [詳細仕様書：05_ビルド・CI・GitHubPages公開仕様](../../docs/dev/05_ビルド・CI・GitHubPages公開仕様.md)
 * [開発計画書：00_開発計画書](../../docs/dev/00_開発計画書.md)
