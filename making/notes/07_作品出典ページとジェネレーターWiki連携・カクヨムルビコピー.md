@@ -34,7 +34,7 @@
 
 ### ポイント2：自作品限定ルールの明文化と全ページ免責注意書き
 
-- [GEMINI.md](../../GEMINI.md) に §6 を新設し、直接参照元を開発者自身の `Novel_*` リポジトリおよび[カクヨム公開作品](https://kakuyomu.jp/users/mituha/works)に厳格限定。
+- [GEMINI.md](../../GEMINI.md) に §6 を新設し、直接参照元を開発者自身の小説リポジトリ（Private）および[カクヨム公開作品](https://kakuyomu.jp/users/mituha/works)に厳格限定。
 - [site/src/layouts/BaseLayout.astro](../../site/src/layouts/BaseLayout.astro) のフッター上部へ、全ページ共通の注意書き（ネタバレ・嘘バレ・ネタ・AI 誤情報）を配置しました。
 
 ### ポイント3：名前ジェネレーターの「カクヨム記法ルビコピー」と「Wiki 一致リンク」
@@ -49,7 +49,7 @@
 - **データ検証・型チェック・全テスト**: `npm run validate`（48 記事・280 名前データ）、`tsc --noEmit`、`astro check`（0 errors）、全 10 ファイル **31/31 テスト全パス**
 - **静的ビルド＆プライバシー・スモーク検証**:
   - `astro build` で **全 134 ページ** を 2.83 秒で生成
-  - `ダンジョンコア` の HTML に作品ページリンク・カクヨムリンクが出力され、Private リポジトリ名（`Novel-DungeonPedia`）や内部パス（`00_ダンジョン辞典`）が一切含まれないことを確認（`coreSourceOK=True`）
+  - `ダンジョンコア` の HTML に作品ページリンク・カクヨムリンクが出力され、Private リポジトリ名や内部フォルダパスが一切含まれないことを確認（`coreSourceOK=True`）
   - 作品ページ 2 件の被リンク集約（`worksBacklinksOK=True`）および注意書き表示（`noticeOK=True`）を確認
 
 ---
