@@ -337,3 +337,6 @@
 {"id":"gn-337","kind":"given_name","text":"春華","reading":"はるか","gender":"female","culture":"ja-modern","tags":["学園","花・植物"],"note":"アンメモ世界観の登場人物・狩宮春華の名","status":"published"}
 {"id":"gn-338","kind":"given_name","text":"兎兎","reading":"とと","gender":"female","culture":"ja-modern","tags":["魔法・幻想","華やか"],"note":"アンメモ世界観の登場人物・三月兎兎の名","status":"published"}
 {"id":"gn-339","kind":"given_name","text":"みんと","reading":"みんと","gender":"female","culture":"ja-modern","tags":["学園","穏やか"],"note":"アンメモ世界観の登場人物・山音みんとの名","status":"published"}
+{"id":"gn-340","kind":"given_name","text":"ベルナール","reading":"べるなーる","gender":"male","culture":"fantasy-western","tags":["王族・貴族","穏やか"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する犬妖精の老執事の名","status":"published"}
+{"id":"gn-341","kind":"given_name","text":"ルディ","reading":"るでぃ","gender":"male","culture":"fantasy-western","tags":["知的","魔法・幻想"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する情報クランの双子の兄の名","status":"published"}
+{"id":"gn-342","kind":"given_name","text":"イルダ","reading":"いるだ","gender":"female","culture":"fantasy-western","tags":["ミステリアス","魔法・幻想"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する情報クランの双子の妹の名","status":"published"}
