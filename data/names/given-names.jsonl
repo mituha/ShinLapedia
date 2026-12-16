@@ -340,3 +340,5 @@
 {"id":"gn-340","kind":"given_name","text":"ベルナール","reading":"べるなーる","gender":"male","culture":"fantasy-western","tags":["王族・貴族","穏やか"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する犬妖精の老執事の名","status":"published"}
 {"id":"gn-341","kind":"given_name","text":"ルディ","reading":"るでぃ","gender":"male","culture":"fantasy-western","tags":["知的","魔法・幻想"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する情報クランの双子の兄の名","status":"published"}
 {"id":"gn-342","kind":"given_name","text":"イルダ","reading":"いるだ","gender":"female","culture":"fantasy-western","tags":["ミステリアス","魔法・幻想"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する情報クランの双子の妹の名","status":"published"}
+{"id":"gn-343","kind":"given_name","text":"ラナ","reading":"らな","gender":"female","culture":"fantasy-western","tags":["魔法・幻想","王族・貴族"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する王都ラナ・ラナ王国の名に由来する響き","status":"published"}
+{"id":"gn-344","kind":"given_name","text":"渚","reading":"なぎさ","gender":"female","culture":"ja-modern","tags":["海辺","穏やか"],"note":"波打ち際の静かな情景を思わせる名（AI生成）","status":"published"}

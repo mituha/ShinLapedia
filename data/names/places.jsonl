@@ -162,3 +162,5 @@
 {"id":"pl-169","kind":"place","text":"神在","reading":"かみあり","place_type":"city","culture":"ja-modern","tags":["伝承","ミステリアス"],"note":"神在市など連載作品『ダンマスゲームの闇バイト』『妖精部隊(仮)』に登場する地名","status":"published"}
 {"id":"pl-170","kind":"place","text":"王都ラナ","reading":"おうとらな","place_type":"city","culture":"ja-modern","tags":["魔法・幻想","辺境・迷宮"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場するアンメモの王都","status":"published"}
 {"id":"pl-171","kind":"place","text":"星凪町","reading":"ほしなぎまち","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星空と静かな海辺を思わせる町名（AI生成）","status":"published"}
+{"id":"pl-172","kind":"place","text":"ラナ王国","reading":"らなおうこく","place_type":"region","culture":"fantasy-western","tags":["魔法・幻想","王族・貴族"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する、約千年前に建国された王国","status":"published"}
+{"id":"pl-173","kind":"place","text":"夕凪町","reading":"ゆうなぎまち","place_type":"district","culture":"ja-modern","tags":["海辺","静寂"],"note":"夕方の凪に包まれる港町を思わせる町名（AI生成）","status":"published"}
