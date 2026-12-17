@@ -164,3 +164,5 @@
 {"id":"pl-171","kind":"place","text":"星凪町","reading":"ほしなぎまち","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星空と静かな海辺を思わせる町名（AI生成）","status":"published"}
 {"id":"pl-172","kind":"place","text":"ラナ王国","reading":"らなおうこく","place_type":"region","culture":"fantasy-western","tags":["魔法・幻想","王族・貴族"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する、約千年前に建国された王国","status":"published"}
 {"id":"pl-173","kind":"place","text":"夕凪町","reading":"ゆうなぎまち","place_type":"district","culture":"ja-modern","tags":["海辺","静寂"],"note":"夕方の凪に包まれる港町を思わせる町名（AI生成）","status":"published"}
+{"id":"pl-174","kind":"place","text":"ルーダン魔王国","reading":"るーだんまおうこく","place_type":"region","culture":"fantasy-western","tags":["魔法・幻想","伝承"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する、西の島国として伝わる魔族の国","status":"published"}
+{"id":"pl-175","kind":"place","text":"星降町","reading":"ほしふりまち","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星が降る夜空を思わせる町名（AI生成）","status":"published"}
