@@ -344,3 +344,5 @@
 {"id":"gn-344","kind":"given_name","text":"渚","reading":"なぎさ","gender":"female","culture":"ja-modern","tags":["海辺","穏やか"],"note":"波打ち際の静かな情景を思わせる名（AI生成）","status":"published"}
 {"id":"gn-345","kind":"given_name","text":"シルバ","reading":"しるば","gender":"neutral","culture":"fantasy-western","tags":["ミステリアス","魔法・幻想"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する情報クラン『ジャバウォック』のクランマスター、帽子屋シルバの名","status":"published"}
 {"id":"gn-346","kind":"given_name","text":"凪咲","reading":"なぎさき","gender":"female","culture":"ja-modern","tags":["海辺","穏やか"],"note":"凪の海辺に花が咲く情景を思わせる名（AI生成）","status":"published"}
+{"id":"gn-347","kind":"given_name","text":"リオネル","reading":"りおねる","gender":"male","culture":"fantasy-western","tags":["知的","魔法・幻想"],"note":"若い技師や学徒に似合う明るい響きの西洋風の名（AI生成）","status":"published"}
+{"id":"gn-348","kind":"given_name","text":"クラリッサ","reading":"くらりっさ","gender":"female","culture":"fantasy-western","tags":["知的","華やか"],"note":"司書や学園関係者に似合う清楚で華やかな西洋風の名（AI生成）","status":"published"}

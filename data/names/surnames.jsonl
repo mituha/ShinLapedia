@@ -281,3 +281,5 @@
 {"id":"sn-281","kind":"surname","text":"朝凪","reading":"あさなぎ","culture":"ja-modern","tags":["海辺","穏やか"],"note":"朝の海が静まる凪を思わせる穏やかな姓（AI生成）","status":"published"}
 {"id":"sn-282","kind":"surname","text":"汐見","reading":"しおみ","culture":"ja-modern","tags":["海辺","穏やか"],"note":"潮の満ち引きを見守る海辺の集落を思わせる姓（AI生成）","status":"published"}
 {"id":"sn-283","kind":"surname","text":"凪野","reading":"なぎの","culture":"ja-modern","tags":["海辺","穏やか"],"note":"凪いだ海辺の野を思わせる姓（AI生成）","status":"published"}
+{"id":"sn-284","kind":"surname","text":"カステル","reading":"かすてる","culture":"fantasy-western","tags":["歴史","魔法・幻想"],"note":"城や工房の家柄を思わせる西洋風の姓（AI生成）","status":"published"}
+{"id":"sn-285","kind":"surname","text":"メルヴィル","reading":"めるびる","culture":"fantasy-western","tags":["知的","王族・貴族"],"note":"書物や宮廷に縁のありそうな流麗な西洋風の姓（AI生成）","status":"published"}
