@@ -166,3 +166,5 @@
 {"id":"pl-173","kind":"place","text":"夕凪町","reading":"ゆうなぎまち","place_type":"district","culture":"ja-modern","tags":["海辺","静寂"],"note":"夕方の凪に包まれる港町を思わせる町名（AI生成）","status":"published"}
 {"id":"pl-174","kind":"place","text":"ルーダン魔王国","reading":"るーだんまおうこく","place_type":"region","culture":"fantasy-western","tags":["魔法・幻想","伝承"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する、西の島国として伝わる魔族の国","status":"published"}
 {"id":"pl-175","kind":"place","text":"星降町","reading":"ほしふりまち","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星が降る夜空を思わせる町名（AI生成）","status":"published"}
+{"id": "pl-176", "kind": "place", "text": "霜凪町", "reading": "しもなぎまち", "place_type": "district", "culture": "ja-modern", "tags": ["季節", "静寂"], "note": "霜の朝に風の止む静かな町を思わせる町名（AI生成）", "status": "published"}
+{"id": "pl-177", "kind": "place", "text": "月凪港", "reading": "つきなぎこう", "place_type": "district", "culture": "ja-modern", "tags": ["海辺", "星・空"], "note": "月明かりの凪いだ港を思わせる地名（AI生成）", "status": "published"}

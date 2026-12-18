@@ -346,3 +346,5 @@
 {"id":"gn-346","kind":"given_name","text":"凪咲","reading":"なぎさき","gender":"female","culture":"ja-modern","tags":["海辺","穏やか"],"note":"凪の海辺に花が咲く情景を思わせる名（AI生成）","status":"published"}
 {"id":"gn-347","kind":"given_name","text":"リオネル","reading":"りおねる","gender":"male","culture":"fantasy-western","tags":["知的","魔法・幻想"],"note":"若い技師や学徒に似合う明るい響きの西洋風の名（AI生成）","status":"published"}
 {"id":"gn-348","kind":"given_name","text":"クラリッサ","reading":"くらりっさ","gender":"female","culture":"fantasy-western","tags":["知的","華やか"],"note":"司書や学園関係者に似合う清楚で華やかな西洋風の名（AI生成）","status":"published"}
+{"id": "gn-349", "kind": "given_name", "text": "ミナ", "reading": "みな", "gender": "female", "culture": "fantasy-western", "tags": ["王族・貴族", "華やか"], "note": "連載作品『２１日後に死ぬ勇者』の王女の名", "status": "published"}
+{"id": "gn-350", "kind": "given_name", "text": "アイギス", "reading": "あいぎす", "gender": "female", "culture": "fantasy-western", "tags": ["騎士・武人", "凛々しい"], "note": "連載作品『２１日後に死ぬ勇者』の近衛騎士団長の名", "status": "published"}
