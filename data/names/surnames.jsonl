@@ -284,3 +284,5 @@
 {"id":"sn-284","kind":"surname","text":"カステル","reading":"かすてる","culture":"fantasy-western","tags":["歴史","魔法・幻想"],"note":"城や工房の家柄を思わせる西洋風の姓（AI生成）","status":"published"}
 {"id":"sn-285","kind":"surname","text":"メルヴィル","reading":"めるびる","culture":"fantasy-western","tags":["知的","王族・貴族"],"note":"書物や宮廷に縁のありそうな流麗な西洋風の姓（AI生成）","status":"published"}
 {"id": "sn-286", "kind": "surname", "text": "雪凪", "reading": "ゆきなぎ", "culture": "ja-modern", "tags": ["季節", "静寂"], "note": "雪の日の凪いだ空気を思わせる姓（AI生成）", "status": "published"}
+{"id":"sn-287","kind":"surname","text":"汐路","reading":"しおじ","culture":"ja-modern","tags":["海辺","現代的"],"note":"潮の路を思わせる、明るく現代的な響きの姓（AI生成）","status":"published"}
+{"id":"sn-288","kind":"surname","text":"文月","reading":"ふみづき","culture":"ja-modern","tags":["季節","古風"],"note":"七月の異称・文月を思わせる雅な響きの姓（AI生成）","status":"published"}
