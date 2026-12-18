@@ -348,3 +348,5 @@
 {"id":"gn-348","kind":"given_name","text":"クラリッサ","reading":"くらりっさ","gender":"female","culture":"fantasy-western","tags":["知的","華やか"],"note":"司書や学園関係者に似合う清楚で華やかな西洋風の名（AI生成）","status":"published"}
 {"id": "gn-349", "kind": "given_name", "text": "ミナ", "reading": "みな", "gender": "female", "culture": "fantasy-western", "tags": ["王族・貴族", "華やか"], "note": "連載作品『２１日後に死ぬ勇者』の王女の名", "status": "published"}
 {"id": "gn-350", "kind": "given_name", "text": "アイギス", "reading": "あいぎす", "gender": "female", "culture": "fantasy-western", "tags": ["騎士・武人", "凛々しい"], "note": "連載作品『２１日後に死ぬ勇者』の近衛騎士団長の名", "status": "published"}
+{"id":"gn-351","kind":"given_name","text":"悠真","reading":"ゆうま","gender":"male","culture":"ja-modern","tags":["現代的","穏やか"],"note":"悠々として真っ直ぐな印象の現代的な名（AI生成）","status":"published"}
+{"id":"gn-352","kind":"given_name","text":"澪音","reading":"みおん","gender":"female","culture":"ja-modern","tags":["水辺","穏やか"],"note":"水路の音を思わせる静かで穏やかな名（AI生成）","status":"published"}
