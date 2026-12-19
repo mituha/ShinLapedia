@@ -168,3 +168,4 @@
 {"id":"pl-175","kind":"place","text":"星降町","reading":"ほしふりまち","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星が降る夜空を思わせる町名（AI生成）","status":"published"}
 {"id": "pl-176", "kind": "place", "text": "霜凪町", "reading": "しもなぎまち", "place_type": "district", "culture": "ja-modern", "tags": ["季節", "静寂"], "note": "霜の朝に風の止む静かな町を思わせる町名（AI生成）", "status": "published"}
 {"id": "pl-177", "kind": "place", "text": "月凪港", "reading": "つきなぎこう", "place_type": "district", "culture": "ja-modern", "tags": ["海辺", "星・空"], "note": "月明かりの凪いだ港を思わせる地名（AI生成）", "status": "published"}
+{"id":"pl-178","kind":"place","text":"星見台","reading":"ほしみだい","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星空を眺める高台の地区を思わせる地名（AI生成）","status":"published"}
