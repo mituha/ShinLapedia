@@ -1,5 +1,9 @@
 import { marked } from 'marked';
 import { normalizeEntryId } from '../../../schema/entry.js';
+import {
+  replaceNovelaidrawBlocks,
+  type ExtractedNovelaidrawBlock,
+} from '../../../schema/novelaidraw-fence.js';
 import { renderNovelaidrawFigureHtml } from './novelaidraw.js';
 import { entryUrl, getBasePath } from './paths.js';
 import { applyRubyToHtml, stripRuby } from './ruby.js';
@@ -143,35 +147,32 @@ export function renderEntryMarkdown(body: string, options: RenderMarkdownOptions
   return applyRubyToHtml(html);
 }
 
-const NOVELAIDRAW_FENCE_REGEX =
-  /(^|\r?\n)(```|~~~)[ \t]*(?:novelaidraw|novelaid-draw|ndraw)\b[^\r\n]*\r?\n([\s\S]*?)\r?\n\2(?=\r?\n|$)/gi;
-
 /**
  * 記事本文 Markdown を非同期で静的 HTML へ変換する
- * - ```novelaidraw コードブロックをビルド時 SVG（ズーム・パン・2 テーマ追従付き）へ展開
+ * - novelaidraw 対象コードブロック（novelaidraw / novelaid / ndraw / novelaid-draw / radar / novelaid-radar）を
+ *   ビルド時 SVG（ズーム・パン・2 テーマ追従付き）へ展開
  * - SVG 内テキストへの二重ルビ変換を防ぐため、applyRubyToHtml() の後に差し戻す
  */
 export async function renderEntryMarkdownAsync(
   body: string,
   options: RenderMarkdownOptions,
 ): Promise<string> {
-  const diagramSources: string[] = [];
-  const replacedBody = body.replace(
-    NOVELAIDRAW_FENCE_REGEX,
-    (_m, lead: string, _fence: string, code: string) => {
-      const idx = diagramSources.length;
-      diagramSources.push(code);
-      return `${lead}\n\n@@SHINLAPEDIA_NDRAW_${idx}@@\n\n`;
-    },
-  );
+  const diagramBlocks: ExtractedNovelaidrawBlock[] = [];
+  const replacedBody = replaceNovelaidrawBlocks(body, (block) => {
+    const idx = diagramBlocks.length;
+    diagramBlocks.push(block);
+    return `\n@@SHINLAPEDIA_NDRAW_${idx}@@\n`;
+  });
 
   const html = renderEntryMarkdown(replacedBody, options);
-  if (diagramSources.length === 0) {
+  if (diagramBlocks.length === 0) {
     return html;
   }
 
   const renderedFigures = await Promise.all(
-    diagramSources.map((code) => renderNovelaidrawFigureHtml(code)),
+    diagramBlocks.map((block) =>
+      renderNovelaidrawFigureHtml(block.code, { type: block.overrideType }),
+    ),
   );
 
   return html.replace(

@@ -1,3 +1,4 @@
+import { isErrorSvg } from 'novelaidraw';
 import { describe, expect, it } from 'vitest';
 import { renderEntryMarkdownAsync } from '../markdown.js';
 import { hasExplicitThemeInDsl, renderNovelaidrawFigureHtml } from '../novelaidraw.js';
@@ -32,9 +33,143 @@ function makePersonEntry(
 }
 
 describe('site/src/lib/novelaidraw & relation-diagram', () => {
-  it('DSL の明示的な theme 指定の有無を判定できる', () => {
+  it('DSL の明示的な theme / テーマ 指定の有無を判定できる', () => {
     expect(hasExplicitThemeInDsl('---\ntitle: テスト\ntheme: light\n---\nrelation\na "A"')).toBe(true);
+    expect(hasExplicitThemeInDsl('---\nタイトル: テスト\nテーマ: light\n---\nrelation\na "A"')).toBe(
+      true,
+    );
     expect(hasExplicitThemeInDsl('---\ntitle: テスト\n---\nrelation\na "A"')).toBe(false);
+  });
+
+  it('明示的な日本語テーマ指定時は単一 SVG コンテナを出力する', async () => {
+    const dsl = `---\nタイトル: 単一テーマ図\nテーマ: light\n---\nrelation\na "アリス"`;
+    const html = await renderNovelaidrawFigureHtml(dsl);
+    expect(html).toContain('novelaidraw-svg-single');
+    expect(html).not.toContain('novelaidraw-svg-dark');
+    expect(isErrorSvg(html)).toBe(false);
+  });
+
+  it('既存図種（family / floor / plot）が回帰なく正常に SVG 描画される', async () => {
+    const familyDsl = `---\ntitle: 家系図テスト\n---\nfamily\nfather "父"\nmother "母"\nchild "子"\nfather === mother\nfather -> child\nmother -> child`;
+    const floorDsl = `---\ntitle: 間取り図テスト\n---\nfloor\nroom 玄関 size: 2x2\nroom 居間 size: 3x2\n玄関 -- 居間`;
+    const plotDsl = `---\ntitle: プロット図テスト\n---\nplot\nscene 序章 {\n  event 旅立ち [who: アリス, at: 王都]\n}`;
+
+    for (const dsl of [familyDsl, floorDsl, plotDsl]) {
+      const html = await renderNovelaidrawFigureHtml(dsl);
+      expect(html).toContain('<svg');
+      expect(isErrorSvg(html)).toBe(false);
+    }
+  });
+
+  it('新図種（map / panel / radar）を正常に 2 テーマ対応 SVG へ描画できる', async () => {
+    const mapDsl = [
+      '---',
+      'title: 王国周辺地図',
+      '---',
+      'map',
+      'place capital "王都" [latlng: "35.68, 139.76"]',
+      'place port "港町" [latlng: "35.44, 139.64"]',
+      'capital -- port : "街道"',
+    ].join('\n');
+
+    const panelDsl = [
+      '---',
+      'title: スキルパネル',
+      'shape: hex',
+      '---',
+      'panel',
+      'root "基礎魔術"',
+      'fire "火球"',
+      'root --> fire',
+    ].join('\n');
+
+    const radarDsl = [
+      '---',
+      'title: ステータス',
+      'max: 10',
+      '---',
+      'radar',
+      'wanta "猫乃わん太" [color: "#e53935"] {',
+      '  力: 9',
+      '  魔力: 10',
+      '  精神力: 10',
+      '  魅力: 8',
+      '  運: 5',
+      '}',
+    ].join('\n');
+
+    for (const dsl of [mapDsl, panelDsl, radarDsl]) {
+      const html = await renderNovelaidrawFigureHtml(dsl);
+      expect(html).toContain('novelaidraw-svg-paper');
+      expect(html).toContain('novelaidraw-svg-dark');
+      expect(html).toContain('<svg');
+      expect(isErrorSvg(html)).toBe(false);
+    }
+  });
+
+  it('フロントマター type 指定および TS API 上位オプション { type } で先頭キーワード行を省略描画できる', async () => {
+    const fmTypedPanel = [
+      '---',
+      'title: パネル（フロントマター指定）',
+      '図種: パネル',
+      '---',
+      'a "起点"',
+      'b "派生"',
+      'a --> b',
+    ].join('\n');
+    const fmHtml = await renderNovelaidrawFigureHtml(fmTypedPanel);
+    expect(fmHtml).toContain('<svg');
+    expect(isErrorSvg(fmHtml)).toBe(false);
+
+    const upperTypedRadar = ['力: 8', '魔力: 9', '素早さ: 7', '運: 6'].join('\n');
+    const upperHtml = await renderNovelaidrawFigureHtml(upperTypedRadar, { type: 'radar' });
+    expect(upperHtml).toContain('<svg');
+    expect(isErrorSvg(upperHtml)).toBe(false);
+  });
+
+  it('Markdown 内の ```radar / ```novelaid-radar / ```novelaid ブロックを SVG 展開し検索抜粋から除外する', async () => {
+    const md = [
+      '## 能力値',
+      '',
+      '```radar',
+      '---',
+      'タイトル: "わん太ステータス"',
+      '名前: "わん太"',
+      '---',
+      '力: 9',
+      '魔力: 10',
+      '精神力: 10',
+      '運: 5',
+      '```',
+      '',
+      '```novelaid',
+      '---',
+      'type: map',
+      'title: 周辺地図',
+      '---',
+      'place 王都',
+      'place 迷宮',
+      '王都 -- 迷宮',
+      '```',
+      '',
+      '本文テキスト。',
+    ].join('\n');
+
+    const html = await renderEntryMarkdownAsync(md, {
+      lemma: 'テスト',
+      publishedIds: new Set(),
+      basePath: '/ShinLapedia/',
+    });
+    expect(html.match(/class="novelaidraw-figure"/g)).toHaveLength(2);
+    expect(isErrorSvg(html)).toBe(false);
+    expect(html).toContain('本文テキスト。');
+
+    const plain = stripMarkdownForSearch(md, 'テスト');
+    expect(plain).toContain('わん太ステータス');
+    expect(plain).toContain('周辺地図');
+    expect(plain).toContain('本文テキスト');
+    expect(plain).not.toContain('魔力: 10');
+    expect(plain).not.toContain('王都 -- 迷宮');
   });
 
   it('novelaidraw DSL から sepia/dark 2 テーマ対応 SVG とズーム・パン UI を生成できる', async () => {

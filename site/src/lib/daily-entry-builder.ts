@@ -1,4 +1,5 @@
 import { extractReferences } from '../../../schema/links.js';
+import { replaceNovelaidrawBlocks } from '../../../schema/novelaidraw-fence.js';
 import { normalizeEntryWorlds, WORLD_LABELS, type WorldId } from '../../../schema/world.js';
 import type { DailyEntryItem, DailyEntryLink, DailyEntryWorldBadge } from './daily-entry.js';
 import { stripDuplicateHeader } from './markdown.js';
@@ -20,11 +21,8 @@ export interface BuildDailyEntriesOptions {
 
 function cleanPlainText(raw: string): string {
   let text = raw;
-  // novelaidraw コードブロックを除去
-  text = text.replace(
-    /(^|\r?\n)(```|~~~)[ \t]*(?:novelaidraw|novelaid-draw|ndraw)\b[^\r\n]*\r?\n[\s\S]*?\r?\n\2(?=\r?\n|$)/gi,
-    ' ',
-  );
+  // novelaidraw 対象コードブロックを除去
+  text = replaceNovelaidrawBlocks(text, () => ' ');
   // 埋め込み画像除去
   text = text.replace(/!\[\[[^\]]+\]\]/g, ' ');
   text = text.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ');

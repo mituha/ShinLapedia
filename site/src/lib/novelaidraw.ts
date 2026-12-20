@@ -1,7 +1,9 @@
-import { renderResult } from 'novelaidraw';
+import { renderResult, type DiagramKind } from 'novelaidraw';
 
 export interface RenderNovelaidrawOptions {
   caption?: string;
+  /** 図種の上位上書き指定（フロントマター・本文先頭キーワード行より優先） */
+  type?: DiagramKind;
 }
 
 function escapeHtml(value: string): string {
@@ -13,12 +15,12 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * DSL の先頭 YAML frontmatter に theme が明示指定されているか判定する
+ * DSL の先頭 YAML frontmatter に theme / テーマ が明示指定されているか判定する
  */
 export function hasExplicitThemeInDsl(code: string): boolean {
   const m = code.match(/^\s*---\r?\n([\s\S]*?)\r?\n---/);
   if (!m) return false;
-  return /^\s*theme\s*:/m.test(m[1]);
+  return /^\s*(?:theme|テーマ)\s*:/m.test(m[1]);
 }
 
 /**
@@ -30,10 +32,11 @@ export async function renderNovelaidrawFigureHtml(
   options: RenderNovelaidrawOptions = {},
 ): Promise<string> {
   const explicitTheme = hasExplicitThemeInDsl(code);
+  const typeOption = options.type ? { type: options.type } : {};
 
   let stageInner = '';
   if (explicitTheme) {
-    const res = await renderResult(code);
+    const res = await renderResult(code, typeOption);
     if (res.hasError) {
       console.warn(
         `[novelaidraw] 描画警告: ${res.diagnostics.map((d) => d.message).join(' / ')}`,
@@ -42,8 +45,8 @@ export async function renderNovelaidrawFigureHtml(
     stageInner = `<div class="novelaidraw-svg-single">${res.svg}</div>`;
   } else {
     const [paperRes, darkRes] = await Promise.all([
-      renderResult(code, { theme: 'sepia' }),
-      renderResult(code, { theme: 'dark' }),
+      renderResult(code, { ...typeOption, theme: 'sepia' }),
+      renderResult(code, { ...typeOption, theme: 'dark' }),
     ]);
     if (paperRes.hasError) {
       console.warn(

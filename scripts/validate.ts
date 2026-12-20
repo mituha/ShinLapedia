@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { validateMarkdown as validateNovelaidrawMarkdown } from 'novelaidraw';
+import { validate as validateNovelaidraw } from 'novelaidraw';
 import { ENTRY_TAG_ALIASES, getEntryAuthor, normalizeEntryId } from '../schema/entry.js';
+import { extractNovelaidrawBlocks } from '../schema/novelaidraw-fence.js';
 import { normalizeEntryWorlds } from '../schema/world.js';
 import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
 import { loadAndValidateCommenters } from './lib/commenter-loader.js';
@@ -137,11 +138,16 @@ async function main() {
       warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
     }
 
-    // 記事本文中の ```novelaidraw コードブロックの構文検証
-    if (/(?:```|~~~)[ \t]*(?:novelaidraw|novelaid-draw|ndraw)\b/i.test(entry.body)) {
-      const ndDiags = validateNovelaidrawMarkdown(entry.body);
+    // 記事本文中の novelaidraw 対象コードブロックの構文検証（描画経路と同一パーサーを使用）
+    const ndBlocks = extractNovelaidrawBlocks(entry.body);
+    for (const block of ndBlocks) {
+      const ndDiags = validateNovelaidraw(
+        block.code,
+        block.overrideType ? { type: block.overrideType } : undefined,
+      );
       for (const d of ndDiags) {
-        errors.push(`[${entry.fileName}:${d.line}] novelaidraw: ${d.message}`);
+        const absLine = block.contentStartLine + d.line - 1;
+        errors.push(`[${entry.fileName}:${absLine}] novelaidraw: ${d.message}`);
       }
     }
   }

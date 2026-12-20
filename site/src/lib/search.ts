@@ -1,3 +1,7 @@
+import {
+  extractNovelaidrawTitleFromDsl,
+  replaceNovelaidrawBlocks,
+} from '../../../schema/novelaidraw-fence.js';
 import { normalizeEntryWorlds, WORLD_LABELS } from '../../../schema/world.js';
 import { stripDuplicateHeader } from './markdown.js';
 import { extractRubyText, stripRuby } from './ruby.js';
@@ -23,13 +27,10 @@ export {
  */
 export function stripMarkdownForSearch(body: string, lemma: string): string {
   let text = stripDuplicateHeader(body, lemma);
-  // novelaidraw コードブロックの生 DSL は抜粋ノイズになるため除去し、title 行のみ残す
-  text = text.replace(
-    /(^|\r?\n)(```|~~~)[ \t]*(?:novelaidraw|novelaid-draw|ndraw)\b[^\r\n]*\r?\n([\s\S]*?)\r?\n\2(?=\r?\n|$)/gi,
-    (_m, lead: string, _fence: string, code: string) => {
-      const titleMatch = code.match(/^\s*title\s*:\s*(.+)$/m);
-      return titleMatch ? `${lead}${titleMatch[1].trim()}` : lead;
-    },
+  // novelaidraw 対象コードブロックの生 DSL は抜粋ノイズになるため除去し、title / タイトル行のみ残す
+  text = replaceNovelaidrawBlocks(
+    text,
+    (block) => extractNovelaidrawTitleFromDsl(block.code) ?? '',
   );
   // 埋め込み画像除去
   text = text.replace(/!\[\[[^\]]+\]\]/g, ' ');
