@@ -1,6 +1,6 @@
 {
   "name": "shinlapedia-site",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "private": true,
   "type": "module",
   "description": "ShinLapedia（万象言海）公開サイト本体（Astro + React アイランド）",
@@ -18,7 +18,7 @@
     "marked": "^15.0.7",
     "minisearch": "^7.2.0",
     "novelaid-ruby": "^0.3.0",
-    "novelaidraw": "^0.12.2",
+    "novelaidraw": "^0.20.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "yaml": "^2.7.0",
