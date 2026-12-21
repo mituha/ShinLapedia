@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   entryFrontmatterSchema,
+  getAltReadings,
   getEntryAuthor,
+  getEntryRubies,
   getEntrySources,
   getEntryUpdatedAt,
+  getPrimaryReading,
   isAiSource,
   normalizeEntryId,
 } from '../../schema/entry.js';
@@ -20,6 +23,59 @@ describe('schema/entry', () => {
       generated: { by: 'genja', at: '2026-12-14T20:00:00+09:00' },
     });
     expect(parsed.tags).toEqual(['人名', '夢ノ宮探索者育成高校']);
+  });
+
+  it('ruby（単一・配列）と互換フィールド reading を統合して代表読み・別読みを取得できる', () => {
+    const multiRuby = entryFrontmatterSchema.parse({
+      id: '魔物氾濫',
+      lemma: '魔物氾濫',
+      ruby: ['まものはんらん', 'スタンピード', 'オーバーフロー'],
+      category: '現象・出来事',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-21T19:00:00+09:00' },
+    });
+    expect(getEntryRubies(multiRuby)).toEqual(['まものはんらん', 'スタンピード', 'オーバーフロー']);
+    expect(getPrimaryReading(multiRuby)).toBe('まものはんらん');
+    expect(getAltReadings(multiRuby)).toEqual(['スタンピード', 'オーバーフロー']);
+
+    const singleRuby = entryFrontmatterSchema.parse({
+      id: '探索者',
+      lemma: '探索者',
+      ruby: 'シーカー',
+      category: '概念',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-21T19:00:00+09:00' },
+    });
+    expect(getPrimaryReading(singleRuby)).toBe('シーカー');
+    expect(getAltReadings(singleRuby)).toEqual([]);
+
+    const legacyPlusRuby = entryFrontmatterSchema.parse({
+      id: '迷宮氾濫',
+      lemma: '迷宮氾濫',
+      reading: 'めいきゅうはんらん',
+      ruby: ['スタンピード', 'めいきゅうはんらん', 'オーバーフロー'],
+      category: '概念',
+      status: 'published',
+      updated_at: '2026-12-12',
+    });
+    expect(getEntryRubies(legacyPlusRuby)).toEqual([
+      'めいきゅうはんらん',
+      'スタンピード',
+      'オーバーフロー',
+    ]);
+    expect(getPrimaryReading(legacyPlusRuby)).toBe('めいきゅうはんらん');
+    expect(getAltReadings(legacyPlusRuby)).toEqual(['スタンピード', 'オーバーフロー']);
+
+    expect(() =>
+      entryFrontmatterSchema.parse({
+        id: '空ルビ',
+        lemma: '空ルビ',
+        ruby: [''],
+        category: '概念',
+        status: 'published',
+        generated: { by: 'genja', at: '2026-12-21T19:00:00+09:00' },
+      }),
+    ).toThrow();
   });
 
   it('generated {by, at} のみでパースでき、generated 優先で読み取る', () => {

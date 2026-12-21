@@ -1,4 +1,4 @@
-import { normalizeEntryId } from '../../schema/entry.js';
+import { getPrimaryReading, normalizeEntryId } from '../../schema/entry.js';
 import type { NameRecord } from '../../schema/name.js';
 import type { LoadedEntry } from './content-loader.js';
 
@@ -17,10 +17,11 @@ function normalizeReading(value: string): string {
 export function checkEntryDuplicates(entries: LoadedEntry[]): string[] {
   const warnings: string[] = [];
 
-  // 1. 同カテゴリ内の reading 重複
+  // 1. 同カテゴリ内の代表読み（主読み）重複
   const catReadingMap = new Map<string, string>();
   for (const entry of entries) {
-    const { category, reading } = entry.frontmatter;
+    const { category } = entry.frontmatter;
+    const reading = getPrimaryReading(entry.frontmatter);
     if (!reading) continue;
     const key = `${category}:${normalizeReading(reading)}`;
     const prev = catReadingMap.get(key);
@@ -53,9 +54,10 @@ export function checkEntryDuplicates(entries: LoadedEntry[]): string[] {
     }
   }
 
-  // 3. synonyms への自己参照（自分の id / lemma）・自分の reading の混入
+  // 3. synonyms への自己参照（自分の id / lemma）・自分の代表読みの混入
   for (const entry of entries) {
-    const { id, lemma, reading } = entry.frontmatter;
+    const { id, lemma } = entry.frontmatter;
+    const reading = getPrimaryReading(entry.frontmatter);
     const selfIds = new Set([normalizeEntryId(id), normalizeEntryId(lemma)]);
     for (const syn of entry.frontmatter.synonyms) {
       if (selfIds.has(normalizeEntryId(syn))) {

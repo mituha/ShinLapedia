@@ -164,11 +164,26 @@ export const entryTagSchema = z
   .regex(/^[^/\\:*?"<>|#\s]+$/, 'tag に禁止文字（/ \\ : * ? " < > | # 空白）は使えません');
 
 /**
+ * 記事の読み・ルビ（単一文字列または文字列配列）
+ * - 今後の新規・更新記事は ruby を基本とする（複数読み・独自ルビは配列で記述）
+ * - 先頭要素を代表読み（主読み）、2 番目以降を別読みとして扱う
+ */
+export const entryRubySchema = z.union([
+  z.string().min(1, 'ruby は空にできません'),
+  z.array(z.string().min(1, 'ruby 配列の要素は空にできません')),
+]);
+
+export type EntryRuby = z.infer<typeof entryRubySchema>;
+
+/**
  * 記事 frontmatter スキーマ
  */
 export const entryFrontmatterSchema = z.object({
   id: entryIdSchema,
   lemma: z.string().min(1, 'lemma（見出し語）は必須です'),
+  /** 読み・ルビ（単一または配列。新規・更新記事の推奨書式） */
+  ruby: entryRubySchema.optional(),
+  /** 旧書式（互換読み取り用・単数）。既存記事の互換維持のために残す */
   reading: z.string().optional().default(''),
   category: z.enum(ENTRY_CATEGORIES, {
     errorMap: () => ({
@@ -247,4 +262,53 @@ export function getEntryUpdatedDate(
   frontmatter: Pick<EntryFrontmatter, 'generated' | 'updated_at'>,
 ): string {
   return getEntryUpdatedAt(frontmatter).slice(0, 10);
+}
+
+/**
+ * 記事の読み・ルビ一覧を取得する（互換フィールド reading と新フィールド ruby を統合し重複除去）
+ * - reading と ruby の両方が設定されている場合は [reading, ...ruby] の順で統合する
+ * - ruby のみの場合は ruby の並び順（先頭が代表読み、2 番目以降が別読み）を返す
+ */
+export function getEntryRubies(
+  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+): string[] {
+  const rawList: string[] = [];
+  if (frontmatter.reading) {
+    rawList.push(frontmatter.reading);
+  }
+  if (frontmatter.ruby !== undefined) {
+    if (Array.isArray(frontmatter.ruby)) {
+      rawList.push(...frontmatter.ruby);
+    } else {
+      rawList.push(frontmatter.ruby);
+    }
+  }
+
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of rawList) {
+    const normalized = item.normalize('NFC').trim();
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    result.push(normalized);
+  }
+  return result;
+}
+
+/**
+ * 記事の代表読み（主読み）を取得する（未設定時は空文字）
+ */
+export function getPrimaryReading(
+  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+): string {
+  return getEntryRubies(frontmatter)[0] ?? '';
+}
+
+/**
+ * 記事の別読み（2 番目以降の読み・ルビ）配列を取得する
+ */
+export function getAltReadings(
+  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+): string[] {
+  return getEntryRubies(frontmatter).slice(1);
 }

@@ -7,6 +7,7 @@ function makeEntry(partial: {
   id: string;
   lemma?: string;
   reading?: string;
+  ruby?: string | string[];
   category?: LoadedEntry['frontmatter']['category'];
   synonyms?: string[];
 }): LoadedEntry {
@@ -17,6 +18,7 @@ function makeEntry(partial: {
       id: partial.id,
       lemma: partial.lemma ?? partial.id,
       reading: partial.reading ?? '',
+      ...(partial.ruby !== undefined ? { ruby: partial.ruby } : {}),
       category: partial.category ?? '概念',
       tags: [],
       synonyms: partial.synonyms ?? [],
@@ -71,6 +73,17 @@ describe('scripts/lib/duplicate-checker', () => {
     expect(warnings).toHaveLength(2);
     expect(warnings.some((w) => w.includes('synonym "魔素" が自分自身'))).toBe(true);
     expect(warnings.some((w) => w.includes('synonym "えーてる" が自分の reading'))).toBe(true);
+  });
+
+  it('ruby 配列の先頭（主読み）で重複検査し、2番目以降の別読みは synonyms 併記を許容する', () => {
+    const entries: LoadedEntry[] = [
+      makeEntry({
+        id: '魔物氾濫',
+        ruby: ['まものはんらん', 'スタンピード', 'オーバーフロー'],
+        synonyms: ['スタンピード'],
+      }),
+    ];
+    expect(checkEntryDuplicates(entries)).toEqual([]);
   });
 
   it('名前データの同種別内 text 重複と reading + kind 重複を警告する', () => {

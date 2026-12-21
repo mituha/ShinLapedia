@@ -1,7 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { validate as validateNovelaidraw } from 'novelaidraw';
-import { ENTRY_TAG_ALIASES, getEntryAuthor, normalizeEntryId } from '../schema/entry.js';
+import {
+  ENTRY_TAG_ALIASES,
+  getEntryAuthor,
+  getPrimaryReading,
+  normalizeEntryId,
+} from '../schema/entry.js';
 import { extractNovelaidrawBlocks } from '../schema/novelaidraw-fence.js';
 import { normalizeEntryWorlds } from '../schema/world.js';
 import { checkReaderCommentsAgainstRoster } from './lib/comment-checker.js';
@@ -49,7 +54,8 @@ async function main() {
   const missingWorldFiles: string[] = [];
 
   for (const entry of entries) {
-    const { id, lemma, reading } = entry.frontmatter;
+    const { id, lemma } = entry.frontmatter;
+    const primaryReading = getPrimaryReading(entry.frontmatter);
     const expectedFileName = `${id}.md`;
     const normalizedFileName = entry.fileName.normalize('NFC');
 
@@ -75,8 +81,32 @@ async function main() {
       lemmaMap.set(normLemma, entry.fileName);
     }
 
-    if (!reading) {
-      warnings.push(`[${entry.fileName}] reading（読み）が未設定です`);
+    if (!primaryReading) {
+      warnings.push(`[${entry.fileName}] ruby / reading（読み）が未設定です`);
+    } else {
+      // 同一記事内の reading / ruby 間で重複する読みがないかチェック（ひらがな・カタカナ正規化比較）
+      const rawReadings: string[] = [];
+      if (entry.frontmatter.reading) rawReadings.push(entry.frontmatter.reading);
+      if (entry.frontmatter.ruby !== undefined) {
+        rawReadings.push(
+          ...(Array.isArray(entry.frontmatter.ruby)
+            ? entry.frontmatter.ruby
+            : [entry.frontmatter.ruby]),
+        );
+      }
+      const seenNorm = new Set<string>();
+      for (const raw of rawReadings) {
+        const trimmed = raw.normalize('NFKC').trim();
+        if (!trimmed) continue;
+        const norm = trimmed
+          .toLowerCase()
+          .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        if (seenNorm.has(norm)) {
+          warnings.push(`[${entry.fileName}] 読み "${raw}" が同一記事内で重複しています`);
+        } else {
+          seenNorm.add(norm);
+        }
+      }
     }
 
     // タグ表記ゆれの提案（統制外タグ自体は許容し、既知のゆれのみ警告）
