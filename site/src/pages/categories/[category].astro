@@ -1,4 +1,5 @@
 ---
+import { getPrimaryReading } from '../../../../schema/entry.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { entryUrl, homeUrl } from '../../lib/paths.js';
 import { loadWikiData, type WikiEntry } from '../../lib/wiki-data.js';
@@ -40,10 +41,12 @@ const { wiki } = await loadWikiData();
     <p class="hero-desc">このカテゴリの項目はまだ登録されていません。</p>
   ) : (
     <ul class="entry-grid">
-      {entries.map((entry) => (
+      {entries.map((entry) => {
+        const primaryReading = getPrimaryReading(entry.frontmatter);
+        return (
         <li class="entry-card">
-          {entry.frontmatter.reading && (
-            <span class="entry-card-reading">{entry.frontmatter.reading}</span>
+          {primaryReading && (
+            <span class="entry-card-reading">{primaryReading}</span>
           )}
           <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="entry-card-link">
             {entry.frontmatter.lemma}
@@ -53,7 +56,8 @@ const { wiki } = await loadWikiData();
             {entry.backlinks.length > 0 && <span>被リンク {entry.backlinks.length}</span>}
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   )}
 </BaseLayout>

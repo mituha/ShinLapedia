@@ -13,6 +13,7 @@ export interface DailyEntryItem {
   id: string;
   lemma: string;
   reading: string;
+  altReadings?: string[];
   category: string;
   worlds: DailyEntryWorldBadge[];
   synonyms: string[];

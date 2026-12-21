@@ -1,4 +1,10 @@
-import { ENTRY_CATEGORIES, getEntryUpdatedAt, type EntryCategory } from '../../../schema/entry.js';
+import {
+  ENTRY_CATEGORIES,
+  getAltReadings,
+  getEntryUpdatedAt,
+  getPrimaryReading,
+  type EntryCategory,
+} from '../../../schema/entry.js';
 import type { WikiEntry } from './wiki-data.js';
 
 export const GOJUON_ROWS = [
@@ -17,9 +23,17 @@ export const GOJUON_ROWS = [
 
 export type GojuonRow = (typeof GOJUON_ROWS)[number];
 
+export interface GojuonEntryItem {
+  entry: WikiEntry;
+  /** この五十音行での表示用読み（別読み経由の場合はその別読み） */
+  displayReading: string;
+  /** 別読み（2 番目以降の読み）経由での掲載かどうか */
+  isAltReading: boolean;
+}
+
 export interface GojuonGroup {
   row: GojuonRow;
-  entries: WikiEntry[];
+  entries: GojuonEntryItem[];
 }
 
 export interface CategoryGroup {
@@ -59,21 +73,49 @@ export function getGojuonRow(readingOrLemma: string): GojuonRow {
 
 /**
  * 記事一覧を五十音行（あ〜わ・その他）でグルーピングする
+ * - 主読みの行へ通常掲載し、別読みが異なる行に属する場合は「別読み」として該当行にも掲載する
+ * - 同一記事が同じ五十音行に重複掲載されないよう行単位で重複除外し、行内は表示読み順で整列する
  */
 export function groupEntriesByGojuon(entries: WikiEntry[]): GojuonGroup[] {
-  const map = new Map<GojuonRow, WikiEntry[]>();
+  const map = new Map<GojuonRow, GojuonEntryItem[]>();
   for (const row of GOJUON_ROWS) {
     map.set(row, []);
   }
   for (const entry of entries) {
-    const key = entry.frontmatter.reading || entry.frontmatter.lemma;
-    const row = getGojuonRow(key);
-    map.get(row)?.push(entry);
+    const primaryReading = getPrimaryReading(entry.frontmatter);
+    const primaryKey = primaryReading || entry.frontmatter.lemma;
+    const primaryRow = getGojuonRow(primaryKey);
+    const usedRows = new Set<GojuonRow>([primaryRow]);
+
+    map.get(primaryRow)?.push({
+      entry,
+      displayReading: primaryReading,
+      isAltReading: false,
+    });
+
+    for (const alt of getAltReadings(entry.frontmatter)) {
+      const altRow = getGojuonRow(alt);
+      if (usedRows.has(altRow)) continue;
+      usedRows.add(altRow);
+      map.get(altRow)?.push({
+        entry,
+        displayReading: alt,
+        isAltReading: true,
+      });
+    }
   }
-  return GOJUON_ROWS.map((row) => ({
-    row,
-    entries: map.get(row) ?? [],
-  }));
+  return GOJUON_ROWS.map((row) => {
+    const list = map.get(row) ?? [];
+    list.sort((a, b) => {
+      const keyA = (a.displayReading || a.entry.frontmatter.lemma).normalize('NFC');
+      const keyB = (b.displayReading || b.entry.frontmatter.lemma).normalize('NFC');
+      return keyA.localeCompare(keyB, 'ja') || a.entry.frontmatter.lemma.localeCompare(b.entry.frontmatter.lemma, 'ja');
+    });
+    return {
+      row,
+      entries: list,
+    };
+  });
 }
 
 /**
@@ -129,8 +171,8 @@ export function getRecentEntries(entries: WikiEntry[], limit = 10): WikiEntry[] 
     .sort((a, b) => {
       const dateCmp = getEntryUpdatedAt(b.frontmatter).localeCompare(getEntryUpdatedAt(a.frontmatter));
       if (dateCmp !== 0) return dateCmp;
-      const keyA = a.frontmatter.reading || a.frontmatter.lemma;
-      const keyB = b.frontmatter.reading || b.frontmatter.lemma;
+      const keyA = getPrimaryReading(a.frontmatter) || a.frontmatter.lemma;
+      const keyB = getPrimaryReading(b.frontmatter) || b.frontmatter.lemma;
       return keyA.localeCompare(keyB, 'ja');
     })
     .slice(0, limit);

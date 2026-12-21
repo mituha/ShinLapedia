@@ -196,8 +196,10 @@ export default function WikiSearch({
                         >
                           <div className="header-search-hit-head">
                             <span className="header-search-hit-title">{hit.lemma}</span>
-                            {hit.reading && (
-                              <span className="header-search-hit-reading">{hit.reading}</span>
+                            {(hit.reading || hit.altReadings.length > 0) && (
+                              <span className="header-search-hit-reading">
+                                {[hit.reading, ...hit.altReadings].filter(Boolean).join(' / ')}
+                              </span>
                             )}
                             <span className="search-hit-cat">{hit.category}</span>
                             {hit.worldLabels.length > 0 && (
@@ -269,7 +271,11 @@ export default function WikiSearch({
                     <a href={entryUrl(hit.id, basePath)} className="search-hit-title">
                       {hit.lemma}
                     </a>
-                    {hit.reading && <span className="search-hit-reading">{hit.reading}</span>}
+                    {(hit.reading || hit.altReadings.length > 0) && (
+                      <span className="search-hit-reading">
+                        {[hit.reading, ...hit.altReadings].filter(Boolean).join(' / ')}
+                      </span>
+                    )}
                     <span className="search-hit-cat">{hit.category}</span>
                   </div>
                   {hit.excerpt && <p className="search-hit-excerpt">{hit.excerpt}</p>}

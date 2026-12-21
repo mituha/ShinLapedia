@@ -5,6 +5,8 @@ export interface SearchDocument {
   id: string;
   lemma: string;
   reading: string;
+  altReadings: string[];
+  altReadingsText: string;
   category: string;
   world: WorldId[];
   worldLabels: string[];
@@ -20,6 +22,7 @@ export interface SearchHit {
   id: string;
   lemma: string;
   reading: string;
+  altReadings: string[];
   category: string;
   world: WorldId[];
   worldLabels: string[];
@@ -68,8 +71,27 @@ export function tokenizeJapanese(text: string): string[] {
  */
 export function createSearchIndex(documents: SearchDocument[]): MiniSearch<SearchDocument> {
   const index = new MiniSearch<SearchDocument>({
-    fields: ['lemma', 'reading', 'tagsText', 'rubyReading', 'category', 'worldLabelsText', 'bodyText'],
-    storeFields: ['id', 'lemma', 'reading', 'category', 'world', 'worldLabels', 'tags', 'excerpt'],
+    fields: [
+      'lemma',
+      'reading',
+      'altReadingsText',
+      'tagsText',
+      'rubyReading',
+      'category',
+      'worldLabelsText',
+      'bodyText',
+    ],
+    storeFields: [
+      'id',
+      'lemma',
+      'reading',
+      'altReadings',
+      'category',
+      'world',
+      'worldLabels',
+      'tags',
+      'excerpt',
+    ],
     tokenize: tokenizeJapanese,
     processTerm: (term) => term,
   });
@@ -94,6 +116,7 @@ export function searchEntries(
     boost: {
       lemma: 5,
       reading: 4,
+      altReadingsText: 3.5,
       tagsText: 3,
       rubyReading: 2.5,
       category: 2,
@@ -106,6 +129,7 @@ export function searchEntries(
     id: String(r.id),
     lemma: String(r.lemma ?? r.id),
     reading: String(r.reading ?? ''),
+    altReadings: Array.isArray(r.altReadings) ? (r.altReadings as string[]) : [],
     category: String(r.category ?? ''),
     world: Array.isArray(r.world) ? (r.world as WorldId[]) : [],
     worldLabels: Array.isArray(r.worldLabels) ? (r.worldLabels as string[]) : [],

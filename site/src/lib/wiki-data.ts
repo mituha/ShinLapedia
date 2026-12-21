@@ -7,6 +7,7 @@ import {
   entryFrontmatterSchema,
   FORBIDDEN_ID_CHARS_REGEX,
   getEntrySources,
+  getPrimaryReading,
   isAiSource,
   normalizeEntryId,
   type EntryFrontmatter,
@@ -57,16 +58,16 @@ function toEntryRef(entry: RawWikiEntry): EntryRef {
   return {
     id: entry.frontmatter.id,
     lemma: entry.frontmatter.lemma,
-    reading: entry.frontmatter.reading,
+    reading: getPrimaryReading(entry.frontmatter),
     category: entry.frontmatter.category,
   };
 }
 
 /**
- * 読み（未設定時は見出し語）で日本語照合ソートするキー
+ * 代表読み（未設定時は見出し語）で日本語照合ソートするキー
  */
 function sortKey(entry: RawWikiEntry): string {
-  return (entry.frontmatter.reading || entry.frontmatter.lemma).normalize('NFC');
+  return (getPrimaryReading(entry.frontmatter) || entry.frontmatter.lemma).normalize('NFC');
 }
 
 /**

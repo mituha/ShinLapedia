@@ -1,4 +1,4 @@
-import { normalizeEntryId } from '../../../schema/entry.js';
+import { getPrimaryReading, normalizeEntryId } from '../../../schema/entry.js';
 import { normalizeEntryWorlds, type WorldId } from '../../../schema/world.js';
 import { stripDuplicateHeader } from './markdown.js';
 import { stripRuby } from './ruby.js';
@@ -172,7 +172,7 @@ export function buildPersonDirectory(
     const row: PersonDirectoryRow = {
       id: fm.id,
       lemma: fm.lemma,
-      reading: fm.reading,
+      reading: getPrimaryReading(fm),
       affiliation: rawAff,
       role: fm.profile?.role?.trim() ?? '',
       relationCount: peerMap.get(fm.id)?.size ?? 0,

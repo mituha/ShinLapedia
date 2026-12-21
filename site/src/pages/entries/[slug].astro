@@ -1,9 +1,11 @@
 ---
 import {
   ENTRY_AUTHOR_LABELS,
+  getAltReadings,
   getEntryAuthor,
   getEntrySources,
   getEntryUpdatedDate,
+  getPrimaryReading,
   isAiSource,
   normalizeEntryId,
 } from '../../../../schema/entry.js';
@@ -103,6 +105,8 @@ const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
 const entryAuthor = fm ? getEntryAuthor(fm) : undefined;
 const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : null;
+const primaryReading = fm ? getPrimaryReading(fm) : '';
+const altReadings = fm ? getAltReadings(fm) : [];
 const worldItems = fm
   ? normalizeEntryWorlds(fm.world).map((wId) => ({
       id: wId,
@@ -174,8 +178,14 @@ if (fm?.category === '世界観') {
 
   <article>
     <header class="entry-header">
-      {fm.reading && <p class="entry-reading">{fm.reading}</p>}
+      {primaryReading && <p class="entry-reading">{primaryReading}</p>}
       <h1 class="entry-lemma">{fm.lemma}</h1>
+      {altReadings.length > 0 && (
+        <p class="entry-alt-readings">
+          <span class="entry-alt-readings-label">別読み:</span>{' '}
+          {altReadings.join(' / ')}
+        </p>
+      )}
 
       <div class="entry-meta-row">
         <a href={categoryUrl(fm.category, wiki.base_path)} class="category-badge">{fm.category}</a>

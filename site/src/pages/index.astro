@@ -104,15 +104,18 @@ const initialDailyItem = pickDailyEntry(dailyItems, buildDateKey);
               <span class="gojuon-count">（{group.entries.length} 件）</span>
             </h3>
             <ul class="gojuon-list">
-              {group.entries.map((entry) => (
+              {group.entries.map((item) => (
                 <li class="gojuon-item">
-                  <a href={entryUrl(entry.frontmatter.id, wiki.base_path)} class="gojuon-link">
-                    {entry.frontmatter.lemma}
+                  <a href={entryUrl(item.entry.frontmatter.id, wiki.base_path)} class="gojuon-link">
+                    {item.entry.frontmatter.lemma}
                   </a>
-                  {entry.frontmatter.reading && (
-                    <span class="gojuon-reading">{entry.frontmatter.reading}</span>
+                  {item.displayReading && (
+                    <span class="gojuon-reading">
+                      {item.displayReading}
+                      {item.isAltReading && <span class="gojuon-alt-label">（別読み）</span>}
+                    </span>
                   )}
-                  <span class="gojuon-cat">{entry.frontmatter.category}</span>
+                  <span class="gojuon-cat">{item.entry.frontmatter.category}</span>
                 </li>
               ))}
             </ul>

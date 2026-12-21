@@ -1,3 +1,4 @@
+import { getAltReadings, getPrimaryReading } from '../../../schema/entry.js';
 import { extractReferences } from '../../../schema/links.js';
 import { replaceNovelaidrawBlocks } from '../../../schema/novelaidraw-fence.js';
 import { normalizeEntryWorlds, WORLD_LABELS, type WorldId } from '../../../schema/world.js';
@@ -227,10 +228,14 @@ export function buildDailyEntryItems(
       hints.push('閲覧者コメント未付与');
     }
 
+    const primaryReading = getPrimaryReading(fm);
+    const altReadings = getAltReadings(fm);
+
     return {
       id: fm.id,
       lemma: fm.lemma,
-      reading: fm.reading,
+      reading: primaryReading,
+      ...(altReadings.length > 0 ? { altReadings } : {}),
       category: fm.category,
       worlds,
       synonyms: fm.synonyms,

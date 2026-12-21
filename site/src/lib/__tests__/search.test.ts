@@ -77,4 +77,33 @@ describe('site/src/lib/search', () => {
     const byHira = searchEntries(index, 'だんじょん');
     expect(byHira.length).toBe(2);
   });
+
+  it('複数読み（ruby 配列）の別読みからもひらがな・カタカナ問わず検索でき、結果に別読みを含む', () => {
+    const entries = [
+      makeWikiEntry(
+        {
+          id: '魔物氾濫',
+          lemma: '魔物氾濫',
+          ruby: ['まものはんらん', 'スタンピード', 'オーバーフロー'],
+          category: '現象・出来事',
+        },
+        '# 魔物氾濫\n\n## 概要\n迷宮から魔物が溢れ出す現象。',
+      ),
+    ];
+
+    const docs = buildSearchDocuments(entries);
+    const index = createSearchIndex(docs);
+
+    const byStampede = searchEntries(index, 'スタンピード');
+    expect(byStampede).toHaveLength(1);
+    expect(byStampede[0]?.id).toBe('魔物氾濫');
+    expect(byStampede[0]?.reading).toBe('まものはんらん');
+    expect(byStampede[0]?.altReadings).toEqual(['スタンピード', 'オーバーフロー']);
+
+    const byHiraAlt = searchEntries(index, 'すたんぴーど');
+    expect(byHiraAlt.map((h) => h.id)).toEqual(['魔物氾濫']);
+
+    const byOverflow = searchEntries(index, 'オーバーフロー');
+    expect(byOverflow.map((h) => h.id)).toEqual(['魔物氾濫']);
+  });
 });

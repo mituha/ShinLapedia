@@ -62,8 +62,12 @@ describe('site/src/lib/wiki-index', () => {
     ];
 
     const gojuon = groupEntriesByGojuon(entries);
-    expect(gojuon.find((g) => g.row === 'あ')?.entries.map((e) => e.frontmatter.id)).toEqual(['アイテム']);
-    expect(gojuon.find((g) => g.row === 'た')?.entries.map((e) => e.frontmatter.id)).toEqual(['ダンジョンコア']);
+    expect(gojuon.find((g) => g.row === 'あ')?.entries.map((e) => e.entry.frontmatter.id)).toEqual([
+      'アイテム',
+    ]);
+    expect(gojuon.find((g) => g.row === 'た')?.entries.map((e) => e.entry.frontmatter.id)).toEqual([
+      'ダンジョンコア',
+    ]);
 
     const cats = groupEntriesByCategory(entries);
     expect(cats.map((c) => c.category)).toEqual(['道具・アイテム', '概念']);
@@ -76,6 +80,28 @@ describe('site/src/lib/wiki-index', () => {
 
     const recent = getRecentEntries(entries, 1);
     expect(recent.map((e) => e.frontmatter.id)).toEqual(['ダンジョンコア']);
+  });
+
+  it('複数の読み（ruby 配列）がある項目を別読みの五十音行にも掲載し、同一行重複は除外する', () => {
+    const entries = [
+      makeWikiEntry({
+        id: '魔物氾濫',
+        lemma: '魔物氾濫',
+        ruby: ['まものはんらん', 'スタンピード', 'オーバーフロー', 'まものあふれ'],
+      }),
+    ];
+
+    const gojuon = groupEntriesByGojuon(entries);
+    const maRow = gojuon.find((g) => g.row === 'ま')?.entries ?? [];
+    const saRow = gojuon.find((g) => g.row === 'さ')?.entries ?? [];
+    const aRow = gojuon.find((g) => g.row === 'あ')?.entries ?? [];
+
+    expect(maRow).toHaveLength(1);
+    expect(maRow[0]).toMatchObject({ displayReading: 'まものはんらん', isAltReading: false });
+    expect(saRow).toHaveLength(1);
+    expect(saRow[0]).toMatchObject({ displayReading: 'スタンピード', isAltReading: true });
+    expect(aRow).toHaveLength(1);
+    expect(aRow[0]).toMatchObject({ displayReading: 'オーバーフロー', isAltReading: true });
   });
 
   it('最近の更新は generated.at の日時順（同日でも時刻順）になる', () => {

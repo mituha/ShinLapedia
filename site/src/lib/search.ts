@@ -1,3 +1,4 @@
+import { getAltReadings, getPrimaryReading } from '../../../schema/entry.js';
 import {
   extractNovelaidrawTitleFromDsl,
   replaceNovelaidrawBlocks,
@@ -64,11 +65,15 @@ export function buildSearchDocuments(entries: WikiEntry[]): SearchDocument[] {
 
     const worlds = normalizeEntryWorlds(fm.world);
     const worldLabels = worlds.map((w) => WORLD_LABELS[w]);
+    const reading = getPrimaryReading(fm);
+    const altReadings = getAltReadings(fm);
 
     return {
       id: fm.id,
       lemma: fm.lemma,
-      reading: fm.reading,
+      reading,
+      altReadings,
+      altReadingsText: altReadings.join(' '),
       category: fm.category,
       world: worlds,
       worldLabels,

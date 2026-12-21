@@ -149,7 +149,11 @@ export default function DailyFeaturedEntry({
 
       <article className="daily-entry-card">
         <div className="daily-entry-title-block">
-          {item.reading && <p className="daily-entry-reading">{item.reading}</p>}
+          {(item.reading || (item.altReadings && item.altReadings.length > 0)) && (
+            <p className="daily-entry-reading">
+              {[item.reading, ...(item.altReadings ?? [])].filter(Boolean).join(' / ')}
+            </p>
+          )}
           <h3 className="daily-entry-lemma">
             <a href={entryUrl(item.id, basePath)}>{item.lemma}</a>
           </h3>
