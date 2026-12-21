@@ -561,7 +561,6 @@ export default function NameGenerator({
                     <div className="gen-name-part" key="given">
                       <span className="gen-reading">{currentPerson.givenName.reading}</span>
                       <span className="gen-text">{currentPerson.givenName.text}</span>
-                      {renderGivenKanjiBadge(currentPerson.givenName.kanjiUsability)}
                       <button
                         type="button"
                         className={`gen-lock-btn ${lockGivenName ? 'is-locked' : ''}`}
@@ -570,6 +569,7 @@ export default function NameGenerator({
                       >
                         {lockGivenName ? '🔒 名を固定中' : '🔓 名を固定'}
                       </button>
+                      {renderGivenKanjiBadge(currentPerson.givenName.kanjiUsability)}
                     </div>
                   );
 

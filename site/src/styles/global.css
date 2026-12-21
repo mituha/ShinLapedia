@@ -976,7 +976,7 @@ ruby rt {
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem 2.25rem;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .gen-name-part {
@@ -2007,7 +2007,7 @@ a.world-badge:hover {
 
 .gen-name-part .gen-kanji-badge {
   margin-left: 0;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
 }
 
 .gen-kanji-badge.is-usable {
