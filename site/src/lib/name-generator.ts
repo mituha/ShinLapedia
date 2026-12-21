@@ -18,6 +18,7 @@ import type {
 export type PersonCultureFilter = NameCulture | 'all' | 'ja-western-mix';
 export type PlaceCultureFilter = NameCulture | 'all';
 export type KanjiUsabilityFilter = 'all' | 'usable' | 'unusable';
+export type PlaceMode = 'both' | 'registered' | 'compose';
 
 export interface PersonCandidate {
   surname: EnrichedSurnameRecord;
@@ -28,24 +29,69 @@ export interface PersonFilter {
   culture?: PersonCultureFilter;
   gender?: NameGender | 'all';
   tags?: string[];
+  /** 戸籍の「名」に使える漢字かどうかの絞り込み（名のみに適用） */
   kanjiUsability?: KanjiUsabilityFilter;
 }
 
 export interface PlaceFilter {
   culture?: PlaceCultureFilter;
   placeType?: PlaceType | 'all';
+  /** 接辞指定キー（例: "suffix:市" / "prefix:王都" / "all"） */
+  affixKey?: string | 'all';
   tags?: string[];
+}
+
+export interface AffixOption {
+  /** 一意キー（`${position}:${text}`） */
+  key: string;
+  text: string;
+  position: 'prefix' | 'suffix';
+  /** 利用者向けラベル（例: "市（接尾辞）" / "王都（接頭辞）"） */
+  label: string;
 }
 
 export interface ComposedPlaceCandidate {
   stem: PlaceStem;
   affix: PlaceAffix;
+  /** 生成時に選択された接辞の読み（reading または reading_variants のいずれか） */
+  affixReading: string;
   text: string;
   reading: string;
   culture: NameCulture;
   placeType: PlaceType;
   tags: string[];
+  /** タグ条件を緩めて生成された場合 true */
+  relaxedTags?: boolean;
 }
+
+export type GeneratedPlaceCandidate =
+  | {
+      source: 'registered';
+      record: EnrichedPlaceRecord;
+      text: string;
+      reading: string;
+      culture: NameCulture;
+      placeType: PlaceType;
+      tags: string[];
+      note: string;
+      isRegisteredMatch: true;
+      matchedRegisteredId: string;
+      relaxedTags?: boolean;
+    }
+  | {
+      source: 'composed';
+      composed: ComposedPlaceCandidate;
+      text: string;
+      reading: string;
+      culture: NameCulture;
+      placeType: PlaceType;
+      tags: string[];
+      note: string;
+      /** 合成結果が登録地名と完全一致した場合 true */
+      isRegisteredMatch: boolean;
+      matchedRegisteredId?: string;
+      relaxedTags?: boolean;
+    };
 
 function normalizeForSearch(text: string): string {
   return text
@@ -63,6 +109,17 @@ function isJapaneseCulture(culture: NameCulture): boolean {
   return culture === 'ja-modern' || culture === 'ja-historical';
 }
 
+function matchesGivenKanjiFilter(
+  givenName: EnrichedGivenNameRecord,
+  kanjiUsability?: KanjiUsabilityFilter,
+): boolean {
+  if (!kanjiUsability || kanjiUsability === 'all') return true;
+  if (kanjiUsability === 'usable') {
+    return givenName.kanjiUsability ? givenName.kanjiUsability.usable : true;
+  }
+  return Boolean(givenName.kanjiUsability && !givenName.kanjiUsability.usable);
+}
+
 export function isWesternFullName(candidate: PersonCandidate): boolean {
   return (
     candidate.surname.culture === 'fantasy-western' &&
@@ -77,11 +134,29 @@ export function needsRuby(text: string): boolean {
   return /[\u3400-\u9FFF\uF900-\uFAFF々ヶ〆]/u.test(text);
 }
 
+export function makeAffixKey(position: 'prefix' | 'suffix', text: string): string {
+  return `${position}:${text}`;
+}
+
+export function parseAffixKey(
+  affixKey?: string | 'all',
+): { position: 'prefix' | 'suffix'; text: string } | null {
+  if (!affixKey || affixKey === 'all') return null;
+  const idx = affixKey.indexOf(':');
+  if (idx <= 0) return null;
+  const pos = affixKey.slice(0, idx);
+  const text = affixKey.slice(idx + 1);
+  if ((pos !== 'prefix' && pos !== 'suffix') || !text) return null;
+  return { position: pos, text };
+}
+
+/**
+ * 姓を文化圏・タグで絞り込む（戸籍の名漢字判定は姓には適用しない）
+ */
 export function filterSurnames(
   surnames: EnrichedSurnameRecord[],
   tags?: string[],
   culture?: PersonCultureFilter,
-  kanjiUsability?: KanjiUsabilityFilter,
 ): EnrichedSurnameRecord[] {
   return surnames.filter((s) => {
     if (culture === 'ja-western-mix') {
@@ -89,16 +164,13 @@ export function filterSurnames(
     } else if (culture && culture !== 'all' && s.culture !== culture) {
       return false;
     }
-    if (kanjiUsability === 'usable' && s.kanjiUsability && !s.kanjiUsability.usable) {
-      return false;
-    }
-    if (kanjiUsability === 'unusable' && (!s.kanjiUsability || s.kanjiUsability.usable)) {
-      return false;
-    }
     return matchesAnyTag(s.tags, tags);
   });
 }
 
+/**
+ * 名を文化圏・性別・戸籍の名漢字判定・タグで絞り込む
+ */
 export function filterGivenNames(
   givenNames: EnrichedGivenNameRecord[],
   filter: PersonFilter,
@@ -112,26 +184,34 @@ export function filterGivenNames(
     if (filter.gender && filter.gender !== 'all' && g.gender !== filter.gender) {
       return false;
     }
-    if (filter.kanjiUsability === 'usable' && g.kanjiUsability && !g.kanjiUsability.usable) {
-      return false;
-    }
-    if (filter.kanjiUsability === 'unusable' && (!g.kanjiUsability || g.kanjiUsability.usable)) {
+    if (!matchesGivenKanjiFilter(g, filter.kanjiUsability)) {
       return false;
     }
     return matchesAnyTag(g.tags, filter.tags);
   });
 }
 
+/**
+ * 登録地名を文化圏・種別・接辞指定・タグで絞り込む
+ */
 export function filterPlaces(
   places: EnrichedPlaceRecord[],
   filter: PlaceFilter,
 ): EnrichedPlaceRecord[] {
+  const parsedAffix = parseAffixKey(filter.affixKey);
   return places.filter((p) => {
     if (filter.culture && filter.culture !== 'all' && p.culture !== filter.culture) {
       return false;
     }
     if (filter.placeType && filter.placeType !== 'all' && p.place_type !== filter.placeType) {
       return false;
+    }
+    if (parsedAffix) {
+      if (parsedAffix.position === 'prefix') {
+        if (!p.text.startsWith(parsedAffix.text)) return false;
+      } else {
+        if (!p.text.endsWith(parsedAffix.text)) return false;
+      }
     }
     return matchesAnyTag(p.tags, filter.tags);
   });
@@ -144,7 +224,7 @@ export function pickRandom<T>(items: T[], rng: () => number = Math.random): T | 
 }
 
 /**
- * 姓・名のロック状態と文化圏ルールを尊重しつつ、人名候補を 1 件生成する
+ * 姓・名のロック状態・文化圏ルール・戸籍の名漢字フィルタ（名のみ）を尊重して人名候補を 1 件生成する
  */
 export function generatePerson(
   dataset: Pick<NameDataset, 'surnames' | 'givenNames'>,
@@ -167,64 +247,18 @@ export function generatePerson(
   const culture = filter.culture ?? 'all';
   const kuFilter = filter.kanjiUsability ?? 'all';
 
-  // 「使用不可の字を含む（創作向け）」指定時は、姓または名に使用不可の字を含む組み合わせを確実に抽選する
-  if (kuFilter === 'unusable') {
-    const unusableGivens = filterGivenNames(dataset.givenNames, { ...filter, kanjiUsability: 'unusable' });
-    const unusableSurnames = filterSurnames(dataset.surnames, filter.tags, culture, 'unusable');
-    const allGivens = filterGivenNames(dataset.givenNames, { ...filter, kanjiUsability: 'all' });
-    const allSurnames = filterSurnames(dataset.surnames, filter.tags, culture, 'all');
-
-    if (lockSurname && current) {
-      const surnameIsUnusable = current.surname.kanjiUsability?.usable === false;
-      const targetGivenPool = surnameIsUnusable ? allGivens : unusableGivens;
-      const g = lockGivenName ? current.givenName : pickRandom(targetGivenPool, rng);
-      if (!g) return null;
-      if (!surnameIsUnusable && g.kanjiUsability?.usable !== false) return null;
-      return { surname: current.surname, givenName: g };
+  // 名ロック中の場合、固定中の名が戸籍の名漢字条件を満たしている必要がある
+  if (lockGivenName && current) {
+    if (!matchesGivenKanjiFilter(current.givenName, kuFilter)) {
+      return null;
     }
-    if (lockGivenName && current) {
-      const givenIsUnusable = current.givenName.kanjiUsability?.usable === false;
-      const targetSurnamePool = givenIsUnusable ? allSurnames : unusableSurnames;
-      const s = pickRandom(targetSurnamePool, rng);
-      if (!s) return null;
-      return { surname: s, givenName: current.givenName };
+    if (lockSurname) {
+      return current;
     }
-
-    const validPairs: Array<() => PersonCandidate | null> = [];
-    if (unusableGivens.length > 0) {
-      validPairs.push(() => {
-        const g = pickRandom(unusableGivens, rng);
-        if (!g) return null;
-        const sPool =
-          culture === 'all'
-            ? filterSurnames(dataset.surnames, filter.tags, g.culture, 'all')
-            : allSurnames;
-        const s = pickRandom(sPool.length > 0 ? sPool : dataset.surnames, rng);
-        return s ? { surname: s, givenName: g } : null;
-      });
-    }
-    if (unusableSurnames.length > 0) {
-      validPairs.push(() => {
-        const s = pickRandom(unusableSurnames, rng);
-        if (!s) return null;
-        const gPool =
-          culture === 'all'
-            ? filterGivenNames(dataset.givenNames, { ...filter, culture: s.culture, kanjiUsability: 'all' })
-            : allGivens;
-        const g = pickRandom(gPool.length > 0 ? gPool : dataset.givenNames, rng);
-        return g ? { surname: s, givenName: g } : null;
-      });
-    }
-    if (validPairs.length === 0) return null;
-    const chosenBuilder = pickRandom(validPairs, rng);
-    return chosenBuilder ? chosenBuilder() : null;
-  }
-
-  // 名ロック中で姓を振り直す場合、all モードでは既存名の文化圏に合わせる
-  if (lockGivenName && !lockSurname && current && culture === 'all') {
-    const targetCulture = current.givenName.culture;
-    const sameCultureSurnames = filterSurnames(dataset.surnames, filter.tags, targetCulture, kuFilter);
-    const fallbackSurnames = filterSurnames(dataset.surnames, undefined, targetCulture, kuFilter);
+    const targetCulture: PersonCultureFilter =
+      culture === 'all' ? current.givenName.culture : culture;
+    const sameCultureSurnames = filterSurnames(dataset.surnames, filter.tags, targetCulture);
+    const fallbackSurnames = filterSurnames(dataset.surnames, undefined, targetCulture);
     const surname = pickRandom(
       sameCultureSurnames.length > 0 ? sameCultureSurnames : fallbackSurnames,
       rng,
@@ -232,34 +266,10 @@ export function generatePerson(
     return surname ? { surname, givenName: current.givenName } : null;
   }
 
-  // 姓の決定
-  let surname: EnrichedSurnameRecord | null;
+  // 姓ロック中で名だけ振り直す場合
   if (lockSurname && current) {
-    surname = current.surname;
-  } else {
-    const surnamePool = filterSurnames(dataset.surnames, filter.tags, culture, kuFilter);
-    const cultureOnlySurnames = filterSurnames(dataset.surnames, undefined, culture, kuFilter);
-    const usableFallback =
-      kuFilter === 'usable'
-        ? filterSurnames(dataset.surnames, undefined, 'all', 'usable')
-        : dataset.surnames;
-    const effectiveSurnames =
-      surnamePool.length > 0
-        ? surnamePool
-        : cultureOnlySurnames.length > 0
-          ? cultureOnlySurnames
-          : usableFallback;
-    surname = pickRandom(effectiveSurnames, rng);
-  }
-  if (!surname) return null;
-
-  // 名の決定（culture === 'all' の場合は姓と同じ文化圏から引いて意図しない混在を防ぐ）
-  let givenName: EnrichedGivenNameRecord | null;
-  if (lockGivenName && current) {
-    givenName = current.givenName;
-  } else {
     const effectiveGivenCulture: PersonCultureFilter =
-      culture === 'all' ? surname.culture : culture;
+      culture === 'all' ? current.surname.culture : culture;
     const givenPool = filterGivenNames(dataset.givenNames, {
       ...filter,
       culture: effectiveGivenCulture,
@@ -273,35 +283,255 @@ export function generatePerson(
             culture: effectiveGivenCulture,
             kanjiUsability: kuFilter,
           });
-    givenName = pickRandom(fallbackGiven, rng);
+    const givenName = pickRandom(fallbackGiven, rng);
+    return givenName ? { surname: current.surname, givenName } : null;
   }
 
+  // 両方ランダム生成: 名の戸籍条件を満たす候補がある文化圏を優先して確実に抽選する
+  if (culture === 'all') {
+    const matchingGivens = filterGivenNames(dataset.givenNames, {
+      ...filter,
+      culture: 'all',
+      kanjiUsability: kuFilter,
+    });
+    const relaxedGivens =
+      matchingGivens.length > 0
+        ? matchingGivens
+        : filterGivenNames(dataset.givenNames, {
+            gender: filter.gender,
+            culture: 'all',
+            kanjiUsability: kuFilter,
+          });
+    if (relaxedGivens.length === 0) return null;
+
+    const validCultures = new Set<NameCulture>(relaxedGivens.map((g) => g.culture));
+    const surnamePool = filterSurnames(dataset.surnames, filter.tags, 'all').filter((s) =>
+      validCultures.has(s.culture),
+    );
+    const fallbackSurnames = dataset.surnames.filter((s) => validCultures.has(s.culture));
+    const surname = pickRandom(
+      surnamePool.length > 0 ? surnamePool : fallbackSurnames,
+      rng,
+    );
+    if (!surname) return null;
+
+    const givenByTag = filterGivenNames(dataset.givenNames, {
+      ...filter,
+      culture: surname.culture,
+      kanjiUsability: kuFilter,
+    });
+    const givenFallback =
+      givenByTag.length > 0
+        ? givenByTag
+        : filterGivenNames(dataset.givenNames, {
+            gender: filter.gender,
+            culture: surname.culture,
+            kanjiUsability: kuFilter,
+          });
+    const givenName = pickRandom(givenFallback, rng);
+    return givenName ? { surname, givenName } : null;
+  }
+
+  // 文化圏指定あり（ja-modern / fantasy-western / ja-historical / ja-western-mix）
+  const surnamePool = filterSurnames(dataset.surnames, filter.tags, culture);
+  const cultureOnlySurnames = filterSurnames(dataset.surnames, undefined, culture);
+  const surname = pickRandom(
+    surnamePool.length > 0 ? surnamePool : cultureOnlySurnames,
+    rng,
+  );
+  if (!surname) return null;
+
+  const givenPool = filterGivenNames(dataset.givenNames, {
+    ...filter,
+    culture,
+    kanjiUsability: kuFilter,
+  });
+  const fallbackGiven =
+    givenPool.length > 0
+      ? givenPool
+      : filterGivenNames(dataset.givenNames, {
+          gender: filter.gender,
+          culture,
+          kanjiUsability: kuFilter,
+        });
+  const givenName = pickRandom(fallbackGiven, rng);
   if (!givenName) return null;
   return { surname, givenName };
 }
 
 /**
+ * 語幹と接辞の相性・一般重複禁止ルールを判定する
+ */
+export function isStemCompatibleWithAffix(stem: PlaceStem, affix: PlaceAffix): boolean {
+  if (stem.culture !== affix.culture) return false;
+
+  // 末尾／先頭重複禁止の一般ルール（例: 星見×見、霧島×島 等）
+  const stemChars = Array.from(stem.text);
+  const affixChars = Array.from(affix.text);
+  if (stemChars.length === 0 || affixChars.length === 0) return false;
+
+  if (affix.position === 'suffix') {
+    if (stem.text.endsWith(affix.text)) return false;
+    if (stemChars[stemChars.length - 1] === affixChars[0]) return false;
+  } else {
+    if (stem.text.startsWith(affix.text)) return false;
+    if (affixChars[affixChars.length - 1] === stemChars[0]) return false;
+  }
+
+  // 語幹文字数制限
+  if (affix.min_stem_length !== undefined && stemChars.length < affix.min_stem_length) {
+    return false;
+  }
+  if (affix.max_stem_length !== undefined && stemChars.length > affix.max_stem_length) {
+    return false;
+  }
+
+  // 除外語幹タグ
+  const excluded = affix.excluded_stem_tags ?? [];
+  if (excluded.length > 0 && excluded.some((t) => stem.tags.includes(t))) {
+    return false;
+  }
+
+  // 必須語幹タグ（いずれか 1 つ以上）
+  const required = affix.required_stem_tags ?? [];
+  if (required.length > 0 && !required.some((t) => stem.tags.includes(t))) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * 接辞の主読みまたは reading_variants から読みを決定論的に選ぶ
+ */
+export function pickAffixReading(affix: PlaceAffix, rng: () => number = Math.random): string {
+  const variants = affix.reading_variants ?? [];
+  if (variants.length === 0) return affix.reading;
+
+  // 主読みを優先（65%）しつつ、残り 35% で reading_variants を均等選択
+  const r = rng();
+  if (r < 0.65) {
+    return affix.reading;
+  }
+  const normalized = (r - 0.65) / 0.35;
+  const idx = Math.min(Math.floor(normalized * variants.length), variants.length - 1);
+  return variants[idx] ?? affix.reading;
+}
+
+/**
+ * 文化圏・種別に連動する接辞選択肢一覧を返す（同じ表記＋位置は 1 つにまとめる）
+ */
+export function getAvailableAffixOptions(
+  placeParts: PlacePartsConfig,
+  filter: { culture?: PlaceCultureFilter; placeType?: PlaceType | 'all' } = {},
+): AffixOption[] {
+  const seen = new Set<string>();
+  const options: AffixOption[] = [];
+
+  for (const af of placeParts.affixes) {
+    if (filter.culture && filter.culture !== 'all' && af.culture !== filter.culture) continue;
+    if (filter.placeType && filter.placeType !== 'all' && af.place_type !== filter.placeType) {
+      continue;
+    }
+    const key = makeAffixKey(af.position, af.text);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    options.push({
+      key,
+      text: af.text,
+      position: af.position,
+      label: `${af.text}（${af.position === 'prefix' ? '接頭辞' : '接尾辞'}）`,
+    });
+  }
+
+  return options;
+}
+
+/**
  * 語幹と接辞（接頭辞／接尾辞）を組み合わせて合成地名を 1 件生成する
  */
-export function composePlace(stem: PlaceStem, affix: PlaceAffix): ComposedPlaceCandidate {
+export function composePlace(
+  stem: PlaceStem,
+  affix: PlaceAffix,
+  options: { rng?: () => number; affixReading?: string; relaxedTags?: boolean } = {},
+): ComposedPlaceCandidate {
+  const affixReading = options.affixReading ?? pickAffixReading(affix, options.rng);
   const text = affix.position === 'prefix' ? `${affix.text}${stem.text}` : `${stem.text}${affix.text}`;
   const reading =
-    affix.position === 'prefix' ? `${affix.reading}${stem.reading}` : `${stem.reading}${affix.reading}`;
+    affix.position === 'prefix' ? `${affixReading}${stem.reading}` : `${stem.reading}${affixReading}`;
   const tags = Array.from(new Set([...stem.tags, ...affix.tags]));
 
   return {
     stem,
     affix,
+    affixReading,
     text,
     reading,
     culture: stem.culture,
     placeType: affix.place_type,
     tags,
+    ...(options.relaxedTags ? { relaxedTags: true } : {}),
   };
 }
 
+function collectCompatiblePlacePairs(
+  placeParts: PlacePartsConfig,
+  options: {
+    filter?: PlaceFilter;
+    current?: ComposedPlaceCandidate | null;
+    lockStem?: boolean;
+    lockAffix?: boolean;
+    ignoreTags?: boolean;
+  },
+): Array<{ stem: PlaceStem; affix: PlaceAffix }> {
+  const { filter = {}, current = null, lockStem = false, lockAffix = false, ignoreTags = false } = options;
+  const culture = filter.culture ?? 'all';
+  const placeType = filter.placeType ?? 'all';
+  const parsedAffix = parseAffixKey(filter.affixKey);
+  const tags = ignoreTags ? undefined : filter.tags;
+
+  const candidateStems: PlaceStem[] =
+    lockStem && current
+      ? [current.stem]
+      : placeParts.stems.filter((s) => culture === 'all' || s.culture === culture);
+
+  const candidateAffixes: PlaceAffix[] =
+    lockAffix && current
+      ? [current.affix]
+      : placeParts.affixes.filter((a) => {
+          if (culture !== 'all' && a.culture !== culture) return false;
+          if (placeType !== 'all' && a.place_type !== placeType) return false;
+          if (parsedAffix) {
+            if (a.position !== parsedAffix.position || a.text !== parsedAffix.text) return false;
+          }
+          return true;
+        });
+
+  const pairs: Array<{ stem: PlaceStem; affix: PlaceAffix }> = [];
+  for (const stem of candidateStems) {
+    if (culture !== 'all' && stem.culture !== culture) continue;
+    for (const affix of candidateAffixes) {
+      if (culture !== 'all' && affix.culture !== culture) continue;
+      if (placeType !== 'all' && affix.place_type !== placeType) continue;
+      if (parsedAffix && (affix.position !== parsedAffix.position || affix.text !== parsedAffix.text)) {
+        continue;
+      }
+      if (!isStemCompatibleWithAffix(stem, affix)) continue;
+
+      if (tags && tags.length > 0) {
+        const combinedTags = [...stem.tags, ...affix.tags];
+        if (!matchesAnyTag(combinedTags, tags)) continue;
+      }
+      pairs.push({ stem, affix });
+    }
+  }
+  return pairs;
+}
+
 /**
- * 地名パーツ辞書から語幹ロック・接辞ロックを尊重して合成地名を 1 件生成する
+ * 地名パーツ辞書から条件・相性・ロックを厳守して合成地名を 1 件生成する
+ * - 文化圏・種別・接辞・相性条件は厳守（別文化圏・別種別へ黙ってフォールバックしない）
+ * - タグ条件のみ候補 0 件時に緩和を許容し relaxedTags: true を付与する
  */
 export function generateComposedPlace(
   placeParts: PlacePartsConfig,
@@ -313,68 +543,266 @@ export function generateComposedPlace(
     rng?: () => number;
   } = {},
 ): ComposedPlaceCandidate | null {
+  const { filter = {}, current = null, lockStem = false, lockAffix = false, rng = Math.random } = options;
+
+  let pairs = collectCompatiblePlacePairs(placeParts, {
+    filter,
+    current,
+    lockStem,
+    lockAffix,
+    ignoreTags: false,
+  });
+  let relaxedTags = false;
+
+  if (pairs.length === 0 && filter.tags && filter.tags.length > 0) {
+    pairs = collectCompatiblePlacePairs(placeParts, {
+      filter,
+      current,
+      lockStem,
+      lockAffix,
+      ignoreTags: true,
+    });
+    relaxedTags = pairs.length > 0;
+  }
+
+  const chosen = pickRandom(pairs, rng);
+  if (!chosen) return null;
+
+  return composePlace(chosen.stem, chosen.affix, { rng, relaxedTags });
+}
+
+function toRegisteredGeneratedPlace(
+  record: EnrichedPlaceRecord,
+  relaxedTags = false,
+): GeneratedPlaceCandidate {
+  return {
+    source: 'registered',
+    record,
+    text: record.text,
+    reading: record.reading,
+    culture: record.culture,
+    placeType: record.place_type,
+    tags: record.tags,
+    note: record.note,
+    isRegisteredMatch: true,
+    matchedRegisteredId: record.id,
+    ...(relaxedTags ? { relaxedTags: true } : {}),
+  };
+}
+
+function toComposedGeneratedPlace(
+  composed: ComposedPlaceCandidate,
+  registeredByText: ReadonlyMap<string, EnrichedPlaceRecord>,
+): GeneratedPlaceCandidate {
+  const matched = registeredByText.get(composed.text);
+  return {
+    source: 'composed',
+    composed,
+    text: composed.text,
+    reading: composed.reading,
+    culture: composed.culture,
+    placeType: composed.placeType,
+    tags: composed.tags,
+    note: composed.stem.note,
+    isRegisteredMatch: Boolean(matched),
+    ...(matched ? { matchedRegisteredId: matched.id } : {}),
+    ...(composed.relaxedTags ? { relaxedTags: true } : {}),
+  };
+}
+
+function getRegisteredPoolWithTagFallback(
+  places: EnrichedPlaceRecord[],
+  filter: PlaceFilter,
+): { pool: EnrichedPlaceRecord[]; relaxedTags: boolean } {
+  const strict = filterPlaces(places, filter);
+  if (strict.length > 0 || !filter.tags || filter.tags.length === 0) {
+    return { pool: strict, relaxedTags: false };
+  }
+  const relaxed = filterPlaces(places, { ...filter, tags: undefined });
+  return { pool: relaxed, relaxedTags: relaxed.length > 0 };
+}
+
+/**
+ * 3 モード（both / registered / compose）対応の地名ランダム生成（1 件）
+ * - both モードで両方に候補がある場合は登録地名 50% / 合成地名 50% で出典を先に決定する
+ */
+export function generatePlace(
+  dataset: Pick<NameDataset, 'places' | 'placeParts'>,
+  options: {
+    mode?: PlaceMode;
+    filter?: PlaceFilter;
+    currentComposed?: ComposedPlaceCandidate | null;
+    lockStem?: boolean;
+    lockAffix?: boolean;
+    rng?: () => number;
+  } = {},
+): GeneratedPlaceCandidate | null {
   const {
+    mode = 'both',
     filter = {},
-    current = null,
+    currentComposed = null,
     lockStem = false,
     lockAffix = false,
     rng = Math.random,
   } = options;
 
-  const culture = filter.culture ?? 'all';
+  const registeredByText = new Map<string, EnrichedPlaceRecord>(
+    dataset.places.map((p) => [p.text, p]),
+  );
 
-  const filterStemsBy = (c: PlaceCultureFilter, tags?: string[]) =>
-    placeParts.stems.filter((s) => {
-      if (c !== 'all' && s.culture !== c) return false;
-      return matchesAnyTag(s.tags, tags);
-    });
-
-  const filterAffixesBy = (c: PlaceCultureFilter, placeType?: PlaceType | 'all', tags?: string[]) =>
-    placeParts.affixes.filter((a) => {
-      if (c !== 'all' && a.culture !== c) return false;
-      if (placeType && placeType !== 'all' && a.place_type !== placeType) return false;
-      return matchesAnyTag(a.tags, tags);
-    });
-
-  // 接辞ロック中で語幹を振り直す場合、all モードでは既存接辞と同じ文化圏の語幹から引く
-  if (lockAffix && !lockStem && current && culture === 'all') {
-    const targetCulture = current.affix.culture;
-    const stemPool = filterStemsBy(targetCulture, filter.tags);
-    const fallbackStems = filterStemsBy(targetCulture);
-    const stem = pickRandom(stemPool.length > 0 ? stemPool : fallbackStems, rng);
-    return stem ? composePlace(stem, current.affix) : null;
-  }
-
-  let stem: PlaceStem | null;
-  if (lockStem && current) {
-    stem = current.stem;
-  } else {
-    const stemPool = filterStemsBy(culture, filter.tags);
-    const cultureStems = filterStemsBy(culture);
-    stem = pickRandom(stemPool.length > 0 ? stemPool : cultureStems, rng);
-  }
-  if (!stem) return null;
-
-  let affix: PlaceAffix | null;
-  if (lockAffix && current) {
-    affix = current.affix;
-  } else {
-    const targetCulture: PlaceCultureFilter = culture === 'all' ? stem.culture : culture;
-    const affixPool = filterAffixesBy(targetCulture, filter.placeType, filter.tags);
-    const typeOnlyAffixes = filterAffixesBy(targetCulture, filter.placeType);
-    const cultureAffixes = filterAffixesBy(targetCulture);
-    affix = pickRandom(
-      affixPool.length > 0
-        ? affixPool
-        : typeOnlyAffixes.length > 0
-          ? typeOnlyAffixes
-          : cultureAffixes,
+  // 合成地名ロック中は compose として生成する
+  if ((lockStem || lockAffix) && currentComposed && mode !== 'registered') {
+    if (!dataset.placeParts) return null;
+    const composed = generateComposedPlace(dataset.placeParts, {
+      filter,
+      current: currentComposed,
+      lockStem,
+      lockAffix,
       rng,
-    );
+    });
+    return composed ? toComposedGeneratedPlace(composed, registeredByText) : null;
   }
-  if (!affix) return null;
 
-  return composePlace(stem, affix);
+  if (mode === 'registered') {
+    const { pool, relaxedTags } = getRegisteredPoolWithTagFallback(dataset.places, filter);
+    const picked = pickRandom(pool, rng);
+    return picked ? toRegisteredGeneratedPlace(picked, relaxedTags) : null;
+  }
+
+  if (mode === 'compose') {
+    if (!dataset.placeParts) return null;
+    const composed = generateComposedPlace(dataset.placeParts, { filter, rng });
+    return composed ? toComposedGeneratedPlace(composed, registeredByText) : null;
+  }
+
+  // mode === 'both'
+  const regResult = getRegisteredPoolWithTagFallback(dataset.places, filter);
+  const canRegistered = regResult.pool.length > 0;
+  const canComposed = Boolean(
+    dataset.placeParts &&
+      (collectCompatiblePlacePairs(dataset.placeParts, { filter, ignoreTags: false }).length > 0 ||
+        (filter.tags &&
+          filter.tags.length > 0 &&
+          collectCompatiblePlacePairs(dataset.placeParts, { filter, ignoreTags: true }).length > 0)),
+  );
+
+  if (!canRegistered && !canComposed) return null;
+  if (canRegistered && !canComposed) {
+    const picked = pickRandom(regResult.pool, rng);
+    return picked ? toRegisteredGeneratedPlace(picked, regResult.relaxedTags) : null;
+  }
+  if (!canRegistered && canComposed && dataset.placeParts) {
+    const composed = generateComposedPlace(dataset.placeParts, { filter, rng });
+    return composed ? toComposedGeneratedPlace(composed, registeredByText) : null;
+  }
+
+  // 両方に候補がある場合は 50:50 で出典を先に決定
+  if (rng() < 0.5) {
+    const picked = pickRandom(regResult.pool, rng);
+    return picked ? toRegisteredGeneratedPlace(picked, regResult.relaxedTags) : null;
+  }
+  const composed = generateComposedPlace(dataset.placeParts!, { filter, rng });
+  return composed ? toComposedGeneratedPlace(composed, registeredByText) : null;
+}
+
+/**
+ * 3 モード対応の地名候補一括生成（既定 5 件・重複なし）
+ * - both モードで両方に候補がある場合は可能な範囲で登録地名と合成地名を混ぜる
+ */
+export function generatePlaceBatch(
+  dataset: Pick<NameDataset, 'places' | 'placeParts'>,
+  options: {
+    mode?: PlaceMode;
+    filter?: PlaceFilter;
+    currentComposed?: ComposedPlaceCandidate | null;
+    lockStem?: boolean;
+    lockAffix?: boolean;
+    count?: number;
+    rng?: () => number;
+  } = {},
+): GeneratedPlaceCandidate[] {
+  const {
+    mode = 'both',
+    filter = {},
+    currentComposed = null,
+    lockStem = false,
+    lockAffix = false,
+    count = 5,
+    rng = Math.random,
+  } = options;
+
+  const registeredByText = new Map<string, EnrichedPlaceRecord>(
+    dataset.places.map((p) => [p.text, p]),
+  );
+
+  const results: GeneratedPlaceCandidate[] = [];
+  const seen = new Set<string>();
+  const tryPush = (cand: GeneratedPlaceCandidate | null): boolean => {
+    if (!cand) return false;
+    const key = `${cand.text}|${cand.reading}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    results.push(cand);
+    return true;
+  };
+
+  if (mode === 'registered' || mode === 'compose' || ((lockStem || lockAffix) && currentComposed)) {
+    const maxAttempts = count * 12;
+    for (let i = 0; i < maxAttempts && results.length < count; i++) {
+      tryPush(
+        generatePlace(dataset, {
+          mode,
+          filter,
+          currentComposed,
+          lockStem,
+          lockAffix,
+          rng,
+        }),
+      );
+    }
+    return results;
+  }
+
+  // mode === 'both': 登録地名と合成地名を交互に試行して混ざる候補を作る
+  const regResult = getRegisteredPoolWithTagFallback(dataset.places, filter);
+  const hasRegistered = regResult.pool.length > 0;
+  const hasComposed = Boolean(
+    dataset.placeParts &&
+      (collectCompatiblePlacePairs(dataset.placeParts, { filter, ignoreTags: false }).length > 0 ||
+        (filter.tags &&
+          filter.tags.length > 0 &&
+          collectCompatiblePlacePairs(dataset.placeParts, { filter, ignoreTags: true }).length > 0)),
+  );
+
+  if (!hasRegistered && !hasComposed) return [];
+
+  const startWithRegistered = rng() < 0.5;
+  const maxAttempts = count * 14;
+  for (let i = 0; i < maxAttempts && results.length < count; i++) {
+    const preferRegistered = i % 2 === 0 ? startWithRegistered : !startWithRegistered;
+    let added = false;
+
+    if (preferRegistered && hasRegistered) {
+      const picked = pickRandom(regResult.pool, rng);
+      added = tryPush(picked ? toRegisteredGeneratedPlace(picked, regResult.relaxedTags) : null);
+    } else if (!preferRegistered && hasComposed && dataset.placeParts) {
+      const composed = generateComposedPlace(dataset.placeParts, { filter, rng });
+      added = tryPush(composed ? toComposedGeneratedPlace(composed, registeredByText) : null);
+    }
+
+    // 優先側が重複などで追加できなかった場合はもう一方を試行
+    if (!added) {
+      if (preferRegistered && hasComposed && dataset.placeParts) {
+        const composed = generateComposedPlace(dataset.placeParts, { filter, rng });
+        tryPush(composed ? toComposedGeneratedPlace(composed, registeredByText) : null);
+      } else if (!preferRegistered && hasRegistered) {
+        const picked = pickRandom(regResult.pool, rng);
+        tryPush(picked ? toRegisteredGeneratedPlace(picked, regResult.relaxedTags) : null);
+      }
+    }
+  }
+
+  return results;
 }
 
 /**

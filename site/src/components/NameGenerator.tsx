@@ -8,7 +8,6 @@ import {
   PLACE_TYPE_LABELS,
   PLACE_TYPES,
   type NameGender,
-  type PlaceRecord,
   type PlaceType,
 } from '../../../schema/name.js';
 import type { EnrichedNameRecord, NameDataset } from '../lib/name-data.js';
@@ -19,17 +18,20 @@ import {
   findMatchingWikiIdsForPerson,
   formatPersonCopyText,
   formatSingleCopyText,
-  generateComposedPlace,
   generatePerson,
+  generatePlace,
+  generatePlaceBatch,
+  getAvailableAffixOptions,
   isWesternFullName,
-  pickRandom,
   searchNameRecords,
-  type ComposedPlaceCandidate,
   type CopyFormat,
+  type GeneratedPlaceCandidate,
   type KanjiUsabilityFilter,
   type PersonCandidate,
   type PersonCultureFilter,
   type PlaceCultureFilter,
+  type PlaceFilter,
+  type PlaceMode,
 } from '../lib/name-generator.js';
 
 interface NameGeneratorProps {
@@ -40,7 +42,6 @@ interface NameGeneratorProps {
 }
 
 type ActiveTab = 'person' | 'place' | 'search';
-type PlaceMode = 'registered' | 'compose';
 
 const COPY_FORMAT_LABELS: Record<CopyFormat, string> = {
   kakuyomu: 'カクヨム記法ルビ（|漢字《よみ》）',
@@ -61,26 +62,41 @@ const PLACE_CULTURE_OPTIONS: { value: PlaceCultureFilter; label: string }[] = [
 
 const KANJI_USABILITY_OPTIONS: { value: KanjiUsabilityFilter; label: string }[] = [
   { value: 'all', label: '指定なし' },
-  { value: 'usable', label: '戸籍使用可のみ' },
+  { value: 'usable', label: '使用可のみ' },
   { value: 'unusable', label: '不可の字を含む（創作向け）' },
 ];
 
-function renderKanjiBadge(ku: KanjiUsability | undefined, isSurname = false) {
+const GIVEN_KANJI_TOOLTIP =
+  '常用漢字・人名用漢字・かな等による、戸籍の「名」に使える文字かどうかの判定です（姓や地名の制限とは異なります）';
+
+function renderGivenKanjiBadge(ku: KanjiUsability | undefined) {
   if (!ku) return null;
-  const tooltip = isSurname
-    ? '戸籍の「名」に使える漢字かどうかの判定です（姓の戸籍上の制限とは異なります）'
-    : '戸籍の「名」に使える漢字かどうかの判定です（常用漢字2,136字＋人名用漢字864字＋かな・々）';
   if (ku.usable) {
     return (
-      <span className="gen-kanji-badge is-usable" title={tooltip}>
-        戸籍使用可
+      <span className="gen-kanji-badge is-usable" title={GIVEN_KANJI_TOOLTIP}>
+        戸籍の名に使用可
       </span>
     );
   }
   return (
-    <span className="gen-kanji-badge is-unusable" title={tooltip}>
-      戸籍使用不可（創作向け） 不可: {ku.unusableChars.join('・')}
+    <span className="gen-kanji-badge is-unusable" title={GIVEN_KANJI_TOOLTIP}>
+      戸籍の名に使用不可（創作向け） 不可: {ku.unusableChars.join('・')}
     </span>
+  );
+}
+
+function renderPlaceSourceBadge(cand: GeneratedPlaceCandidate) {
+  return (
+    <>
+      <span
+        className={`gen-source-badge ${cand.source === 'registered' ? 'is-registered' : 'is-composed'}`}
+      >
+        {cand.source === 'registered' ? '登録地名' : '合成地名'}
+      </span>
+      {cand.source === 'composed' && cand.isRegisteredMatch && (
+        <span className="gen-source-badge is-registered-match">登録済み</span>
+      )}
+    </>
   );
 }
 
@@ -109,18 +125,16 @@ export default function NameGenerator({
   const [currentPerson, setCurrentPerson] = useState<PersonCandidate | null>(null);
   const [batchPersons, setBatchPersons] = useState<PersonCandidate[]>([]);
 
-  // 地名タブ状態
-  const [placeMode, setPlaceMode] = useState<PlaceMode>('registered');
+  // 地名タブ状態（初期表示: 両方からランダム、1件＋候補5件を即生成）
+  const [placeMode, setPlaceMode] = useState<PlaceMode>('both');
   const [placeCulture, setPlaceCulture] = useState<PlaceCultureFilter>('all');
   const [placeType, setPlaceType] = useState<PlaceType | 'all'>('all');
+  const [placeAffixKey, setPlaceAffixKey] = useState<string>('all');
   const [placeTags, setPlaceTags] = useState<string[]>([]);
-  const [pickedPlace, setPickedPlace] = useState<PlaceRecord | null>(null);
-
-  // 地名合成モード状態
   const [lockStem, setLockStem] = useState(false);
   const [lockAffix, setLockAffix] = useState(false);
-  const [composedPlace, setComposedPlace] = useState<ComposedPlaceCandidate | null>(null);
-  const [batchComposedPlaces, setBatchComposedPlaces] = useState<ComposedPlaceCandidate[]>([]);
+  const [currentPlace, setCurrentPlace] = useState<GeneratedPlaceCandidate | null>(null);
+  const [batchPlaces, setBatchPlaces] = useState<GeneratedPlaceCandidate[]>([]);
 
   // 横断検索タブ状態
   const [searchQuery, setSearchQuery] = useState('');
@@ -137,10 +151,9 @@ export default function NameGenerator({
         if (!mounted) return;
         setDataset(data);
         setCurrentPerson(generatePerson(data));
-        setPickedPlace(pickRandom(data.places));
-        if (data.placeParts) {
-          setComposedPlace(generateComposedPlace(data.placeParts));
-        }
+        const initialPlace = generatePlace(data, { mode: 'both' });
+        setCurrentPlace(initialPlace);
+        setBatchPlaces(generatePlaceBatch(data, { mode: 'both', count: 5 }));
         setLoading(false);
       })
       .catch((err) => {
@@ -165,34 +178,56 @@ export default function NameGenerator({
     }
   }, []);
 
-  const toggleTag = (tag: string, list: string[], setter: (next: string[]) => void) => {
-    setter(list.includes(tag) ? list.filter((t) => t !== tag) : [...list, tag]);
+  // --- 人名タブハンドラ ---
+  const regeneratePersonWith = (next: {
+    culture?: PersonCultureFilter;
+    gender?: NameGender | 'all';
+    kanji?: KanjiUsabilityFilter;
+    tags?: string[];
+  }) => {
+    if (!dataset) return;
+    setCurrentPerson(
+      generatePerson(dataset, {
+        filter: {
+          culture: next.culture ?? personCulture,
+          gender: next.gender ?? gender,
+          tags: next.tags ?? personTags,
+          kanjiUsability: next.kanji ?? kanjiFilter,
+        },
+      }),
+    );
   };
 
   const handleSelectPersonCulture = (nextCulture: PersonCultureFilter) => {
     setPersonCulture(nextCulture);
     setLockSurname(false);
     setLockGivenName(false);
-    if (dataset) {
-      setCurrentPerson(
-        generatePerson(dataset, {
-          filter: { culture: nextCulture, gender, tags: personTags, kanjiUsability: kanjiFilter },
-        }),
-      );
-    }
+    regeneratePersonWith({ culture: nextCulture });
+  };
+
+  const handleSelectGender = (nextGender: NameGender | 'all') => {
+    setGender(nextGender);
+    setLockGivenName(false);
+    regeneratePersonWith({ gender: nextGender });
   };
 
   const handleSelectKanjiFilter = (nextKanji: KanjiUsabilityFilter) => {
     setKanjiFilter(nextKanji);
-    setLockSurname(false);
     setLockGivenName(false);
-    if (dataset) {
-      setCurrentPerson(
-        generatePerson(dataset, {
-          filter: { culture: personCulture, gender, tags: personTags, kanjiUsability: nextKanji },
-        }),
-      );
-    }
+    regeneratePersonWith({ kanji: nextKanji });
+  };
+
+  const handleTogglePersonTag = (tag: string) => {
+    const nextTags = personTags.includes(tag)
+      ? personTags.filter((t) => t !== tag)
+      : [...personTags, tag];
+    setPersonTags(nextTags);
+    regeneratePersonWith({ tags: nextTags });
+  };
+
+  const handleResetPersonTags = () => {
+    setPersonTags([]);
+    regeneratePersonWith({ tags: [] });
   };
 
   const handleGeneratePerson = (overrideLock?: { surname?: boolean; given?: boolean }) => {
@@ -221,52 +256,137 @@ export default function NameGenerator({
     setBatchPersons(list);
   };
 
+  // --- 地名タブ派生データ＆ハンドラ ---
+  const availableAffixOptions = useMemo(() => {
+    if (!dataset?.placeParts) return [];
+    return getAvailableAffixOptions(dataset.placeParts, {
+      culture: placeCulture,
+      placeType,
+    });
+  }, [dataset, placeCulture, placeType]);
+
+  const currentPlaceFilter: PlaceFilter = useMemo(
+    () => ({
+      culture: placeCulture,
+      placeType,
+      affixKey: placeAffixKey,
+      tags: placeTags,
+    }),
+    [placeCulture, placeType, placeAffixKey, placeTags],
+  );
+
   const filteredPlaces = useMemo(() => {
     if (!dataset) return [];
-    return filterPlaces(dataset.places, { culture: placeCulture, placeType, tags: placeTags });
-  }, [dataset, placeCulture, placeType, placeTags]);
+    return filterPlaces(dataset.places, currentPlaceFilter);
+  }, [dataset, currentPlaceFilter]);
 
-  const handlePickPlace = () => {
-    setPickedPlace(pickRandom(filteredPlaces));
+  const regeneratePlaceState = (
+    nextMode: PlaceMode,
+    nextFilter: PlaceFilter,
+  ) => {
+    setLockStem(false);
+    setLockAffix(false);
+    if (!dataset) return;
+    setCurrentPlace(generatePlace(dataset, { mode: nextMode, filter: nextFilter }));
+    setBatchPlaces(generatePlaceBatch(dataset, { mode: nextMode, filter: nextFilter, count: 5 }));
+  };
+
+  const handleSelectPlaceMode = (nextMode: PlaceMode) => {
+    setPlaceMode(nextMode);
+    regeneratePlaceState(nextMode, currentPlaceFilter);
   };
 
   const handleSelectPlaceCulture = (nextCulture: PlaceCultureFilter) => {
     setPlaceCulture(nextCulture);
-    setLockStem(false);
-    setLockAffix(false);
-    if (dataset?.placeParts) {
-      setComposedPlace(
-        generateComposedPlace(dataset.placeParts, {
-          filter: { culture: nextCulture, placeType, tags: placeTags },
-        }),
-      );
-    }
-  };
-
-  const handleGenerateComposedPlace = (overrideLock?: { stem?: boolean; affix?: boolean }) => {
-    if (!dataset?.placeParts) return;
-    const next = generateComposedPlace(dataset.placeParts, {
-      filter: { culture: placeCulture, placeType, tags: placeTags },
-      current: composedPlace,
-      lockStem: overrideLock?.stem ?? lockStem,
-      lockAffix: overrideLock?.affix ?? lockAffix,
+    const nextOptions = dataset?.placeParts
+      ? getAvailableAffixOptions(dataset.placeParts, { culture: nextCulture, placeType })
+      : [];
+    const nextAffix = nextOptions.some((o) => o.key === placeAffixKey) ? placeAffixKey : 'all';
+    setPlaceAffixKey(nextAffix);
+    regeneratePlaceState(placeMode, {
+      culture: nextCulture,
+      placeType,
+      affixKey: nextAffix,
+      tags: placeTags,
     });
-    setComposedPlace(next);
   };
 
-  const handleGenerateComposedBatch = () => {
-    if (!dataset?.placeParts) return;
-    const list: ComposedPlaceCandidate[] = [];
-    for (let i = 0; i < 5; i++) {
-      const candidate = generateComposedPlace(dataset.placeParts, {
-        filter: { culture: placeCulture, placeType, tags: placeTags },
-        current: composedPlace,
-        lockStem,
-        lockAffix,
-      });
-      if (candidate) list.push(candidate);
-    }
-    setBatchComposedPlaces(list);
+  const handleSelectPlaceType = (nextType: PlaceType | 'all') => {
+    setPlaceType(nextType);
+    const nextOptions = dataset?.placeParts
+      ? getAvailableAffixOptions(dataset.placeParts, { culture: placeCulture, placeType: nextType })
+      : [];
+    const nextAffix = nextOptions.some((o) => o.key === placeAffixKey) ? placeAffixKey : 'all';
+    setPlaceAffixKey(nextAffix);
+    regeneratePlaceState(placeMode, {
+      culture: placeCulture,
+      placeType: nextType,
+      affixKey: nextAffix,
+      tags: placeTags,
+    });
+  };
+
+  const handleSelectPlaceAffix = (nextAffix: string) => {
+    setPlaceAffixKey(nextAffix);
+    regeneratePlaceState(placeMode, {
+      culture: placeCulture,
+      placeType,
+      affixKey: nextAffix,
+      tags: placeTags,
+    });
+  };
+
+  const handleTogglePlaceTag = (tag: string) => {
+    const nextTags = placeTags.includes(tag)
+      ? placeTags.filter((t) => t !== tag)
+      : [...placeTags, tag];
+    setPlaceTags(nextTags);
+    regeneratePlaceState(placeMode, {
+      culture: placeCulture,
+      placeType,
+      affixKey: placeAffixKey,
+      tags: nextTags,
+    });
+  };
+
+  const handleResetPlaceTags = () => {
+    setPlaceTags([]);
+    regeneratePlaceState(placeMode, {
+      culture: placeCulture,
+      placeType,
+      affixKey: placeAffixKey,
+      tags: [],
+    });
+  };
+
+  const handleGeneratePlace = (overrideLock?: { stem?: boolean; affix?: boolean }) => {
+    if (!dataset) return;
+    const currentComposed = currentPlace?.source === 'composed' ? currentPlace.composed : null;
+    const effectiveLockStem = overrideLock?.stem ?? (currentComposed ? lockStem : false);
+    const effectiveLockAffix = overrideLock?.affix ?? (currentComposed ? lockAffix : false);
+    const next = generatePlace(dataset, {
+      mode: placeMode,
+      filter: currentPlaceFilter,
+      currentComposed,
+      lockStem: effectiveLockStem,
+      lockAffix: effectiveLockAffix,
+    });
+    setCurrentPlace(next);
+  };
+
+  const handleGeneratePlaceBatch = () => {
+    if (!dataset) return;
+    const currentComposed = currentPlace?.source === 'composed' ? currentPlace.composed : null;
+    setBatchPlaces(
+      generatePlaceBatch(dataset, {
+        mode: placeMode,
+        filter: currentPlaceFilter,
+        currentComposed,
+        lockStem: currentComposed ? lockStem : false,
+        lockAffix: currentComposed ? lockAffix : false,
+        count: 5,
+      }),
+    );
   };
 
   const searchHits: EnrichedNameRecord[] = useMemo(() => {
@@ -316,7 +436,7 @@ export default function NameGenerator({
           className={`gen-tab ${activeTab === 'place' ? 'is-active' : ''}`}
           onClick={() => setActiveTab('place')}
         >
-          地名（登録 {dataset.places.length} 件＋合成）
+          地名生成（登録 {dataset.places.length} 件＋合成）
         </button>
         <button
           type="button"
@@ -354,7 +474,7 @@ export default function NameGenerator({
                 <button
                   type="button"
                   className={`gen-chip ${gender === 'all' ? 'is-selected' : ''}`}
-                  onClick={() => setGender('all')}
+                  onClick={() => handleSelectGender('all')}
                 >
                   すべて
                 </button>
@@ -363,7 +483,7 @@ export default function NameGenerator({
                     key={g}
                     type="button"
                     className={`gen-chip ${gender === g ? 'is-selected' : ''}`}
-                    onClick={() => setGender(g)}
+                    onClick={() => handleSelectGender(g)}
                   >
                     {NAME_GENDER_LABELS[g]}
                   </button>
@@ -372,7 +492,9 @@ export default function NameGenerator({
             </div>
 
             <div className="gen-filter-row">
-              <span className="gen-filter-label">戸籍漢字</span>
+              <span className="gen-filter-label" title={GIVEN_KANJI_TOOLTIP}>
+                戸籍の名に使える漢字
+              </span>
               <div className="gen-chip-group">
                 {KANJI_USABILITY_OPTIONS.map((opt) => (
                   <button
@@ -394,7 +516,7 @@ export default function NameGenerator({
                   <button
                     type="button"
                     className="gen-reset-link"
-                    onClick={() => setPersonTags([])}
+                    onClick={handleResetPersonTags}
                   >
                     解除
                   </button>
@@ -406,7 +528,7 @@ export default function NameGenerator({
                     key={t.name}
                     type="button"
                     className={`gen-chip ${personTags.includes(t.name) ? 'is-selected' : ''}`}
-                    onClick={() => toggleTag(t.name, personTags, setPersonTags)}
+                    onClick={() => handleTogglePersonTag(t.name)}
                     title={t.description}
                   >
                     #{t.name}
@@ -425,7 +547,6 @@ export default function NameGenerator({
                     <div className="gen-name-part" key="surname">
                       <span className="gen-reading">{currentPerson.surname.reading}</span>
                       <span className="gen-text">{currentPerson.surname.text}</span>
-                      {renderKanjiBadge(currentPerson.surname.kanjiUsability, true)}
                       <button
                         type="button"
                         className={`gen-lock-btn ${lockSurname ? 'is-locked' : ''}`}
@@ -440,7 +561,7 @@ export default function NameGenerator({
                     <div className="gen-name-part" key="given">
                       <span className="gen-reading">{currentPerson.givenName.reading}</span>
                       <span className="gen-text">{currentPerson.givenName.text}</span>
-                      {renderKanjiBadge(currentPerson.givenName.kanjiUsability, false)}
+                      {renderGivenKanjiBadge(currentPerson.givenName.kanjiUsability)}
                       <button
                         type="button"
                         className={`gen-lock-btn ${lockGivenName ? 'is-locked' : ''}`}
@@ -538,14 +659,14 @@ export default function NameGenerator({
               </>
             ) : (
               <p className="gen-status">
-                選択した条件に一致する候補が見つかりませんでした。タグや性別・文化圏を緩めてお試しください。
+                選択した条件に一致する候補が見つかりませんでした。タグや性別・文化圏・戸籍の名漢字条件を緩めてお試しください。
               </p>
             )}
           </div>
 
           {batchPersons.length > 0 && (
             <div className="gen-batch-box">
-              <h3 className="gen-sub-title">生成候補（5 件）</h3>
+              <h3 className="gen-sub-title">生成候補（{batchPersons.length} 件）</h3>
               <ul className="gen-candidate-list">
                 {batchPersons.map((cand, idx) => {
                   const key = `batch-${idx}-${cand.surname.id}-${cand.givenName.id}`;
@@ -572,17 +693,7 @@ export default function NameGenerator({
                             ? NAME_CULTURE_LABELS[cand.surname.culture]
                             : 'ミックス'}
                         </span>
-                        {(() => {
-                          const sKu = cand.surname.kanjiUsability;
-                          const gKu = cand.givenName.kanjiUsability;
-                          const unusable = Array.from(
-                            new Set([...(sKu?.unusableChars ?? []), ...(gKu?.unusableChars ?? [])]),
-                          );
-                          return renderKanjiBadge(
-                            { usable: unusable.length === 0, unusableChars: unusable },
-                            false,
-                          );
-                        })()}
+                        {renderGivenKanjiBadge(cand.givenName.kanjiUsability)}
                         {matchedWiki.map((id) => (
                           <a
                             key={id}
@@ -612,24 +723,31 @@ export default function NameGenerator({
       )}
 
       {activeTab === 'place' && (
-        <section className="gen-panel" aria-label="地名絞り込み・抽選・合成">
+        <section className="gen-panel" aria-label="地名ランダム生成・絞り込み">
           <div className="gen-filter-box">
             <div className="gen-filter-row">
-              <span className="gen-filter-label">モード</span>
+              <span className="gen-filter-label">生成方式</span>
               <div className="gen-chip-group">
                 <button
                   type="button"
+                  className={`gen-chip ${placeMode === 'both' ? 'is-selected' : ''}`}
+                  onClick={() => handleSelectPlaceMode('both')}
+                >
+                  両方からランダム
+                </button>
+                <button
+                  type="button"
                   className={`gen-chip ${placeMode === 'registered' ? 'is-selected' : ''}`}
-                  onClick={() => setPlaceMode('registered')}
+                  onClick={() => handleSelectPlaceMode('registered')}
                 >
                   登録地名から引く（{dataset.places.length} 件）
                 </button>
                 <button
                   type="button"
                   className={`gen-chip ${placeMode === 'compose' ? 'is-selected' : ''}`}
-                  onClick={() => setPlaceMode('compose')}
+                  onClick={() => handleSelectPlaceMode('compose')}
                 >
-                  語幹×接辞で合成生成（語幹 {dataset.placeParts?.stems.length ?? 0} × 接辞{' '}
+                  語幹×接辞で合成（語幹 {dataset.placeParts?.stems.length ?? 0} × 接辞{' '}
                   {dataset.placeParts?.affixes.length ?? 0}）
                 </button>
               </div>
@@ -657,7 +775,7 @@ export default function NameGenerator({
                 <button
                   type="button"
                   className={`gen-chip ${placeType === 'all' ? 'is-selected' : ''}`}
-                  onClick={() => setPlaceType('all')}
+                  onClick={() => handleSelectPlaceType('all')}
                 >
                   すべて
                 </button>
@@ -666,7 +784,7 @@ export default function NameGenerator({
                     key={pt}
                     type="button"
                     className={`gen-chip ${placeType === pt ? 'is-selected' : ''}`}
-                    onClick={() => setPlaceType(pt)}
+                    onClick={() => handleSelectPlaceType(pt)}
                   >
                     {PLACE_TYPE_LABELS[pt]}
                   </button>
@@ -674,21 +792,30 @@ export default function NameGenerator({
               </div>
             </div>
 
-            <div className="gen-filter-row">
-              <span className="gen-filter-label">戸籍漢字</span>
-              <div className="gen-chip-group">
-                {KANJI_USABILITY_OPTIONS.map((opt) => (
+            {availableAffixOptions.length > 0 && (
+              <div className="gen-filter-row">
+                <span className="gen-filter-label">接辞</span>
+                <div className="gen-chip-group gen-affix-chips">
                   <button
-                    key={opt.value}
                     type="button"
-                    className={`gen-chip ${kanjiFilter === opt.value ? 'is-selected' : ''}`}
-                    onClick={() => handleSelectKanjiFilter(opt.value)}
+                    className={`gen-chip ${placeAffixKey === 'all' ? 'is-selected' : ''}`}
+                    onClick={() => handleSelectPlaceAffix('all')}
                   >
-                    {opt.label}
+                    指定なし
                   </button>
-                ))}
+                  {availableAffixOptions.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      className={`gen-chip ${placeAffixKey === opt.key ? 'is-selected' : ''}`}
+                      onClick={() => handleSelectPlaceAffix(opt.key)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="gen-filter-row">
               <span className="gen-filter-label">
@@ -697,7 +824,7 @@ export default function NameGenerator({
                   <button
                     type="button"
                     className="gen-reset-link"
-                    onClick={() => setPlaceTags([])}
+                    onClick={handleResetPlaceTags}
                   >
                     解除
                   </button>
@@ -709,7 +836,8 @@ export default function NameGenerator({
                     key={t.name}
                     type="button"
                     className={`gen-chip ${placeTags.includes(t.name) ? 'is-selected' : ''}`}
-                    onClick={() => toggleTag(t.name, placeTags, setPlaceTags)}
+                    onClick={() => handleTogglePlaceTag(t.name)}
+                    title={t.description}
                   >
                     #{t.name}
                   </button>
@@ -718,64 +846,172 @@ export default function NameGenerator({
             </div>
           </div>
 
-          {placeMode === 'registered' ? (
-            <>
-              <div className="gen-result-card">
+          <div className="gen-result-card">
+            {currentPlace ? (
+              <>
+                <div className="gen-picked-place gen-picked-place-top">
+                  <div className="gen-place-badges">{renderPlaceSourceBadge(currentPlace)}</div>
+                  <span className="gen-reading">{currentPlace.reading}</span>
+                  <p className="gen-text">{currentPlace.text}</p>
+                  <p className="gen-place-meta">
+                    {NAME_CULTURE_LABELS[currentPlace.culture]} /{' '}
+                    {PLACE_TYPE_LABELS[currentPlace.placeType]} /{' '}
+                    {currentPlace.tags.map((t) => `#${t}`).join(' ')}
+                    {currentPlace.note && ` — ${currentPlace.note}`}
+                  </p>
+                  {currentPlace.relaxedTags && (
+                    <p className="gen-relaxed-note">
+                      ※選択中のタグに完全一致する候補がなかったため、タグ条件を緩めて生成しました。
+                    </p>
+                  )}
+                </div>
+
+                {currentPlace.source === 'composed' && (
+                  <div className="gen-person-display">
+                    <div className="gen-name-part">
+                      <span className="gen-reading">
+                        語幹（{currentPlace.composed.stem.reading}）
+                      </span>
+                      <span className="gen-text">{currentPlace.composed.stem.text}</span>
+                      <button
+                        type="button"
+                        className={`gen-lock-btn ${lockStem ? 'is-locked' : ''}`}
+                        onClick={() => setLockStem((v) => !v)}
+                        aria-pressed={lockStem}
+                      >
+                        {lockStem ? '🔒 語幹を固定中' : '🔓 語幹を固定'}
+                      </button>
+                    </div>
+                    <div className="gen-name-part">
+                      <span className="gen-reading">
+                        {currentPlace.composed.affix.position === 'prefix' ? '接頭辞' : '接尾辞'}（
+                        {currentPlace.composed.affixReading}）
+                      </span>
+                      <span className="gen-text">{currentPlace.composed.affix.text}</span>
+                      <button
+                        type="button"
+                        className={`gen-lock-btn ${lockAffix ? 'is-locked' : ''}`}
+                        onClick={() => setLockAffix((v) => !v)}
+                        aria-pressed={lockAffix}
+                      >
+                        {lockAffix ? '🔒 接辞を固定中' : '🔓 接辞を固定'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="gen-actions">
                   <button
                     type="button"
                     className="gen-btn-primary"
-                    onClick={handlePickPlace}
-                    disabled={filteredPlaces.length === 0}
+                    onClick={() => handleGeneratePlace()}
                   >
-                    条件内からランダム抽出（対象 {filteredPlaces.length} 件）
+                    ランダム生成
                   </button>
-                  {pickedPlace && (
-                    <button
-                      type="button"
-                      className="gen-btn"
-                      onClick={() =>
-                        void copyText(
-                          formatSingleCopyText(pickedPlace, copyFormat),
-                          'picked-place',
-                        )
-                      }
-                    >
-                      {copiedId === 'picked-place' ? 'コピーしました' : '抽出結果をコピー'}
-                    </button>
+                  {currentPlace.source === 'composed' && (
+                    <>
+                      <button
+                        type="button"
+                        className="gen-btn"
+                        onClick={() => handleGeneratePlace({ stem: false, affix: true })}
+                      >
+                        語幹だけ振り直す
+                      </button>
+                      <button
+                        type="button"
+                        className="gen-btn"
+                        onClick={() => handleGeneratePlace({ stem: true, affix: false })}
+                      >
+                        接辞だけ振り直す
+                      </button>
+                    </>
                   )}
+                  <button
+                    type="button"
+                    className="gen-btn"
+                    onClick={handleGeneratePlaceBatch}
+                  >
+                    5 件まとめて生成
+                  </button>
+                  <button
+                    type="button"
+                    className="gen-btn"
+                    onClick={() =>
+                      void copyText(formatSingleCopyText(currentPlace, copyFormat), 'place-main')
+                    }
+                  >
+                    {copiedId === 'place-main' ? 'コピーしました' : 'コピー'}
+                  </button>
                 </div>
 
-                {pickedPlace && (
-                  <div className="gen-picked-place">
-                    <span className="gen-reading">{pickedPlace.reading}</span>
-                    <p className="gen-text">{pickedPlace.text}</p>
-                    <p className="gen-place-meta">
-                      {NAME_CULTURE_LABELS[pickedPlace.culture]} /{' '}
-                      {PLACE_TYPE_LABELS[pickedPlace.place_type]} /{' '}
-                      {pickedPlace.tags.map((t) => `#${t}`).join(' ')}
-                      {pickedPlace.note && ` — ${pickedPlace.note}`}
-                    </p>
-                    {(() => {
-                      const wikiId = findMatchingWikiId(
-                        pickedPlace.text,
-                        wikiEntrySet,
-                        wikiAliasMap,
-                      );
-                      if (!wikiId) return null;
-                      return (
-                        <div className="gen-wiki-links">
-                          <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
-                            Wiki で見る: {wikiId}
-                          </a>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-              </div>
+                {(() => {
+                  const wikiId = findMatchingWikiId(currentPlace.text, wikiEntrySet, wikiAliasMap);
+                  if (!wikiId) return null;
+                  return (
+                    <div className="gen-wiki-links">
+                      <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
+                        Wiki で見る: {wikiId}
+                      </a>
+                    </div>
+                  );
+                })()}
+              </>
+            ) : (
+              <p className="gen-status">
+                選択した条件（生成方式・文化圏・種別・接辞）に一致する地名候補が見つかりませんでした。条件を緩めてお試しください。
+              </p>
+            )}
+          </div>
 
-              <h3 className="gen-sub-title">該当する地名一覧（{filteredPlaces.length} 件）</h3>
+          <div className="gen-batch-box">
+            <h3 className="gen-sub-title">
+              地名候補（{batchPlaces.length} 件）
+            </h3>
+            {batchPlaces.length > 0 ? (
+              <ul className="gen-candidate-list">
+                {batchPlaces.map((cand, idx) => {
+                  const key = `pbatch-${idx}-${cand.source}-${cand.text}-${cand.reading}`;
+                  const wikiId = findMatchingWikiId(cand.text, wikiEntrySet, wikiAliasMap);
+                  return (
+                    <li key={key} className="gen-candidate-item">
+                      <div>
+                        <span className="gen-cand-name">{cand.text}</span>
+                        <span className="gen-cand-reading">（{cand.reading}）</span>
+                        {renderPlaceSourceBadge(cand)}
+                        <span className="gen-cand-badge">{NAME_CULTURE_LABELS[cand.culture]}</span>
+                        <span className="gen-cand-badge">
+                          {PLACE_TYPE_LABELS[cand.placeType]}
+                        </span>
+                        {wikiId && (
+                          <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
+                            Wiki
+                          </a>
+                        )}
+                        {cand.note && <p className="gen-cand-note">{cand.note}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        className="gen-copy-mini"
+                        onClick={() =>
+                          void copyText(formatSingleCopyText(cand, copyFormat), key)
+                        }
+                      >
+                        {copiedId === key ? '済' : 'コピー'}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="gen-status">該当する地名候補はありません。</p>
+            )}
+          </div>
+
+          <details className="gen-registered-details">
+            <summary className="gen-registered-summary">
+              該当する登録地名一覧（{filteredPlaces.length} 件）
+            </summary>
+            {filteredPlaces.length > 0 ? (
               <ul className="gen-candidate-list">
                 {filteredPlaces.map((p) => {
                   const wikiId = findMatchingWikiId(p.text, wikiEntrySet, wikiAliasMap);
@@ -804,160 +1040,10 @@ export default function NameGenerator({
                   );
                 })}
               </ul>
-            </>
-          ) : (
-            <>
-              <div className="gen-result-card">
-                {composedPlace ? (
-                  <>
-                    <div className="gen-picked-place">
-                      <span className="gen-reading">{composedPlace.reading}</span>
-                      <p className="gen-text">{composedPlace.text}</p>
-                      <p className="gen-place-meta">
-                        {NAME_CULTURE_LABELS[composedPlace.culture]} /{' '}
-                        {PLACE_TYPE_LABELS[composedPlace.placeType]} /{' '}
-                        {composedPlace.tags.map((t) => `#${t}`).join(' ')}
-                        {composedPlace.stem.note && ` — ${composedPlace.stem.note}`}
-                      </p>
-                    </div>
-
-                    <div className="gen-person-display">
-                      <div className="gen-name-part">
-                        <span className="gen-reading">語幹（{composedPlace.stem.reading}）</span>
-                        <span className="gen-text">{composedPlace.stem.text}</span>
-                        <button
-                          type="button"
-                          className={`gen-lock-btn ${lockStem ? 'is-locked' : ''}`}
-                          onClick={() => setLockStem((v) => !v)}
-                          aria-pressed={lockStem}
-                        >
-                          {lockStem ? '🔒 語幹を固定中' : '🔓 語幹を固定'}
-                        </button>
-                      </div>
-                      <div className="gen-name-part">
-                        <span className="gen-reading">
-                          {composedPlace.affix.position === 'prefix' ? '接頭辞' : '接尾辞'}（
-                          {composedPlace.affix.reading}）
-                        </span>
-                        <span className="gen-text">{composedPlace.affix.text}</span>
-                        <button
-                          type="button"
-                          className={`gen-lock-btn ${lockAffix ? 'is-locked' : ''}`}
-                          onClick={() => setLockAffix((v) => !v)}
-                          aria-pressed={lockAffix}
-                        >
-                          {lockAffix ? '🔒 接辞を固定中' : '🔓 接辞を固定'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="gen-actions">
-                      <button
-                        type="button"
-                        className="gen-btn-primary"
-                        onClick={() => handleGenerateComposedPlace()}
-                      >
-                        ランダム合成
-                      </button>
-                      <button
-                        type="button"
-                        className="gen-btn"
-                        onClick={() => handleGenerateComposedPlace({ stem: false, affix: true })}
-                      >
-                        語幹だけ振り直す
-                      </button>
-                      <button
-                        type="button"
-                        className="gen-btn"
-                        onClick={() => handleGenerateComposedPlace({ stem: true, affix: false })}
-                      >
-                        接辞だけ振り直す
-                      </button>
-                      <button
-                        type="button"
-                        className="gen-btn"
-                        onClick={handleGenerateComposedBatch}
-                      >
-                        5 件まとめて合成
-                      </button>
-                      <button
-                        type="button"
-                        className="gen-btn"
-                        onClick={() =>
-                          void copyText(
-                            formatSingleCopyText(composedPlace, copyFormat),
-                            'composed-main',
-                          )
-                        }
-                      >
-                        {copiedId === 'composed-main' ? 'コピーしました' : 'コピー'}
-                      </button>
-                    </div>
-
-                    {(() => {
-                      const wikiId = findMatchingWikiId(
-                        composedPlace.text,
-                        wikiEntrySet,
-                        wikiAliasMap,
-                      );
-                      if (!wikiId) return null;
-                      return (
-                        <div className="gen-wiki-links">
-                          <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
-                            Wiki で見る: {wikiId}
-                          </a>
-                        </div>
-                      );
-                    })()}
-                  </>
-                ) : (
-                  <p className="gen-status">
-                    選択した条件に一致する合成パーツが見つかりませんでした。条件を緩めてお試しください。
-                  </p>
-                )}
-              </div>
-
-              {batchComposedPlaces.length > 0 && (
-                <div className="gen-batch-box">
-                  <h3 className="gen-sub-title">合成地名候補（5 件）</h3>
-                  <ul className="gen-candidate-list">
-                    {batchComposedPlaces.map((cand, idx) => {
-                      const key = `cbatch-${idx}-${cand.stem.id}-${cand.affix.id}`;
-                      const wikiId = findMatchingWikiId(cand.text, wikiEntrySet, wikiAliasMap);
-                      return (
-                        <li key={key} className="gen-candidate-item">
-                          <div>
-                            <span className="gen-cand-name">{cand.text}</span>
-                            <span className="gen-cand-reading">（{cand.reading}）</span>
-                            <span className="gen-cand-badge">
-                              {NAME_CULTURE_LABELS[cand.culture]}
-                            </span>
-                            <span className="gen-cand-badge">
-                              {PLACE_TYPE_LABELS[cand.placeType]}
-                            </span>
-                            {wikiId && (
-                              <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
-                                Wiki
-                              </a>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            className="gen-copy-mini"
-                            onClick={() =>
-                              void copyText(formatSingleCopyText(cand, copyFormat), key)
-                            }
-                          >
-                            {copiedId === key ? '済' : 'コピー'}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </>
-          )}
+            ) : (
+              <p className="gen-status">この条件に一致する登録地名はありません。</p>
+            )}
+          </details>
         </section>
       )}
 
@@ -1022,7 +1108,7 @@ export default function NameGenerator({
                         <span className="gen-cand-reading">（{rec.reading}）</span>
                         <span className="gen-cand-badge">{NAME_CULTURE_LABELS[rec.culture]}</span>
                         <span className="gen-cand-badge">{kindLabel}</span>
-                        {renderKanjiBadge(rec.kanjiUsability, rec.kind === 'surname')}
+                        {rec.kind === 'given_name' && renderGivenKanjiBadge(rec.kanjiUsability)}
                         {wikiId && (
                           <a href={entryUrl(wikiId, basePath)} className="gen-wiki-link">
                             Wiki

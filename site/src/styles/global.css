@@ -1083,6 +1083,101 @@ ruby rt {
   border-top: 1px solid var(--border-color);
 }
 
+.gen-picked-place-top {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+  margin-bottom: 1rem;
+}
+
+.gen-place-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.gen-source-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.gen-place-badges .gen-source-badge {
+  margin-left: 0;
+}
+
+.gen-source-badge.is-registered {
+  background: var(--bg-subtle);
+  color: var(--accent-link);
+  border-color: var(--accent-link);
+}
+
+.gen-source-badge.is-composed {
+  background: var(--bg-subtle);
+  color: var(--accent-seal);
+  border-color: var(--accent-seal);
+}
+
+.gen-source-badge.is-registered-match {
+  background: var(--bg-card-hover);
+  color: var(--text-main);
+}
+
+.gen-relaxed-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.gen-affix-chips {
+  max-height: 9.5rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.gen-registered-details {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  padding: 0.75rem 1rem;
+}
+
+.gen-registered-summary {
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text-main);
+  list-style-position: outside;
+}
+
+.gen-registered-details[open] .gen-registered-summary {
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+@media (max-width: 640px) {
+  .gen-candidate-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gen-copy-mini {
+    align-self: flex-end;
+  }
+
+  .gen-affix-chips {
+    max-height: 7.5rem;
+  }
+}
+
 .gen-place-meta {
   margin: 0.4rem 0 0;
   font-size: 0.84rem;

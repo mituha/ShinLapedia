@@ -17,9 +17,9 @@ import {
   type SurnameRecord,
 } from '../../../schema/name.js';
 
-export type EnrichedSurnameRecord = SurnameRecord & { kanjiUsability?: KanjiUsability };
+export type EnrichedSurnameRecord = SurnameRecord;
 export type EnrichedGivenNameRecord = GivenNameRecord & { kanjiUsability?: KanjiUsability };
-export type EnrichedPlaceRecord = PlaceRecord & { kanjiUsability?: KanjiUsability };
+export type EnrichedPlaceRecord = PlaceRecord;
 export type EnrichedNameRecord =
   | EnrichedSurnameRecord
   | EnrichedGivenNameRecord
@@ -86,15 +86,11 @@ export function loadNameDataset(repoRoot?: string): Promise<NameDataset> {
 
     return {
       tags: tagsConfig.tags,
-      surnames: surnames
-        .filter((r) => r.status === 'published')
-        .map((r) => ({ ...r, kanjiUsability: evaluateKanjiUsability(r.text) })),
+      surnames: surnames.filter((r) => r.status === 'published'),
       givenNames: givenNames
         .filter((r) => r.status === 'published')
         .map((r) => ({ ...r, kanjiUsability: evaluateKanjiUsability(r.text) })),
-      places: places
-        .filter((r) => r.status === 'published')
-        .map((r) => ({ ...r, kanjiUsability: evaluateKanjiUsability(r.text) })),
+      places: places.filter((r) => r.status === 'published'),
       placeParts,
     };
   })();
