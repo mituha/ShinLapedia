@@ -32,7 +32,7 @@
 ## 3. 五十音・カテゴリ・タグ・更新履歴仕様（`site/src/lib/wiki-index.ts`）
 
 ### 3.1 五十音行グルーピング規則
-- ソートおよびグルーピングキーは `reading || lemma` を使用する。
+- 代表読み（`getPrimaryReading(frontmatter) || lemma`）の行へ通常掲載したうえで、2 番目以降の別読み（`getAltReadings(frontmatter)`）が異なる五十音行に属する場合は「別読み」として該当行にも掲載する（同一記事が同じ行に重複しないよう行単位で重複除外し、行内は表示読み順で整列する）。
 - 先頭 1 文字を NFKC 正規化し、カタカナ（`ァ`〜`ヶ`）はひらがなへ変換、濁点・半濁点・小書き文字は清音行へ正規化して以下の 11 グループへ分類する：
   - `あ` / `か` / `さ` / `た` / `な` / `は` / `ま` / `や` / `ら` / `わ` / `その他`（漢字のまま読み未設定・英数字・記号）
 - トップページには行ジャンプバーを配置し、該当記事が存在する行のみ有効リンクとして表示する。
@@ -56,6 +56,8 @@
     "id": "彼津野第三迷宮",
     "lemma": "彼津野第三迷宮",
     "reading": "かづのだいさんだんじょん",
+    "altReadings": [],
+    "altReadingsText": "",
     "category": "地名",
     "tags": ["ダンジョン"],
     "rubyReading": "ラビリンス ダンジョン リビルド モンスター シーカー トラップ",
@@ -71,7 +73,7 @@
 
 ### 4.2 日本語トークナイザとスコアリング（`MiniSearch`）
 - 形態素解析辞書をブラウザへ配信せず軽量・高速な部分一致検索を実現するため、**NFKC 正規化＋小文字化＋英数字単語トークン＋日本語文字 2-gram（バイグラム）** を組み合わせたカスタムトークナイザを採用する（1 文字クエリもそのままトークン化）。
-- フィールド重み（`boost`）: `lemma: 5` > `reading: 4` > `tagsText: 3` > `rubyReading: 2.5` > `category: 2` > `bodyText: 1`。
+- フィールド重み（`boost`）: `lemma: 5` > `reading: 4` > `altReadingsText: 3.5` > `tagsText: 3` > `rubyReading: 2.5` > `category: 2` > `worldLabelsText: 2` > `bodyText: 1`。
 - `combineWith: 'AND'`＋`prefix: true` により、複数語絞り込みと前方一致検索の両方に対応する。
 
 ### 4.3 検索 UI（`site/src/components/WikiSearch.tsx`）
