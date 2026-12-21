@@ -170,3 +170,4 @@
 {"id": "pl-177", "kind": "place", "text": "月凪港", "reading": "つきなぎこう", "place_type": "district", "culture": "ja-modern", "tags": ["海辺", "星・空"], "note": "月明かりの凪いだ港を思わせる地名（AI生成）", "status": "published"}
 {"id":"pl-178","kind":"place","text":"星見台","reading":"ほしみだい","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星空を眺める高台の地区を思わせる地名（AI生成）","status":"published"}
 {"id":"pl-179","kind":"place","text":"星屑坂","reading":"ほしくずざか","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星屑の見える坂道のある地区を思わせる地名（AI生成）","status":"published"}
+{"id":"pl-180","kind":"place","text":"白銀坂","reading":"しろがねざか","place_type":"district","culture":"ja-modern","tags":["季節","静寂"],"note":"雪に白く光る坂道のある地区を思わせる地名（AI生成）","status":"published"}
