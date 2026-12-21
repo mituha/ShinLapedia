@@ -432,6 +432,7 @@ affixes:
   - id: af-003
     text: 町
     reading: ちょう
+    reading_variants: [まち]
     culture: ja-modern
     place_type: district
     position: suffix
@@ -443,6 +444,7 @@ affixes:
     place_type: district
     position: suffix
     tags: [穏やか, 学園]
+    required_stem_tags: [学園, 穏やか, 現代的, 花・植物, 星・空, 自然]
   - id: af-005
     text: 台
     reading: だい
@@ -516,6 +518,7 @@ affixes:
   - id: af-015
     text: 橋
     reading: ばし
+    reading_variants: [はし]
     culture: ja-modern
     place_type: station
     position: suffix
@@ -557,6 +560,7 @@ affixes:
     place_type: city
     position: prefix
     tags: [王族・貴族, 華やか]
+    required_stem_tags: [王族・貴族, 魔法・幻想, 歴史, 華やか, 星・空]
   - id: af-021
     text: 聖都
     reading: せいと
@@ -564,6 +568,7 @@ affixes:
     place_type: city
     position: prefix
     tags: [魔法・幻想, 歴史]
+    required_stem_tags: [王族・貴族, 魔法・幻想, 歴史, 星・空, 穏やか]
   - id: af-022
     text: 魔導都市
     reading: まどうとし
@@ -606,6 +611,7 @@ affixes:
     place_type: nature
     position: suffix
     tags: [自然, 辺境・迷宮]
+    required_stem_tags: [自然, 花・植物, 山間, 辺境・迷宮, 静寂]
   - id: af-028
     text: 山脈
     reading: さんみゃく
@@ -613,6 +619,7 @@ affixes:
     place_type: nature
     position: suffix
     tags: [山間, 自然]
+    required_stem_tags: [山間, 自然, 辺境・迷宮, 騎士・武人]
   - id: af-029
     text: 街道
     reading: かいどう
@@ -713,3 +720,294 @@ affixes:
     place_type: nature
     position: prefix
     tags: [山間, 伝承, 魔法・幻想]
+
+  # 和風・現代（ja-modern）追加接辞 16 種（Issue #393）
+  - id: af-043
+    text: 村
+    reading: むら
+    reading_variants: [そん]
+    culture: ja-modern
+    place_type: city
+    position: suffix
+    tags: [自然, 庶民的]
+  - id: af-044
+    text: 郡
+    reading: ぐん
+    culture: ja-modern
+    place_type: region
+    position: suffix
+    tags: [自然, 歴史]
+  - id: af-045
+    text: 坂
+    reading: さか
+    reading_variants: [ざか]
+    culture: ja-modern
+    place_type: district
+    position: suffix
+    tags: [現代的, 穏やか]
+  - id: af-046
+    text: 通り
+    reading: どおり
+    culture: ja-modern
+    place_type: district
+    position: suffix
+    tags: [都会的, 繁華街]
+  - id: af-047
+    text: 峠
+    reading: とうげ
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [山間, 自然]
+  - id: af-048
+    text: 島
+    reading: しま
+    reading_variants: [じま]
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [海辺, 自然]
+  - id: af-049
+    text: 山
+    reading: やま
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [山間, 自然]
+  - id: af-050
+    text: 川
+    reading: かわ
+    reading_variants: [がわ]
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [水辺, 自然]
+  - id: af-051
+    text: 森
+    reading: もり
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [自然, 静寂]
+  - id: af-052
+    text: 浜
+    reading: はま
+    reading_variants: [ばま]
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [海辺, 穏やか]
+  - id: af-053
+    text: 崎
+    reading: さき
+    reading_variants: [ざき]
+    culture: ja-modern
+    place_type: nature
+    position: suffix
+    tags: [海辺, 自然]
+  - id: af-054
+    text: 神社
+    reading: じんじゃ
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [伝承, 古風]
+  - id: af-055
+    text: 寺
+    reading: でら
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [歴史, 静寂]
+  - id: af-056
+    text: 図書館
+    reading: としょかん
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [知的, 現代的]
+  - id: af-057
+    text: 病院
+    reading: びょういん
+    culture: ja-modern
+    place_type: facility
+    position: suffix
+    tags: [現代的, 都会的]
+  - id: af-058
+    text: 線
+    reading: せん
+    culture: ja-modern
+    place_type: station
+    position: suffix
+    tags: [現代的, 都会的]
+
+  # 和風・古典（ja-historical）追加接辞 11 種（Issue #393）
+  - id: af-059
+    text: 村
+    reading: むら
+    reading_variants: [そん]
+    culture: ja-historical
+    place_type: district
+    position: suffix
+    tags: [庶民的, 古風]
+  - id: af-060
+    text: 郡
+    reading: ぐん
+    culture: ja-historical
+    place_type: region
+    position: suffix
+    tags: [歴史, 古風]
+  - id: af-061
+    text: 島
+    reading: しま
+    reading_variants: [じま]
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [海辺, 古風]
+  - id: af-062
+    text: 山
+    reading: やま
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [山間, 伝承]
+  - id: af-063
+    text: 川
+    reading: かわ
+    reading_variants: [がわ]
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [水辺, 古風]
+  - id: af-064
+    text: 森
+    reading: もり
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [自然, 静寂]
+  - id: af-065
+    text: 坂
+    reading: さか
+    reading_variants: [ざか]
+    culture: ja-historical
+    place_type: district
+    position: suffix
+    tags: [古風, 歴史]
+  - id: af-066
+    text: 浜
+    reading: はま
+    reading_variants: [ばま]
+    culture: ja-historical
+    place_type: nature
+    position: suffix
+    tags: [海辺, 穏やか]
+  - id: af-067
+    text: 寺
+    reading: でら
+    culture: ja-historical
+    place_type: facility
+    position: suffix
+    tags: [歴史, 伝承]
+  - id: af-068
+    text: 館
+    reading: やかた
+    culture: ja-historical
+    place_type: facility
+    position: suffix
+    tags: [名家, 古風]
+  - id: af-069
+    text: 橋
+    reading: はし
+    reading_variants: [ばし]
+    culture: ja-historical
+    place_type: station
+    position: suffix
+    tags: [水辺, 歴史]
+
+  # 異世界・西洋風（fantasy-western）追加接辞 12 種（Issue #393）
+  - id: af-070
+    text: 村
+    reading: むら
+    culture: fantasy-western
+    place_type: district
+    position: suffix
+    tags: [庶民的, 自然]
+  - id: af-071
+    text: 島
+    reading: しま
+    culture: fantasy-western
+    place_type: nature
+    position: suffix
+    tags: [海辺, 魔法・幻想]
+  - id: af-072
+    text: 山
+    reading: やま
+    culture: fantasy-western
+    place_type: nature
+    position: suffix
+    tags: [山間, 自然]
+  - id: af-073
+    text: 川
+    reading: かわ
+    culture: fantasy-western
+    place_type: nature
+    position: suffix
+    tags: [水辺, 自然]
+  - id: af-074
+    text: 森
+    reading: もり
+    culture: fantasy-western
+    place_type: nature
+    position: suffix
+    tags: [自然, 魔法・幻想]
+  - id: af-075
+    text: 橋
+    reading: はし
+    culture: fantasy-western
+    place_type: station
+    position: suffix
+    tags: [水辺, 歴史]
+  - id: af-076
+    text: 港
+    reading: こう
+    culture: fantasy-western
+    place_type: station
+    position: suffix
+    tags: [海辺, 繁華街]
+  - id: af-077
+    text: 塔
+    reading: とう
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [魔法・幻想, 知的]
+  - id: af-078
+    text: 神殿
+    reading: しんでん
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [魔法・幻想, 歴史]
+  - id: af-079
+    text: 寺院
+    reading: じいん
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [歴史, 静寂]
+  - id: af-080
+    text: 市場
+    reading: いちば
+    culture: fantasy-western
+    place_type: district
+    position: suffix
+    tags: [繁華街, 庶民的]
+  - id: af-081
+    text: 広場
+    reading: ひろば
+    culture: fantasy-western
+    place_type: facility
+    position: suffix
+    tags: [華やか, 庶民的]

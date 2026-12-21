@@ -192,6 +192,29 @@ export async function loadAndValidateNameData(rootDir: string): Promise<NameData
             errors.push(`[data/names/place-parts.yaml] 接辞 "${af.id}" に未定義タグ "${tag}" が使用されています`);
           }
         }
+        for (const tag of af.required_stem_tags) {
+          if (!allowedTags.has(tag)) {
+            errors.push(
+              `[data/names/place-parts.yaml] 接辞 "${af.id}" の required_stem_tags に未定義タグ "${tag}" が使用されています`,
+            );
+          }
+        }
+        for (const tag of af.excluded_stem_tags) {
+          if (!allowedTags.has(tag)) {
+            errors.push(
+              `[data/names/place-parts.yaml] 接辞 "${af.id}" の excluded_stem_tags に未定義タグ "${tag}" が使用されています`,
+            );
+          }
+        }
+      }
+      if (
+        af.min_stem_length !== undefined &&
+        af.max_stem_length !== undefined &&
+        af.min_stem_length > af.max_stem_length
+      ) {
+        errors.push(
+          `[data/names/place-parts.yaml] 接辞 "${af.id}" の min_stem_length (${af.min_stem_length}) が max_stem_length (${af.max_stem_length}) を超えています`,
+        );
       }
     }
   } catch (err) {

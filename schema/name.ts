@@ -130,10 +130,28 @@ export const placeAffixSchema = z.object({
     .string()
     .min(1, 'reading は必須です')
     .regex(/^[\u3041-\u3096ー]+$/, 'reading はひらがな（長音含む）で指定してください'),
+  /** 読みの揺れ候補（任意。主読み reading に加えて選択可能なひらがな読み） */
+  reading_variants: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .regex(/^[\u3041-\u3096ー]+$/, 'reading_variants はひらがな（長音含む）で指定してください'),
+    )
+    .optional()
+    .default([]),
   culture: z.enum(NAME_CULTURES),
   place_type: z.enum(PLACE_TYPES),
   position: z.enum(['prefix', 'suffix']).default('suffix'),
   tags: z.array(z.string().min(1)).optional().default([]),
+  /** 相性条件: 語幹がいずれか 1 つ以上持つべきタグ（任意） */
+  required_stem_tags: z.array(z.string().min(1)).optional().default([]),
+  /** 相性条件: 語幹に禁止するタグ（任意） */
+  excluded_stem_tags: z.array(z.string().min(1)).optional().default([]),
+  /** 相性条件: 語幹の最小文字数（任意） */
+  min_stem_length: z.number().int().min(1).optional(),
+  /** 相性条件: 語幹の最大文字数（任意） */
+  max_stem_length: z.number().int().min(1).optional(),
 });
 
 export const placePartsConfigSchema = z.object({
