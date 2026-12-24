@@ -173,3 +173,4 @@
 {"id":"pl-180","kind":"place","text":"白銀坂","reading":"しろがねざか","place_type":"district","culture":"ja-modern","tags":["季節","静寂"],"note":"雪に白く光る坂道のある地区を思わせる地名（AI生成）","status":"published"}
 {"id":"pl-181","kind":"place","text":"冬谷","reading":"ふゆだに","place_type":"nature","culture":"ja-modern","tags":["季節","山間"],"note":"冬の冷気が溜まる谷あいを思わせる地名（AI生成）","status":"published"}
 {"id":"pl-182","kind":"place","text":"星見坂","reading":"ほしみざか","place_type":"district","culture":"ja-modern","tags":["星・空","静寂"],"note":"星空の見える坂道のある地区を思わせる地名（AI生成）","status":"published"}
+{"id":"pl-183","kind":"place","text":"コトの街","reading":"ことのまち","place_type":"city","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場するアンメモの街","status":"published"}
