@@ -176,3 +176,4 @@
 {"id":"pl-183","kind":"place","text":"コトの街","reading":"ことのまち","place_type":"city","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場するアンメモの街","status":"published"}
 {"id":"pl-184","kind":"place","text":"喫茶リンドウ","reading":"きっさりんどう","place_type":"facility","culture":"ja-modern","tags":["庶民的","都会的"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場するコーヒー専門の喫茶店","status":"published"}
 {"id":"pl-185","kind":"place","text":"柊坂","reading":"ひいらぎざか","place_type":"district","culture":"ja-modern","tags":["花・植物","季節"],"note":"柊の木の並ぶ坂道のある地区を思わせる地名（AI生成）","status":"published"}
+{"id":"pl-186","kind":"place","text":"雪深村","reading":"ゆきふかむら","place_type":"region","culture":"ja-modern","tags":["季節","山間"],"note":"短編『猫乃わん太の事件簿～雪深村スキー場七面鳥事件～』の舞台となる、スキー場のある雪深い村","status":"published"}
