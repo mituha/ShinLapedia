@@ -32,7 +32,7 @@
 - **検証ステップ（1 つでも失敗したら赤でブロック）**:
   1. ルートおよび `site/` の依存関係インストール（`npm ci` / `npm --prefix site ci`）
   2. コンテンツ検証: `npm run validate`（`content/wiki.yaml`・全記事 Zod スキーマ・重複・タグ禁止文字・画像実在）
-  3. 型チェック: `npm run typecheck`（ルート）および `npm --prefix site run check`（`astro check`）
+  3. 型チェック: `npm run typecheck`（ルート、TypeScript 7）および `npm --prefix site run check`（`astro sync && tsc --noEmit --runExternalCode`、TypeScript 7 ＋ `@astrojs/ts-content-mapper`）
   4. 全ユニットテスト: `npm test`（ルート＋`site/`）
   5. 静的ビルド: `npm --prefix site run build`
   6. 成果物スモーク検証:
