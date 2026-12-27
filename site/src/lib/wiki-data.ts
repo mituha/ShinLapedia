@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -244,6 +245,27 @@ export function collectSynonymRedirects(
 let cachedData: Promise<WikiSiteData> | null = null;
 
 /**
+ * 実行ディレクトリおよびビルド時チャンク出力先（Astro 7 の dist/.prerender/chunks 等）に依存せず、
+ * content/wiki.yaml の存在確認によってリポジトリルートを解決する
+ */
+function resolveRepoRoot(): string {
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    process.cwd(),
+    path.resolve(process.cwd(), '..'),
+    path.resolve(currentDir, '..', '..', '..'),
+    path.resolve(currentDir, '..', '..', '..', '..'),
+    path.resolve(currentDir, '..', '..', '..', '..', '..'),
+  ];
+  for (const dir of candidates) {
+    if (existsSync(path.join(dir, 'content', 'wiki.yaml'))) {
+      return dir;
+    }
+  }
+  return path.resolve(process.cwd(), '..');
+}
+
+/**
  * リポジトリルートの content/ を読み込み、WikiSiteData を返す（ビルド中キャッシュあり）
  */
 export function loadWikiData(repoRoot?: string): Promise<WikiSiteData> {
@@ -252,8 +274,7 @@ export function loadWikiData(repoRoot?: string): Promise<WikiSiteData> {
   }
 
   const loader = (async () => {
-    const resolvedRoot =
-      repoRoot ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+    const resolvedRoot = repoRoot ?? resolveRepoRoot();
     const wikiPath = path.join(resolvedRoot, 'content', 'wiki.yaml');
     const entriesDir = path.join(resolvedRoot, 'content', 'entries');
 
