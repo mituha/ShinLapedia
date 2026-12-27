@@ -5,6 +5,12 @@
     "jsxImportSource": "react",
     "types": ["node"]
   },
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ],
   "include": [".astro/types.d.ts", "src/**/*", "../schema/**/*"],
   "exclude": ["dist"]
 }
