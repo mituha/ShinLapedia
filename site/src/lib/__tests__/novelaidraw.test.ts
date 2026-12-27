@@ -84,6 +84,27 @@ describe('site/src/lib/novelaidraw & relation-diagram', () => {
     expect(isErrorSvg(html)).toBe(false);
   });
 
+  it('novelaidraw v0.24 の複数円形部屋連結と建築廊下（distance/route）を正常に描画できる', async () => {
+    const floorV24Dsl = [
+      '---',
+      'title: 迷宮の円形広間と廊下',
+      'route: orthogonal',
+      '---',
+      'floor',
+      'room hub1 "第一広間" [shape: circle, size: 3x3]',
+      'room hub2 "第二広間" [shape: circle, size: 3x3]',
+      'room vault "宝物庫" [size: 2x2]',
+      'hub1 -- hub2 [dir: E, distance: 2]',
+      'hub2 -- vault [dir: S, distance: 1]',
+    ].join('\n');
+
+    const html = await renderNovelaidrawFigureHtml(floorV24Dsl);
+    expect(html).toContain('novelaidraw-svg-paper');
+    expect(html).toContain('novelaidraw-svg-dark');
+    expect(html).toContain('<svg');
+    expect(isErrorSvg(html)).toBe(false);
+  });
+
   it('新図種（map / panel / radar）を正常に 2 テーマ対応 SVG へ描画できる', async () => {
     const mapDsl = [
       '---',
