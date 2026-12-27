@@ -75,7 +75,7 @@ export const entryIdSchema = z
 export const importSourceSchema = z
   .object({
     work: z.string().min(1).optional(),
-    url: z.string().url('source.url は有効な URL を指定してください').optional(),
+    url: z.url('source.url は有効な URL を指定してください').optional(),
     repo: z.string().min(1).optional(),
     path: z.string().min(1).optional(),
   })
@@ -102,9 +102,7 @@ export type EntrySource = z.infer<typeof entrySourceSchema>;
 /** OKF 寄りの生成情報（generated.by / generated.at）。日時はオフセット付き ISO 8601 */
 export const entryGeneratedSchema = z.object({
   by: z.enum(ENTRY_AUTHORS, {
-    errorMap: () => ({
-      message: `generated.by は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
-    }),
+    error: `generated.by は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
   }),
   at: z.preprocess(
     (value) => (value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : value),
@@ -186,9 +184,7 @@ export const entryFrontmatterSchema = z.object({
   /** 旧書式（互換読み取り用・単数）。既存記事の互換維持のために残す */
   reading: z.string().optional().default(''),
   category: z.enum(ENTRY_CATEGORIES, {
-    errorMap: () => ({
-      message: `category は統制語彙（${ENTRY_CATEGORIES.join(' / ')}）のいずれかを指定してください`,
-    }),
+    error: `category は統制語彙（${ENTRY_CATEGORIES.join(' / ')}）のいずれかを指定してください`,
   }),
   tags: z.array(entryTagSchema).optional().default([]),
   synonyms: z.array(z.string().min(1)).optional().default([]),
@@ -196,9 +192,7 @@ export const entryFrontmatterSchema = z.object({
   status: z.enum(['published', 'draft']).default('draft'),
   author: z
     .enum(ENTRY_AUTHORS, {
-      errorMap: () => ({
-        message: `author は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
-      }),
+      error: `author は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
     })
     .optional(),
   world: entryWorldSchema.optional(),

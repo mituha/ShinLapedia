@@ -40,9 +40,7 @@ export const WORLD_LABELS: Record<WorldId, string> = {
  * 世界観 ID の Zod スキーマ
  */
 export const worldIdSchema = z.enum(WORLD_IDS, {
-  errorMap: () => ({
-    message: `world は統制語彙（${WORLD_IDS.join(' / ')}）のいずれかを指定してください`,
-  }),
+  error: `world は統制語彙（${WORLD_IDS.join(' / ')}）のいずれかを指定してください`,
 });
 
 /**
