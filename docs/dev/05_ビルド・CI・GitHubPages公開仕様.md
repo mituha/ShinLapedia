@@ -28,7 +28,7 @@
 ## 3. 検証 CI 仕様（`.github/workflows/ci.yml`）
 
 - **トリガー**: `push`（`main`）、`pull_request`（`main`）、`workflow_dispatch`
-- **実行環境**: `ubuntu-latest` / Node.js 22（`npm` キャッシュ有効）
+- **実行環境**: `ubuntu-latest` / Node.js 26（`npm` キャッシュ有効）
 - **検証ステップ（1 つでも失敗したら赤でブロック）**:
   1. ルートおよび `site/` の依存関係インストール（`npm ci` / `npm --prefix site ci`）
   2. コンテンツ検証: `npm run validate`（`content/wiki.yaml`・全記事 Zod スキーマ・重複・タグ禁止文字・画像実在）
