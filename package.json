@@ -17,14 +17,14 @@
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
-    "novelaidraw": "^0.24.0",
+    "novelaidraw": "^0.24.1",
     "yaml": "^2.7.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@types/node": "^22.13.10",
+    "@types/node": "^26.6.12",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
-    "vitest": "^3.0.9"
+    "vitest": "^5.1.2"
   }
 }
