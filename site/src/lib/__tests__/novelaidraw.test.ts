@@ -61,6 +61,29 @@ describe('site/src/lib/novelaidraw & relation-diagram', () => {
     }
   });
 
+  it('novelaidraw v0.21〜v0.23 の間取り図新機能（円形部屋・16方位・align）を正常に描画できる', async () => {
+    const floorV23Dsl = [
+      '---',
+      'title: 円形広場と商店街',
+      'align: even',
+      '---',
+      'floor',
+      'room plaza "中央広場" [shape: circle, size: 4x4]',
+      'room north_street "北通り" [size: 2x3]',
+      'room east_shop "東店" [size: 2x2]',
+      'room west_shop "西店" [size: 2x2]',
+      'plaza -- north_street [dir: NNE]',
+      'north_street -- east_shop [dir: E]',
+      'north_street -- west_shop [dir: W]',
+    ].join('\n');
+
+    const html = await renderNovelaidrawFigureHtml(floorV23Dsl);
+    expect(html).toContain('novelaidraw-svg-paper');
+    expect(html).toContain('novelaidraw-svg-dark');
+    expect(html).toContain('<svg');
+    expect(isErrorSvg(html)).toBe(false);
+  });
+
   it('新図種（map / panel / radar）を正常に 2 テーマ対応 SVG へ描画できる', async () => {
     const mapDsl = [
       '---',
