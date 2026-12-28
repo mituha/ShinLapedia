@@ -247,6 +247,23 @@ a:hover {
   letter-spacing: 0.03em;
 }
 
+.entry-lemma-ruby {
+  line-height: 1.65;
+  padding-top: 0.15rem;
+}
+
+.entry-lemma-ruby ruby {
+  ruby-align: center;
+}
+
+.entry-lemma-ruby rt {
+  font-family: var(--font-sans);
+  font-size: 0.42em;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
 .entry-alt-readings {
   font-size: 0.88rem;
   color: var(--text-muted);

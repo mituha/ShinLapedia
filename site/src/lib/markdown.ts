@@ -45,7 +45,8 @@ export function stripDuplicateHeader(body: string, lemma: string): string {
     const h1 = lines[i].match(/^#\s+(.+?)\s*$/);
     if (h1) {
       const plainH1 = stripRuby(h1[1]).normalize('NFC').trim();
-      if (plainH1 === lemma.normalize('NFC').trim()) {
+      const plainLemma = stripRuby(lemma).normalize('NFC').trim();
+      if (plainH1 === plainLemma) {
         i++;
         while (i < lines.length && lines[i].trim() === '') i++;
       }

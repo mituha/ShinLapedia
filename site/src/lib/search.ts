@@ -65,8 +65,8 @@ export function buildSearchDocuments(entries: WikiEntry[]): SearchDocument[] {
 
     const worlds = normalizeEntryWorlds(fm.world);
     const worldLabels = worlds.map((w) => WORLD_LABELS[w]);
-    const reading = getPrimaryReading(fm);
-    const altReadings = getAltReadings(fm);
+    const reading = getPrimaryReading(fm, entry.body);
+    const altReadings = getAltReadings(fm, entry.body);
 
     return {
       id: fm.id,

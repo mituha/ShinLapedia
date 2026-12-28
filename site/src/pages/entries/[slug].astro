@@ -5,9 +5,10 @@ import {
   getEntryAuthor,
   getEntrySources,
   getEntryUpdatedDate,
-  getPrimaryReading,
+  getPrimaryEntryRuby,
   isAiSource,
   normalizeEntryId,
+  renderRubyNotationHtml,
 } from '../../../../schema/entry.js';
 import {
   personProfileRows,
@@ -105,8 +106,10 @@ const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
 const entryAuthor = fm ? getEntryAuthor(fm) : undefined;
 const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : null;
-const primaryReading = fm ? getPrimaryReading(fm) : '';
-const altReadings = fm ? getAltReadings(fm) : [];
+const primaryRuby = fm && entry ? getPrimaryEntryRuby(fm, entry.body) : null;
+const primaryReading = primaryRuby?.reading ?? '';
+const primaryRubyHtml = primaryRuby?.isRubyNotation ? renderRubyNotationHtml(primaryRuby.raw) : null;
+const altReadings = fm && entry ? getAltReadings(fm, entry.body) : [];
 const worldItems = fm
   ? normalizeEntryWorlds(fm.world).map((wId) => ({
       id: wId,
@@ -178,8 +181,12 @@ if (fm?.category === '世界観') {
 
   <article>
     <header class="entry-header">
-      {primaryReading && <p class="entry-reading">{primaryReading}</p>}
-      <h1 class="entry-lemma">{fm.lemma}</h1>
+      {!primaryRubyHtml && primaryReading && <p class="entry-reading">{primaryReading}</p>}
+      {primaryRubyHtml ? (
+        <h1 class="entry-lemma entry-lemma-ruby" set:html={primaryRubyHtml} />
+      ) : (
+        <h1 class="entry-lemma">{fm.lemma}</h1>
+      )}
       {altReadings.length > 0 && (
         <p class="entry-alt-readings">
           <span class="entry-alt-readings-label">別読み:</span>{' '}

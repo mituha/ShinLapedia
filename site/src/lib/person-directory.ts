@@ -172,7 +172,7 @@ export function buildPersonDirectory(
     const row: PersonDirectoryRow = {
       id: fm.id,
       lemma: fm.lemma,
-      reading: getPrimaryReading(fm),
+      reading: getPrimaryReading(fm, p.body),
       affiliation: rawAff,
       role: fm.profile?.role?.trim() ?? '',
       relationCount: peerMap.get(fm.id)?.size ?? 0,

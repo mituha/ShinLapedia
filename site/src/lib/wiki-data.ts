@@ -59,7 +59,7 @@ function toEntryRef(entry: RawWikiEntry): EntryRef {
   return {
     id: entry.frontmatter.id,
     lemma: entry.frontmatter.lemma,
-    reading: getPrimaryReading(entry.frontmatter),
+    reading: getPrimaryReading(entry.frontmatter, entry.body),
     category: entry.frontmatter.category,
   };
 }
@@ -68,7 +68,7 @@ function toEntryRef(entry: RawWikiEntry): EntryRef {
  * 代表読み（未設定時は見出し語）で日本語照合ソートするキー
  */
 function sortKey(entry: RawWikiEntry): string {
-  return (getPrimaryReading(entry.frontmatter) || entry.frontmatter.lemma).normalize('NFC');
+  return (getPrimaryReading(entry.frontmatter, entry.body) || entry.frontmatter.lemma).normalize('NFC');
 }
 
 /**

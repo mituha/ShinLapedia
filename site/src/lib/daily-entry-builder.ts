@@ -228,8 +228,8 @@ export function buildDailyEntryItems(
       hints.push('閲覧者コメント未付与');
     }
 
-    const primaryReading = getPrimaryReading(fm);
-    const altReadings = getAltReadings(fm);
+    const primaryReading = getPrimaryReading(fm, entry.body);
+    const altReadings = getAltReadings(fm, entry.body);
 
     return {
       id: fm.id,

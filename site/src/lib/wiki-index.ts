@@ -82,7 +82,7 @@ export function groupEntriesByGojuon(entries: WikiEntry[]): GojuonGroup[] {
     map.set(row, []);
   }
   for (const entry of entries) {
-    const primaryReading = getPrimaryReading(entry.frontmatter);
+    const primaryReading = getPrimaryReading(entry.frontmatter, entry.body);
     const primaryKey = primaryReading || entry.frontmatter.lemma;
     const primaryRow = getGojuonRow(primaryKey);
     const usedRows = new Set<GojuonRow>([primaryRow]);
@@ -93,7 +93,7 @@ export function groupEntriesByGojuon(entries: WikiEntry[]): GojuonGroup[] {
       isAltReading: false,
     });
 
-    for (const alt of getAltReadings(entry.frontmatter)) {
+    for (const alt of getAltReadings(entry.frontmatter, entry.body)) {
       const altRow = getGojuonRow(alt);
       if (usedRows.has(altRow)) continue;
       usedRows.add(altRow);
@@ -171,8 +171,8 @@ export function getRecentEntries(entries: WikiEntry[], limit = 10): WikiEntry[] 
     .sort((a, b) => {
       const dateCmp = getEntryUpdatedAt(b.frontmatter).localeCompare(getEntryUpdatedAt(a.frontmatter));
       if (dateCmp !== 0) return dateCmp;
-      const keyA = getPrimaryReading(a.frontmatter) || a.frontmatter.lemma;
-      const keyB = getPrimaryReading(b.frontmatter) || b.frontmatter.lemma;
+      const keyA = getPrimaryReading(a.frontmatter, a.body) || a.frontmatter.lemma;
+      const keyB = getPrimaryReading(b.frontmatter, b.body) || b.frontmatter.lemma;
       return keyA.localeCompare(keyB, 'ja');
     })
     .slice(0, limit);

@@ -42,7 +42,7 @@ const { wiki } = await loadWikiData();
   ) : (
     <ul class="entry-grid">
       {entries.map((entry) => {
-        const primaryReading = getPrimaryReading(entry.frontmatter);
+        const primaryReading = getPrimaryReading(entry.frontmatter, entry.body);
         return (
         <li class="entry-card">
           {primaryReading && (
