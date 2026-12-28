@@ -6,9 +6,12 @@ import {
   getEntryRubies,
   getEntrySources,
   getEntryUpdatedAt,
+  getPrimaryEntryRuby,
   getPrimaryReading,
   isAiSource,
   normalizeEntryId,
+  renderRubyNotationHtml,
+  validateRubyNotationBaseTexts,
 } from '../../schema/entry.js';
 import { wikiConfigSchema } from '../../schema/wiki.js';
 
@@ -76,6 +79,104 @@ describe('schema/entry', () => {
         generated: { by: 'genja', at: '2026-12-21T19:00:00+09:00' },
       }),
     ).toThrow();
+  });
+
+  it('先頭見出しのルビ記法と frontmatter ruby のルビ記法を統合・優先解決し、本文途中は無視する（Issue #419）', () => {
+    // 1. frontmatter の ruby 未定義でも先頭見出しのルビ記法で読み・HTML 表示が成立する
+    const headingOnly = entryFrontmatterSchema.parse({
+      id: '藤野京',
+      lemma: '藤野京',
+      category: '人物',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-29T08:00:00+09:00' },
+    });
+    const headingBody = '# |藤野《ふじの》|京《きょう》\n\n## 概要\nテスト本文。';
+    const primary = getPrimaryEntryRuby(headingOnly, headingBody);
+    expect(primary?.isRubyNotation).toBe(true);
+    expect(primary?.source).toBe('heading');
+    expect(primary?.reading).toBe('ふじのきょう');
+    expect(renderRubyNotationHtml(primary!.raw)).toBe(
+      '<ruby>藤野<rt>ふじの</rt></ruby><ruby>京<rt>きょう</rt></ruby>',
+    );
+    expect(getPrimaryReading(headingOnly, headingBody)).toBe('ふじのきょう');
+    expect(getAltReadings(headingOnly, headingBody)).toEqual([]);
+
+    // 2. 見出しルビと frontmatter ruby が共存する場合は見出し優先＋同読み重複除去＋別読み保持
+    const both = entryFrontmatterSchema.parse({
+      id: '藤野京',
+      lemma: '藤野京',
+      ruby: ['ふじのきょう', 'ケイ'],
+      category: '人物',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-29T08:00:00+09:00' },
+    });
+    expect(getPrimaryEntryRuby(both, headingBody)?.isRubyNotation).toBe(true);
+    expect(getPrimaryReading(both, headingBody)).toBe('ふじのきょう');
+    expect(getAltReadings(both, headingBody)).toEqual(['ケイ']);
+
+    // 3. frontmatter の ruby にルビ記法を書いた場合も漢字別ルビ表示・プレーン読み抽出できる
+    const fmNotation = entryFrontmatterSchema.parse({
+      id: '探索者',
+      lemma: '探索者',
+      ruby: ['探索者《シーカー》', 'たんさくしゃ'],
+      category: '概念',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-29T08:00:00+09:00' },
+    });
+    expect(getPrimaryEntryRuby(fmNotation)?.isRubyNotation).toBe(true);
+    expect(getPrimaryReading(fmNotation)).toBe('シーカー');
+    expect(getAltReadings(fmNotation)).toEqual(['たんさくしゃ']);
+
+    // 4. 本文途中のルビ記法・H2 以降は一切拾わない
+    const bodyMidOnly = '# 藤野京\n\n## |概要《がいよう》\n本文中の|探索者《シーカー》。';
+    expect(getPrimaryEntryRuby(headingOnly, bodyMidOnly)).toBeNull();
+    expect(getPrimaryReading(headingOnly, bodyMidOnly)).toBe('');
+
+    // 5. 部分ルビ（カナ混在）でもルビ以外の文字を落とさずプレーン読みを抽出する
+    const partialBody = '# |王立《おうりつ》エルディア|魔導学園《まどうがくえん》\n\n## 概要\n学園。';
+    expect(getPrimaryReading(headingOnly, partialBody)).toBe('おうりつエルディアまどうがくえん');
+  });
+
+  it('validateRubyNotationBaseTexts はルビ記法の親文字と題名の不一致をエラー検出し、素の読みや作品タイトルルビは許容する（Issue #419）', () => {
+    const baseFm = entryFrontmatterSchema.parse({
+      id: '藤野京',
+      lemma: '藤野京',
+      ruby: 'ふじのきょう',
+      category: '人物',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-29T08:00:00+09:00' },
+    });
+
+    // 親文字一致＋素の読み → エラーなし
+    expect(validateRubyNotationBaseTexts(baseFm, '# |藤野《ふじの》|京《きょう》')).toEqual([]);
+
+    // 見出しの親文字不一致 → エラー
+    const headingMismatch = validateRubyNotationBaseTexts(baseFm, '# |藤野《ふじの》|今日《きょう》');
+    expect(headingMismatch).toHaveLength(1);
+    expect(headingMismatch[0]).toContain('一致しません');
+
+    // frontmatter ruby の親文字不一致 → エラー
+    const fmMismatch = entryFrontmatterSchema.parse({
+      ...baseFm,
+      ruby: '|藤野《ふじの》|今日《きょう》',
+    });
+    expect(validateRubyNotationBaseTexts(fmMismatch)).toHaveLength(1);
+
+    // 作品タイトル自体にルビ記法を含む場合も stripRuby(lemma) 同士で一致するためエラーなし
+    const workFm = entryFrontmatterSchema.parse({
+      id: '中途半端な魔法《マジック》は手品《トリック》と区別がつかない',
+      lemma: '中途半端な魔法《マジック》は手品《トリック》と区別がつかない',
+      reading: 'ちゅうとはんぱなまほうまじっくはてじなとりっくとくべつがつかない',
+      category: '作品',
+      status: 'published',
+      generated: { by: 'genja', at: '2026-12-29T08:00:00+09:00' },
+    });
+    expect(
+      validateRubyNotationBaseTexts(
+        workFm,
+        '# 中途半端な魔法《マジック》は手品《トリック》と区別がつかない',
+      ),
+    ).toEqual([]);
   });
 
   it('generated {by, at} のみでパースでき、generated 優先で読み取る', () => {

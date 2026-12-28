@@ -106,4 +106,27 @@ describe('site/src/lib/search', () => {
     const byOverflow = searchEntries(index, 'オーバーフロー');
     expect(byOverflow.map((h) => h.id)).toEqual(['魔物氾濫']);
   });
+
+  it('先頭見出しルビのみ（frontmatter ruby 未定義）の記事でもプレーン読みで検索でき、記法が漏れない（Issue #419）', () => {
+    const entries = [
+      makeWikiEntry(
+        {
+          id: '藤野京',
+          lemma: '藤野京',
+          category: '人物',
+        },
+        '# |藤野《ふじの》|京《きょう》\n\n## 概要\nベータテスター。',
+      ),
+    ];
+
+    const docs = buildSearchDocuments(entries);
+    expect(docs[0]?.reading).toBe('ふじのきょう');
+    expect(docs[0]?.reading).not.toContain('《');
+    expect(docs[0]?.reading).not.toContain('|');
+
+    const index = createSearchIndex(docs);
+    const hits = searchEntries(index, 'ふじの');
+    expect(hits.map((h) => h.id)).toEqual(['藤野京']);
+    expect(hits[0]?.reading).toBe('ふじのきょう');
+  });
 });
