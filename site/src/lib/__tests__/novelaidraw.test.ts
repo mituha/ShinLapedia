@@ -105,6 +105,24 @@ describe('site/src/lib/novelaidraw & relation-diagram', () => {
     expect(isErrorSvg(html)).toBe(false);
   });
 
+  it('novelaidraw v0.24.2 のプロット図（複数行イベント統合・長文自動折り返し）を正常に描画できる', async () => {
+    const plotV242Dsl = [
+      'plot',
+      'track hero "主人公"',
+      'track rival "ライバル"',
+      'event e1 "迷宮突入と最初の邂逅で長めの説明テキストが折り返される確認"',
+      'hero -> e1 : "第一行目の行動説明"',
+      'hero -> e1 : "第二行目の補足説明"',
+      'rival -> e1 : "別視点からの合流"',
+    ].join('\n');
+
+    const html = await renderNovelaidrawFigureHtml(plotV242Dsl);
+    expect(html).toContain('novelaidraw-svg-paper');
+    expect(html).toContain('novelaidraw-svg-dark');
+    expect(html).toContain('<svg');
+    expect(isErrorSvg(html)).toBe(false);
+  });
+
   it('新図種（map / panel / radar）を正常に 2 テーマ対応 SVG へ描画できる', async () => {
     const mapDsl = [
       '---',
