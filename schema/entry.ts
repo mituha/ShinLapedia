@@ -1,3 +1,4 @@
+import { stripRuby, transformToHtml } from 'novelaid-ruby';
 import { z } from 'zod';
 import { personProfileSchema, personRelationSchema } from './person.js';
 import { entryWorldSchema } from './world.js';
@@ -258,51 +259,222 @@ export function getEntryUpdatedDate(
   return getEntryUpdatedAt(frontmatter).slice(0, 10);
 }
 
+export interface ResolvedEntryRuby {
+  /** 元の文字列（ルビ記法または素の読み） */
+  raw: string;
+  /** 検索・並び替え・一覧表示用のプレーン読み（ルビ記法から読みを展開した値） */
+  reading: string;
+  /** カクヨム記法ルビを含むか */
+  isRubyNotation: boolean;
+  /** 親文字（ルビ記法の場合のみ stripRuby した文字列、素の読みの場合は null） */
+  baseText: string | null;
+  /** 由来（先頭見出し or frontmatter） */
+  source: 'heading' | 'frontmatter';
+}
+
+function escapeHtmlText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeReadingKey(value: string): string {
+  return value
+    .normalize('NFKC')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
 /**
- * 記事の読み・ルビ一覧を取得する（互換フィールド reading と新フィールド ruby を統合し重複除去）
- * - reading と ruby の両方が設定されている場合は [reading, ...ruby] の順で統合する
- * - ruby のみの場合は ruby の並び順（先頭が代表読み、2 番目以降が別読み）を返す
+ * 文字列がカクヨム記法ルビを含むか判定する（novelaid-ruby 準拠）
  */
-export function getEntryRubies(
+export function hasRubyNotation(value: string): boolean {
+  if (!value) return false;
+  return /<ruby>/i.test(transformToHtml(escapeHtmlText(value)));
+}
+
+/**
+ * 本文の最初の非空行にある H1 見出し（`# ...`）のテキストを抽出する
+ * - 本文途中からの抽出は一切行わない
+ */
+export function extractLeadingHeadingText(body: string | undefined): string | null {
+  if (!body) return null;
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const match = trimmed.match(/^#\s+(.+?)\s*$/);
+    return match ? match[1].normalize('NFC').trim() : null;
+  }
+  return null;
+}
+
+/**
+ * 本文先頭 H1 にルビ記法が含まれている場合、その見出し文字列を返す
+ */
+export function extractHeadingRuby(body: string | undefined): string | null {
+  const heading = extractLeadingHeadingText(body);
+  if (!heading) return null;
+  return hasRubyNotation(heading) ? heading : null;
+}
+
+/**
+ * ルビ記法または素の読みから、検索・並び替え・一覧表示用のプレーン読みを取り出す
+ * - ルビ記法の場合は `<ruby>親<rt>よみ</rt></ruby>` を `よみ` に置換し、ルビ対象外のかな・カタカナ等も保持する
+ */
+export function extractPlainReading(value: string): string {
+  const normalized = value.normalize('NFC').trim();
+  if (!normalized) return '';
+  if (!hasRubyNotation(normalized)) {
+    return normalized;
+  }
+  const html = transformToHtml(normalized);
+  return html
+    .replace(/<rp>[^<]*<\/rp>/gi, '')
+    .replace(/<ruby>([\s\S]*?)<rt>([\s\S]*?)<\/rt><\/ruby>/gi, '$2')
+    .normalize('NFC')
+    .trim();
+}
+
+/**
+ * ルビ記法文字列を HTML エスケープした上で安全な `<ruby>親<rt>よみ</rt></ruby>` HTML へ変換する
+ */
+export function renderRubyNotationHtml(value: string): string {
+  return transformToHtml(escapeHtmlText(value.normalize('NFC').trim()));
+}
+
+/**
+ * 記事の読み・ルビ候補を優先順位付き（先頭見出しルビ → reading → ruby）で解決し、
+ * 正規化読みベースで重複除去して返す
+ */
+export function resolveEntryRubies(
   frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
-): string[] {
-  const rawList: string[] = [];
+  body?: string,
+): ResolvedEntryRuby[] {
+  const candidates: Array<{ raw: string; source: 'heading' | 'frontmatter' }> = [];
+
+  const headingRuby = extractHeadingRuby(body);
+  if (headingRuby) {
+    candidates.push({ raw: headingRuby, source: 'heading' });
+  }
   if (frontmatter.reading) {
-    rawList.push(frontmatter.reading);
+    candidates.push({ raw: frontmatter.reading, source: 'frontmatter' });
   }
   if (frontmatter.ruby !== undefined) {
     if (Array.isArray(frontmatter.ruby)) {
-      rawList.push(...frontmatter.ruby);
+      for (const item of frontmatter.ruby) {
+        candidates.push({ raw: item, source: 'frontmatter' });
+      }
     } else {
-      rawList.push(frontmatter.ruby);
+      candidates.push({ raw: frontmatter.ruby, source: 'frontmatter' });
     }
   }
 
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const item of rawList) {
-    const normalized = item.normalize('NFC').trim();
-    if (!normalized || seen.has(normalized)) continue;
-    seen.add(normalized);
-    result.push(normalized);
+  const seenKeys = new Set<string>();
+  const result: ResolvedEntryRuby[] = [];
+  for (const { raw, source } of candidates) {
+    const normalizedRaw = raw.normalize('NFC').trim();
+    if (!normalizedRaw) continue;
+    const isNotation = hasRubyNotation(normalizedRaw);
+    const reading = extractPlainReading(normalizedRaw);
+    if (!reading) continue;
+    const key = normalizeReadingKey(reading);
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    result.push({
+      raw: normalizedRaw,
+      reading,
+      isRubyNotation: isNotation,
+      baseText: isNotation ? stripRuby(normalizedRaw).normalize('NFC').trim() : null,
+      source,
+    });
   }
   return result;
 }
 
 /**
- * 記事の代表読み（主読み）を取得する（未設定時は空文字）
+ * ルビ記法を含む見出し・ruby・reading の親文字が題名（lemma）と一致するかを検証し、
+ * 不一致があればエラーメッセージ配列を返す（素の読みは対象外）
  */
-export function getPrimaryReading(
-  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
-): string {
-  return getEntryRubies(frontmatter)[0] ?? '';
+export function validateRubyNotationBaseTexts(
+  frontmatter: Pick<EntryFrontmatter, 'lemma' | 'reading' | 'ruby'>,
+  body?: string,
+): string[] {
+  const expectedBase = stripRuby(frontmatter.lemma).normalize('NFC').trim();
+  const targets: Array<{ label: string; raw: string }> = [];
+
+  const headingRuby = extractHeadingRuby(body);
+  if (headingRuby) {
+    targets.push({ label: '先頭見出し', raw: headingRuby });
+  }
+  if (frontmatter.reading) {
+    targets.push({ label: 'reading', raw: frontmatter.reading });
+  }
+  if (frontmatter.ruby !== undefined) {
+    const items = Array.isArray(frontmatter.ruby) ? frontmatter.ruby : [frontmatter.ruby];
+    for (const item of items) {
+      targets.push({ label: 'ruby', raw: item });
+    }
+  }
+
+  const errors: string[] = [];
+  for (const { label, raw } of targets) {
+    const normalized = raw.normalize('NFC').trim();
+    if (!normalized || !hasRubyNotation(normalized)) continue;
+    const actualBase = stripRuby(normalized).normalize('NFC').trim();
+    if (actualBase !== expectedBase) {
+      errors.push(
+        `${label} のルビ記法 "${normalized}" の親文字 "${actualBase}" が題名 "${expectedBase}" と一致しません`,
+      );
+    }
+  }
+  return errors;
 }
 
 /**
- * 記事の別読み（2 番目以降の読み・ルビ）配列を取得する
+ * 記事の代表ルビ情報（先頭要素）を取得する（未設定時は null）
+ */
+export function getPrimaryEntryRuby(
+  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+  body?: string,
+): ResolvedEntryRuby | null {
+  return resolveEntryRubies(frontmatter, body)[0] ?? null;
+}
+
+/**
+ * 記事のプレーン読み一覧を取得する（先頭見出しルビ・互換 reading・新 ruby を統合し重複除去）
+ * - ルビ記法が含まれる場合は読みだけを展開して返す（検索・並び替え・一覧での記法漏れ防止）
+ */
+export function getEntryRubies(
+  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+  body?: string,
+): string[] {
+  return resolveEntryRubies(frontmatter, body).map((r) => r.reading);
+}
+
+/**
+ * 記事の代表読み（主読み・プレーン文字列）を取得する（未設定時は空文字）
+ */
+export function getPrimaryReading(
+  frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+  body?: string,
+): string {
+  return resolveEntryRubies(frontmatter, body)[0]?.reading ?? '';
+}
+
+/**
+ * 記事の別読み（2 番目以降のプレーン読み）配列を取得する
  */
 export function getAltReadings(
   frontmatter: Pick<EntryFrontmatter, 'reading' | 'ruby'>,
+  body?: string,
 ): string[] {
-  return getEntryRubies(frontmatter).slice(1);
+  return resolveEntryRubies(frontmatter, body)
+    .slice(1)
+    .map((r) => r.reading);
 }

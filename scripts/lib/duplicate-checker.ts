@@ -21,7 +21,7 @@ export function checkEntryDuplicates(entries: LoadedEntry[]): string[] {
   const catReadingMap = new Map<string, string>();
   for (const entry of entries) {
     const { category } = entry.frontmatter;
-    const reading = getPrimaryReading(entry.frontmatter);
+    const reading = getPrimaryReading(entry.frontmatter, entry.body);
     if (!reading) continue;
     const key = `${category}:${normalizeReading(reading)}`;
     const prev = catReadingMap.get(key);
@@ -57,7 +57,7 @@ export function checkEntryDuplicates(entries: LoadedEntry[]): string[] {
   // 3. synonyms への自己参照（自分の id / lemma）・自分の代表読みの混入
   for (const entry of entries) {
     const { id, lemma } = entry.frontmatter;
-    const reading = getPrimaryReading(entry.frontmatter);
+    const reading = getPrimaryReading(entry.frontmatter, entry.body);
     const selfIds = new Set([normalizeEntryId(id), normalizeEntryId(lemma)]);
     for (const syn of entry.frontmatter.synonyms) {
       if (selfIds.has(normalizeEntryId(syn))) {

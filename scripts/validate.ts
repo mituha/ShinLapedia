@@ -3,9 +3,11 @@ import path from 'node:path';
 import { validate as validateNovelaidraw } from 'novelaidraw';
 import {
   ENTRY_TAG_ALIASES,
+  extractPlainReading,
   getEntryAuthor,
   getPrimaryReading,
   normalizeEntryId,
+  validateRubyNotationBaseTexts,
 } from '../schema/entry.js';
 import { extractNovelaidrawBlocks } from '../schema/novelaidraw-fence.js';
 import { normalizeEntryWorlds } from '../schema/world.js';
@@ -55,7 +57,7 @@ async function main() {
 
   for (const entry of entries) {
     const { id, lemma } = entry.frontmatter;
-    const primaryReading = getPrimaryReading(entry.frontmatter);
+    const primaryReading = getPrimaryReading(entry.frontmatter, entry.body);
     const expectedFileName = `${id}.md`;
     const normalizedFileName = entry.fileName.normalize('NFC');
 
@@ -81,10 +83,15 @@ async function main() {
       lemmaMap.set(normLemma, entry.fileName);
     }
 
+    // ルビ記法の親文字と題名（lemma）の一致チェック（不一致はエラー）
+    for (const msg of validateRubyNotationBaseTexts(entry.frontmatter, entry.body)) {
+      errors.push(`[${entry.fileName}] ${msg}`);
+    }
+
     if (!primaryReading) {
       warnings.push(`[${entry.fileName}] ruby / reading（読み）が未設定です`);
     } else {
-      // 同一記事内の reading / ruby 間で重複する読みがないかチェック（ひらがな・カタカナ正規化比較）
+      // 同一記事内の frontmatter reading / ruby 間で重複する読みがないかチェック（ひらがな・カタカナ正規化比較）
       const rawReadings: string[] = [];
       if (entry.frontmatter.reading) rawReadings.push(entry.frontmatter.reading);
       if (entry.frontmatter.ruby !== undefined) {
@@ -96,10 +103,11 @@ async function main() {
       }
       const seenNorm = new Set<string>();
       for (const raw of rawReadings) {
-        const trimmed = raw.normalize('NFKC').trim();
-        if (!trimmed) continue;
-        const norm = trimmed
+        const plain = extractPlainReading(raw).normalize('NFKC').trim();
+        if (!plain) continue;
+        const norm = plain
           .toLowerCase()
+          .replace(/\s+/g, '')
           .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
         if (seenNorm.has(norm)) {
           warnings.push(`[${entry.fileName}] 読み "${raw}" が同一記事内で重複しています`);

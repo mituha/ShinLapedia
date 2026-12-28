@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
+    "novelaid-ruby": "^0.3.0",
     "novelaidraw": "^0.24.2",
     "yaml": "^2.7.0",
     "zod": "^4.6.7"
