@@ -365,3 +365,4 @@
 {"id":"gn-365","kind":"given_name","text":"エフィ","reading":"えふぃ","gender":"female","culture":"fantasy-western","tags":["魔法・幻想","穏やか"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』の森妖精《エルフ》のプレイヤー名","status":"published"}
 {"id":"gn-366","kind":"given_name","text":"冬音","reading":"ふゆね","gender":"female","culture":"ja-modern","tags":["季節","静寂"],"note":"冬の静かな音を思わせる、澄んだ響きの名（AI生成）","status":"published"}
 {"id":"gn-367","kind":"given_name","text":"ケイ","reading":"けい","gender":"male","culture":"fantasy-western","tags":["魔法・幻想","学園"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』の藤野京のゲーム内プレイヤー名","status":"published"}
+{"id":"gn-368","kind":"given_name","text":"アサオ","reading":"あさお","gender":"male","culture":"fantasy-western","tags":["魔法・幻想","穏やか"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場するクランマスターの名","status":"published"}
