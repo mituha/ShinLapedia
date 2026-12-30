@@ -28,12 +28,13 @@ export type EntryCategory = (typeof ENTRY_CATEGORIES)[number];
 /**
  * 記事の著者（任意・統制語彙）
  */
-export const ENTRY_AUTHORS = ['genja', 'nekono-wanta', 'developer'] as const;
+export const ENTRY_AUTHORS = ['genja', 'nekono-wanta', 'merlin', 'developer'] as const;
 export type EntryAuthor = (typeof ENTRY_AUTHORS)[number];
 
 export const ENTRY_AUTHOR_LABELS: Record<EntryAuthor, string> = {
   genja: 'げんじゃ',
   'nekono-wanta': '猫乃わん太',
+  merlin: 'メルリン',
   developer: '水城みつは',
 };
 

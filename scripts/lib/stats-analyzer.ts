@@ -1,5 +1,11 @@
 import type { CommenterRecord } from '../../schema/commenter.js';
-import { getEntrySources, isAiSource, normalizeEntryId } from '../../schema/entry.js';
+import {
+  ENTRY_AUTHOR_LABELS,
+  getEntryAuthor,
+  getEntrySources,
+  isAiSource,
+  normalizeEntryId,
+} from '../../schema/entry.js';
 import { evaluateKanjiUsability } from '../../schema/kanji-usability.js';
 import { normalizeEntryWorlds } from '../../schema/world.js';
 import {
@@ -65,6 +71,7 @@ export interface WorkspaceStatsJson {
     draft: number;
     byCategory: Record<string, number>;
     byWorld: Record<string, number>;
+    byAuthor: Record<string, number>;
   };
   missingLinks: MissingLinkStat[];
   missingLinkAliasCandidates: MissingLinkAliasCandidate[];
@@ -161,6 +168,7 @@ export function analyzeWorkspaceStats(
   let draftCount = 0;
   const categoryCounts = new Map<string, number>();
   const worldCounts = new Map<string, number>();
+  const authorCounts = new Map<string, number>();
   const sourceCounts = new Map<string, number>();
   const tagCounts = new Map<string, number>();
   const existingIds = new Set<string>();
@@ -179,6 +187,9 @@ export function analyzeWorkspaceStats(
     existingLemmas.add(normalizeEntryId(fm.lemma));
 
     categoryCounts.set(fm.category, (categoryCounts.get(fm.category) ?? 0) + 1);
+    const entryAuthor = getEntryAuthor(fm);
+    const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : '(未指定)';
+    authorCounts.set(authorLabel, (authorCounts.get(authorLabel) ?? 0) + 1);
     const entryWorlds = normalizeEntryWorlds(fm.world);
     if (entryWorlds.length === 0) {
       worldCounts.set('(未指定)', (worldCounts.get('(未指定)') ?? 0) + 1);
@@ -468,6 +479,7 @@ export function analyzeWorkspaceStats(
         draft: draftCount,
         byCategory: mapToRecord(categoryCounts),
         byWorld: mapToRecord(worldCounts),
+        byAuthor: mapToRecord(authorCounts),
       },
       missingLinks,
       missingLinkAliasCandidates,

@@ -106,6 +106,7 @@ const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
 const entryAuthor = fm ? getEntryAuthor(fm) : undefined;
 const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : null;
+const isAiAuthor = entryAuthor === 'genja' || entryAuthor === 'merlin';
 const primaryRuby = fm && entry ? getPrimaryEntryRuby(fm, entry.body) : null;
 const primaryReading = primaryRuby?.reading ?? '';
 const primaryRubyHtml = primaryRuby?.isRubyNotation ? renderRubyNotationHtml(primaryRuby.raw) : null;
@@ -205,7 +206,7 @@ if (fm?.category === '世界観') {
             <span class="world-badge">世界観: {w.label}</span>
           ),
         )}
-        {authorLabel && entryAuthor !== 'genja' && (
+        {authorLabel && !isAiAuthor && (
           <span class="category-badge">著: {authorLabel}</span>
         )}
         {fm.tags.map((tag) => (
@@ -213,9 +214,9 @@ if (fm?.category === '世界観') {
         ))}
       </div>
 
-      {(aiSource || entryAuthor === 'genja') && (
+      {(aiSource || isAiAuthor) && (
         <div class="ai-badge" role="note">
-          {entryAuthor === 'genja' ? (
+          {isAiAuthor ? (
             <>
               <strong>著: {authorLabel}（AI 生成記事）</strong>
               {aiSource && (

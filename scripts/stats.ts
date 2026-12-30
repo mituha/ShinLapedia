@@ -53,6 +53,11 @@ async function main() {
     console.log(`  - ${world}: ${count} 件`);
   }
 
+  console.log('\n[著者別]');
+  for (const [author, count] of Object.entries(json.entries.byAuthor)) {
+    console.log(`  - ${author}: ${count} 件`);
+  }
+
   console.log('\n[出典別]');
   for (const [src, count] of sortCountMap(sourceCounts)) {
     console.log(`  - ${src}: ${count} 件`);

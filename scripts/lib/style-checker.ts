@@ -111,9 +111,29 @@ export function checkEntryStyle(rawMarkdown: string, author?: EntryAuthor): Styl
       continue;
     }
 
-    // 2. 本文（概要・説明など）の語尾チェック（author が genja / nekono-wanta の記事のみ対象）
+    // 2. 本文（概要・説明など）の語尾チェック（author が genja / nekono-wanta / merlin の記事が対象）
     if (!author || author === 'developer') continue;
-    if (!currentSection || SKIP_BODY_SECTIONS.has(currentSection)) continue;
+    if (!currentSection) continue;
+
+    // merlin は辞典文体（常体）のため、概要および本文各節で「ぱう」「わん」語尾の混入のみ警告する
+    if (author === 'merlin') {
+      const isMerlinTarget =
+        currentSection === '概要' || TARGET_BODY_SECTIONS.has(currentSection);
+      if (!isMerlinTarget || isExcludedLine(trimmed)) continue;
+      const core = stripTrailingPunctuation(trimmed);
+      if (!core) continue;
+      if (/(ぱう|わん)[ねよか]?$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message:
+            'author: merlin の本文行にキャラクター語尾（ぱう／わん）が含まれています（辞典文体・常体で記述してください）',
+          text: trimmed,
+        });
+      }
+      continue;
+    }
+
+    if (SKIP_BODY_SECTIONS.has(currentSection)) continue;
     if (!TARGET_BODY_SECTIONS.has(currentSection)) continue;
     if (isExcludedLine(trimmed)) continue;
 
