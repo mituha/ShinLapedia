@@ -150,4 +150,33 @@ describe('scripts/lib/style-checker', () => {
     expect(warnings[1]?.line).toBe(10);
     expect(warnings[0]?.message).toContain('author: merlin');
   });
+
+  it('複数著者（contributors あり）の場合は文体混在（ぱう／わん残存＋常体追記）を許容し、破綻表現と例文ぱうのみ警告する', () => {
+    const mixedAuthorsMd = [
+      '---',
+      'id: 共同修正記事',
+      '---',
+      '',
+      '## 概要',
+      'ダンジョン内で見つかる鉱石である。',
+      '',
+      '## 説明',
+      '昔から探索者に使われてるんだわん。',
+      '最新の研究では魔素伝導率が高いことが確認されている。',
+      '魔道具の材料にもなるぱう！',
+      '二重語尾は引き続きNGだぱう。',
+      '不自然な接続もNGだわんね。',
+      '',
+      '## 例文',
+      '- 「例文にぱうが混ざったら引き続きNGぱう」',
+    ].join('\n');
+
+    const warnings = checkEntryStyle(mixedAuthorsMd, 'nekono-wanta', {
+      contributors: ['merlin', 'genja'],
+    });
+    expect(warnings).toHaveLength(3);
+    expect(warnings[0]?.message).toContain('二重語尾');
+    expect(warnings[1]?.message).toContain('わんね');
+    expect(warnings[2]?.message).toContain('例文');
+  });
 });

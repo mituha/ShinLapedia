@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   ENTRY_AUTHOR_LABELS,
   entryFrontmatterSchema,
+  getAllEntryAuthors,
   getAltReadings,
   getEntryAuthor,
+  getEntryContributors,
   getEntryRubies,
   getEntrySources,
   getEntryUpdatedAt,
@@ -205,6 +207,23 @@ describe('schema/entry', () => {
     expect(ENTRY_AUTHOR_LABELS.merlin).toBe('メルリン');
   });
 
+  it('contributors（編集協力者）と OKF verified をパースし、主著者重複を除去して取得できる', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: '共同記事',
+      lemma: '共同記事',
+      ruby: 'きょうどうきじ',
+      category: '概念',
+      status: 'published',
+      generated: { by: 'nekono-wanta', at: '2026-12-31T08:30:00+09:00' },
+      contributors: ['nekono-wanta', 'merlin', 'genja', 'merlin'],
+      verified: { by: 'genja', at: '2026-12-31T08:35:00+09:00' },
+    });
+    expect(getEntryAuthor(parsed)).toBe('nekono-wanta');
+    expect(getEntryContributors(parsed)).toEqual(['merlin', 'genja']);
+    expect(getAllEntryAuthors(parsed)).toEqual(['nekono-wanta', 'merlin', 'genja']);
+    expect(parsed.verified?.by).toBe('genja');
+  });
+
   it('generated と旧書式が両方ある場合は generated を優先する', () => {
     const parsed = entryFrontmatterSchema.parse({
       id: 'テスト',
@@ -230,6 +249,23 @@ describe('schema/entry', () => {
     });
     expect(getEntryAuthor(parsed)).toBe('merlin');
     expect(ENTRY_AUTHOR_LABELS.merlin).toBe('メルリン');
+  });
+
+  it('contributors（編集協力者）と OKF verified をパースし、主著者重複を除去して取得できる', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: '共同記事',
+      lemma: '共同記事',
+      ruby: 'きょうどうきじ',
+      category: '概念',
+      status: 'published',
+      generated: { by: 'nekono-wanta', at: '2026-12-31T08:30:00+09:00' },
+      contributors: ['nekono-wanta', 'merlin', 'genja', 'merlin'],
+      verified: { by: 'genja', at: '2026-12-31T08:35:00+09:00' },
+    });
+    expect(getEntryAuthor(parsed)).toBe('nekono-wanta');
+    expect(getEntryContributors(parsed)).toEqual(['merlin', 'genja']);
+    expect(getAllEntryAuthors(parsed)).toEqual(['nekono-wanta', 'merlin', 'genja']);
+    expect(parsed.verified?.by).toBe('genja');
   });
 
   it('generated.at も updated_at も無い場合は拒否する', () => {
