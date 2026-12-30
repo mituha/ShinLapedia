@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ENTRY_AUTHOR_LABELS,
   entryFrontmatterSchema,
   getAltReadings,
   getEntryAuthor,
@@ -191,6 +192,19 @@ describe('schema/entry', () => {
     expect(getEntryUpdatedAt(parsed)).toBe('2026-12-13T11:20:00+09:00');
   });
 
+  it('generated.by / author に merlin（メルリン）を指定してパースできる（Issue #424）', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: 'テスト記事',
+      lemma: 'テスト記事',
+      ruby: 'てすときじ',
+      category: '概念',
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T08:00:00+09:00' },
+    });
+    expect(getEntryAuthor(parsed)).toBe('merlin');
+    expect(ENTRY_AUTHOR_LABELS.merlin).toBe('メルリン');
+  });
+
   it('generated と旧書式が両方ある場合は generated を優先する', () => {
     const parsed = entryFrontmatterSchema.parse({
       id: 'テスト',
@@ -203,6 +217,19 @@ describe('schema/entry', () => {
     });
     expect(getEntryAuthor(parsed)).toBe('genja');
     expect(getEntryUpdatedAt(parsed)).toBe('2026-12-13T11:20:00+09:00');
+  });
+
+  it('generated.by / author に merlin（メルリン）を指定してパースできる（Issue #424）', () => {
+    const parsed = entryFrontmatterSchema.parse({
+      id: 'テスト記事',
+      lemma: 'テスト記事',
+      ruby: 'てすときじ',
+      category: '概念',
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T08:00:00+09:00' },
+    });
+    expect(getEntryAuthor(parsed)).toBe('merlin');
+    expect(ENTRY_AUTHOR_LABELS.merlin).toBe('メルリン');
   });
 
   it('generated.at も updated_at も無い場合は拒否する', () => {

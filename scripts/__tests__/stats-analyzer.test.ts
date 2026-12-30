@@ -11,6 +11,8 @@ function makeEntry(partial: {
   synonyms?: string[];
   links?: string[];
   status?: 'published' | 'draft';
+  author?: LoadedEntry['frontmatter']['author'];
+  generated?: LoadedEntry['frontmatter']['generated'];
 }): LoadedEntry {
   return {
     fileName: `${partial.id}.md`,
@@ -24,6 +26,8 @@ function makeEntry(partial: {
       synonyms: partial.synonyms ?? [],
       antonyms: [],
       status: partial.status ?? 'published',
+      ...(partial.author ? { author: partial.author } : {}),
+      ...(partial.generated ? { generated: partial.generated } : {}),
       world: partial.world,
       sources: [],
       updated_at: '2026-12-12',
@@ -183,6 +187,29 @@ describe('scripts/lib/stats-analyzer', () => {
     expect(analyzed.json.comments.commentersByWorld).toEqual({
       common: 1,
       'dungeon-pedia': 1,
+    });
+  });
+
+  it('著者別記事数（byAuthor）にメルリンを含む表示名で集計できる（Issue #424）', () => {
+    const entries: LoadedEntry[] = [
+      makeEntry({
+        id: '記事A',
+        generated: { by: 'merlin', at: '2026-12-31T08:00:00+09:00' },
+      }),
+      makeEntry({
+        id: '記事B',
+        generated: { by: 'genja', at: '2026-12-31T08:00:00+09:00' },
+      }),
+      makeEntry({ id: '記事C', author: 'nekono-wanta' }),
+      makeEntry({ id: '記事D' }),
+    ];
+
+    const analyzed = analyzeWorkspaceStats(entries, [], 26, null);
+    expect(analyzed.json.entries.byAuthor).toEqual({
+      '(未指定)': 1,
+      げんじゃ: 1,
+      メルリン: 1,
+      猫乃わん太: 1,
     });
   });
 });

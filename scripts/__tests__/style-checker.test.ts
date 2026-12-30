@@ -111,4 +111,43 @@ describe('scripts/lib/style-checker', () => {
 
     expect(checkEntryStyle(md, 'genja')).toEqual([]);
   });
+
+  it('author: merlin は辞典文体（常体）を許容し、ぱう／わん語尾の混入を警告する（Issue #424）', () => {
+    const cleanMd = [
+      '---',
+      'id: 辞典記事',
+      '---',
+      '',
+      '## 概要',
+      '迷宮内で観測される特殊な現象である。',
+      '',
+      '## 説明',
+      '魔素濃度の急激な上昇に伴って発生する。探索者ギルドでは警戒対象とされている。',
+      '',
+      '## 例文',
+      '- 「警戒区域が拡大している」',
+    ].join('\n');
+
+    expect(checkEntryStyle(cleanMd, 'merlin')).toEqual([]);
+
+    const mixedMd = [
+      '---',
+      'id: 混入記事',
+      '---',
+      '',
+      '## 概要',
+      'これは概要ぱう。',
+      '',
+      '## 説明',
+      '通常は常体で記述する。',
+      'うっかり語尾が混ざったわん。',
+      '- 箇条書きは除外ぱう',
+    ].join('\n');
+
+    const warnings = checkEntryStyle(mixedMd, 'merlin');
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]?.line).toBe(6);
+    expect(warnings[1]?.line).toBe(10);
+    expect(warnings[0]?.message).toContain('author: merlin');
+  });
 });
