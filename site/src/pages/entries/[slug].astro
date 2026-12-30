@@ -3,6 +3,7 @@ import {
   ENTRY_AUTHOR_LABELS,
   getAltReadings,
   getEntryAuthor,
+  getEntryContributors,
   getEntrySources,
   getEntryUpdatedDate,
   getPrimaryEntryRuby,
@@ -106,6 +107,10 @@ const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
 const entryAuthor = fm ? getEntryAuthor(fm) : undefined;
 const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : null;
+const entryContributors = fm ? getEntryContributors(fm) : [];
+const contributorLabels = entryContributors.map((c) => ENTRY_AUTHOR_LABELS[c]);
+const contributorNote =
+  contributorLabels.length > 0 ? `（編集協力: ${contributorLabels.join('・')}）` : '';
 const isAiAuthor = entryAuthor === 'genja' || entryAuthor === 'merlin';
 const primaryRuby = fm && entry ? getPrimaryEntryRuby(fm, entry.body) : null;
 const primaryReading = primaryRuby?.reading ?? '';
@@ -207,7 +212,10 @@ if (fm?.category === '世界観') {
           ),
         )}
         {authorLabel && !isAiAuthor && (
-          <span class="category-badge">著: {authorLabel}</span>
+          <span class="category-badge">著: {authorLabel}{contributorNote}</span>
+        )}
+        {!authorLabel && contributorLabels.length > 0 && (
+          <span class="category-badge">編集協力: {contributorLabels.join('・')}</span>
         )}
         {fm.tags.map((tag) => (
           <a href={tagUrl(tag, wiki.base_path)} class="tag-chip">#{tag}</a>
@@ -218,7 +226,7 @@ if (fm?.category === '世界観') {
         <div class="ai-badge" role="note">
           {isAiAuthor ? (
             <>
-              <strong>著: {authorLabel}（AI 生成記事）</strong>
+              <strong>著: {authorLabel}{contributorNote}（AI 生成記事）</strong>
               {aiSource && (
                 <>
                   {' '}— 生成元: {aiSource.generator} / モデル: {aiSource.model}

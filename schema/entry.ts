@@ -206,6 +206,16 @@ export const entryFrontmatterSchema = z.object({
   sources: z.array(entrySourceSchema).optional().default([]),
   /** OKF 寄りの生成情報。今後の新規・更新は generated で記載する */
   generated: entryGeneratedSchema.optional(),
+  /** 本文の追記・修正・部分調整に関わった別筆者（OKF カスタム拡張。主著者と重複する要素は読み取り時に除去） */
+  contributors: z
+    .array(
+      z.enum(ENTRY_AUTHORS, {
+        error: `contributors の要素は統制語彙（${ENTRY_AUTHORS.join(' / ')}）のいずれかを指定してください`,
+      }),
+    )
+    .optional(),
+  /** OKF v0.2 標準の検証情報（verified.by / verified.at）。例: メルリン作成→げんじゃ検証 */
+  verified: entryGeneratedSchema.optional(),
   /** 旧書式（互換読み取り用）。generated.at が無い場合に使う */
   updated_at: dateStringSchema.optional(),
 }).refine((v) => Boolean(v.generated?.at || v.updated_at), {
@@ -244,6 +254,30 @@ export function getEntryAuthor(
   frontmatter: Pick<EntryFrontmatter, 'generated' | 'author'>,
 ): EntryAuthor | undefined {
   return frontmatter.generated?.by ?? frontmatter.author;
+}
+
+/** 本文の編集協力者（主著者を除いた重複なし配列）を取得する */
+export function getEntryContributors(
+  frontmatter: Pick<EntryFrontmatter, 'generated' | 'author' | 'contributors'>,
+): EntryAuthor[] {
+  const primary = getEntryAuthor(frontmatter);
+  const seen = new Set<EntryAuthor>();
+  const result: EntryAuthor[] = [];
+  for (const c of frontmatter.contributors ?? []) {
+    if (c === primary || seen.has(c)) continue;
+    seen.add(c);
+    result.push(c);
+  }
+  return result;
+}
+
+/** 主著者＋編集協力者の全著者配列（重複なし）を取得する */
+export function getAllEntryAuthors(
+  frontmatter: Pick<EntryFrontmatter, 'generated' | 'author' | 'contributors'>,
+): EntryAuthor[] {
+  const primary = getEntryAuthor(frontmatter);
+  const contributors = getEntryContributors(frontmatter);
+  return primary ? [primary, ...contributors] : contributors;
 }
 
 /** 更新日時文字列を取得する（generated.at 優先、旧 updated_at フォールバック） */

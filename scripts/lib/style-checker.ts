@@ -60,11 +60,21 @@ function stripTrailingPunctuation(line: string): string {
   return line.replace(/[。．.！!？?♪〜～\s」』）)\]]+$/u, '');
 }
 
+export interface CheckEntryStyleOptions {
+  /** 本文の追記・修正に関わった別筆者（指定時は語尾混在を許容し破綻表現のみ検出） */
+  contributors?: readonly EntryAuthor[];
+}
+
 /**
  * 記事の Markdown 原文と著者（author）に対して文体チェックを実行し、警告一覧を返す
  */
-export function checkEntryStyle(rawMarkdown: string, author?: EntryAuthor): StyleWarning[] {
+export function checkEntryStyle(
+  rawMarkdown: string,
+  author?: EntryAuthor,
+  options?: CheckEntryStyleOptions,
+): StyleWarning[] {
   const warnings: StyleWarning[] = [];
+  const hasMultipleAuthors = (options?.contributors ?? []).some((c) => c !== author);
   const lines = rawMarkdown.split(/\r?\n/);
 
   let idx = 0;
@@ -114,6 +124,30 @@ export function checkEntryStyle(rawMarkdown: string, author?: EntryAuthor): Styl
     // 2. 本文（概要・説明など）の語尾チェック（author が genja / nekono-wanta / merlin の記事が対象）
     if (!author || author === 'developer') continue;
     if (!currentSection) continue;
+
+    // 複数著者（contributors あり）の場合は文体混在（ぱう／わん残存＋常体追記等）を許容し、
+    // 明確な破綻表現（二重語尾・不自然な接続）のみ警告する
+    if (hasMultipleAuthors) {
+      const isTarget = currentSection === '概要' || TARGET_BODY_SECTIONS.has(currentSection);
+      if (!isTarget || isExcludedLine(trimmed)) continue;
+      const core = stripTrailingPunctuation(trimmed);
+      if (!core) continue;
+      if (/(だぱう|ですぱう)$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message: 'げんじゃ文体の二重語尾（だぱう／ですぱう）が検出されました',
+          text: trimmed,
+        });
+      } else if (/わん[よね]$/.test(core)) {
+        warnings.push({
+          line: lineNum,
+          message:
+            '猫乃わん太文体の不自然な接続（わんよ／わんね）が検出されました（「〜わん。」の形に寄せてください）',
+          text: trimmed,
+        });
+      }
+      continue;
+    }
 
     // merlin は辞典文体（常体）のため、概要および本文各節で「ぱう」「わん」語尾の混入のみ警告する
     if (author === 'merlin') {

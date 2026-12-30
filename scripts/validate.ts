@@ -5,6 +5,7 @@ import {
   ENTRY_TAG_ALIASES,
   extractPlainReading,
   getEntryAuthor,
+  getEntryContributors,
   getPrimaryReading,
   normalizeEntryId,
   validateRubyNotationBaseTexts,
@@ -171,7 +172,9 @@ async function main() {
       warnings.push(`[${entry.fileName}:${ow.line}] ${ow.message} -> ${ow.text}`);
     }
 
-    const styleWarnings = checkEntryStyle(entry.raw, getEntryAuthor(entry.frontmatter));
+    const styleWarnings = checkEntryStyle(entry.raw, getEntryAuthor(entry.frontmatter), {
+      contributors: getEntryContributors(entry.frontmatter),
+    });
     for (const sw of styleWarnings) {
       warnings.push(`[${entry.fileName}:${sw.line}] ${sw.message} -> ${sw.text}`);
     }
