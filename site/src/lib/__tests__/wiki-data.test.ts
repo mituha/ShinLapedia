@@ -77,4 +77,46 @@ describe('site/src/lib/wiki-data', () => {
       },
     ]);
   });
+
+  it('書誌情報付き出典（title / author / year / url）を resolvedWorks へ整形解決できる（Issue #426）', () => {
+    const data = buildWikiIndex(dummyWiki, [
+      makeEntry({
+        id: '味噌',
+        lemma: '味噌',
+        reading: 'みそ',
+        sources: [
+          {
+            title: '米こうじ味噌の製法',
+            author: '農林水産省',
+            year: '2024',
+            url: 'https://www.maff.go.jp/example',
+          },
+          {
+            title: '広辞苑 第七版',
+            author: '新村出 編',
+            year: '2018',
+          },
+        ],
+      }),
+    ]);
+
+    expect(data.entries[0]?.resolvedWorks).toEqual([
+      {
+        workEntry: null,
+        url: 'https://www.maff.go.jp/example',
+        label: '農林水産省 『米こうじ味噌の製法』（2024）',
+        title: '米こうじ味噌の製法',
+        author: '農林水産省',
+        year: '2024',
+      },
+      {
+        workEntry: null,
+        url: undefined,
+        label: '新村出 編 『広辞苑 第七版』（2018）',
+        title: '広辞苑 第七版',
+        author: '新村出 編',
+        year: '2018',
+      },
+    ]);
+  });
 });

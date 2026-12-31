@@ -13,6 +13,7 @@ function makeEntry(partial: {
   status?: 'published' | 'draft';
   author?: LoadedEntry['frontmatter']['author'];
   generated?: LoadedEntry['frontmatter']['generated'];
+  lexical?: LoadedEntry['frontmatter']['lexical'];
 }): LoadedEntry {
   return {
     fileName: `${partial.id}.md`,
@@ -28,6 +29,7 @@ function makeEntry(partial: {
       status: partial.status ?? 'published',
       ...(partial.author ? { author: partial.author } : {}),
       ...(partial.generated ? { generated: partial.generated } : {}),
+      ...(partial.lexical ? { lexical: partial.lexical } : {}),
       world: partial.world,
       sources: [],
       updated_at: '2026-12-12',
@@ -210,6 +212,25 @@ describe('scripts/lib/stats-analyzer', () => {
       げんじゃ: 1,
       メルリン: 1,
       猫乃わん太: 1,
+    });
+  });
+
+  it('辞典メタデータ（lexical）の記入率と品詞・語種分布を集計できる（Issue #426）', () => {
+    const entries: LoadedEntry[] = [
+      makeEntry({ id: '魔導具', lexical: { part_of_speech: '名詞', etymology_type: '混種語' } }),
+      makeEntry({ id: '探索者', lexical: { part_of_speech: '名詞' } }),
+      makeEntry({ id: '猫乃王' }),
+      makeEntry({ id: '迷宮' }),
+    ];
+
+    const analyzed = analyzeWorkspaceStats(entries, [], 26, null);
+    expect(analyzed.json.lexicalFormat).toEqual({
+      entriesWithPartOfSpeech: 2,
+      entriesWithEtymologyType: 1,
+      partOfSpeechRate: 50,
+      etymologyTypeRate: 25,
+      byPartOfSpeech: { 名詞: 2 },
+      byEtymologyType: { 混種語: 1 },
     });
   });
 });

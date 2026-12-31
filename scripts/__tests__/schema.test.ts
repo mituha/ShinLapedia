@@ -11,6 +11,7 @@ import {
   getEntryUpdatedAt,
   getPrimaryEntryRuby,
   getPrimaryReading,
+  getResolvedLexicalTags,
   isAiSource,
   normalizeEntryId,
   renderRubyNotationHtml,
@@ -224,6 +225,55 @@ describe('schema/entry', () => {
     expect(parsed.verified?.by).toBe('genja');
   });
 
+  it('lexical 任意ネスト（品詞・語種）・カテゴリー固有名詞自動判定・書誌出典をパースできる（Issue #426）', () => {
+    const withLexical = entryFrontmatterSchema.parse({
+      id: '魔導具',
+      lemma: '魔導具',
+      ruby: 'まどうぐ',
+      category: '道具・アイテム',
+      lexical: {
+        part_of_speech: '名詞',
+        etymology_type: '混種語',
+      },
+      sources: [
+        {
+          title: '広辞苑 第七版',
+          author: '新村出 編',
+          year: 2018,
+        },
+      ],
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T09:50:00+09:00' },
+    });
+    expect(getResolvedLexicalTags(withLexical)).toEqual(['名詞', '混種語']);
+    expect(withLexical.sources[0]).toMatchObject({
+      title: '広辞苑 第七版',
+      author: '新村出 編',
+      year: '2018',
+    });
+
+    // 人物・地名・組織・作品・世界観は lexical 未指定でも固有名詞ラベルを自動判定する
+    const personAuto = entryFrontmatterSchema.parse({
+      id: '猫乃王',
+      lemma: '猫乃王',
+      category: '人物',
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T09:50:00+09:00' },
+    });
+    expect(getResolvedLexicalTags(personAuto)).toEqual(['固有名詞・人名']);
+
+    // lexical.part_of_speech が明示されていればカテゴリー自動判定より優先する
+    const personOverride = entryFrontmatterSchema.parse({
+      id: '猫乃王',
+      lemma: '猫乃王',
+      category: '人物',
+      lexical: { part_of_speech: '名詞', etymology_type: '造語' },
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T09:50:00+09:00' },
+    });
+    expect(getResolvedLexicalTags(personOverride)).toEqual(['名詞', '造語']);
+  });
+
   it('generated と旧書式が両方ある場合は generated を優先する', () => {
     const parsed = entryFrontmatterSchema.parse({
       id: 'テスト',
@@ -266,6 +316,55 @@ describe('schema/entry', () => {
     expect(getEntryContributors(parsed)).toEqual(['merlin', 'genja']);
     expect(getAllEntryAuthors(parsed)).toEqual(['nekono-wanta', 'merlin', 'genja']);
     expect(parsed.verified?.by).toBe('genja');
+  });
+
+  it('lexical 任意ネスト（品詞・語種）・カテゴリー固有名詞自動判定・書誌出典をパースできる（Issue #426）', () => {
+    const withLexical = entryFrontmatterSchema.parse({
+      id: '魔導具',
+      lemma: '魔導具',
+      ruby: 'まどうぐ',
+      category: '道具・アイテム',
+      lexical: {
+        part_of_speech: '名詞',
+        etymology_type: '混種語',
+      },
+      sources: [
+        {
+          title: '広辞苑 第七版',
+          author: '新村出 編',
+          year: 2018,
+        },
+      ],
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T09:50:00+09:00' },
+    });
+    expect(getResolvedLexicalTags(withLexical)).toEqual(['名詞', '混種語']);
+    expect(withLexical.sources[0]).toMatchObject({
+      title: '広辞苑 第七版',
+      author: '新村出 編',
+      year: '2018',
+    });
+
+    // 人物・地名・組織・作品・世界観は lexical 未指定でも固有名詞ラベルを自動判定する
+    const personAuto = entryFrontmatterSchema.parse({
+      id: '猫乃王',
+      lemma: '猫乃王',
+      category: '人物',
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T09:50:00+09:00' },
+    });
+    expect(getResolvedLexicalTags(personAuto)).toEqual(['固有名詞・人名']);
+
+    // lexical.part_of_speech が明示されていればカテゴリー自動判定より優先する
+    const personOverride = entryFrontmatterSchema.parse({
+      id: '猫乃王',
+      lemma: '猫乃王',
+      category: '人物',
+      lexical: { part_of_speech: '名詞', etymology_type: '造語' },
+      status: 'published',
+      generated: { by: 'merlin', at: '2026-12-31T09:50:00+09:00' },
+    });
+    expect(getResolvedLexicalTags(personOverride)).toEqual(['名詞', '造語']);
   });
 
   it('generated.at も updated_at も無い場合は拒否する', () => {

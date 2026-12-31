@@ -45,4 +45,11 @@ describe('scripts/lib/section-order-checker', () => {
     const text = ['## 概要', '本文。', '', '```', '## げんじゃメモ', '```', '', '## 関連項目', '- [[x]]'].join('\n');
     expect(checkEntrySectionOrder(text)).toHaveLength(0);
   });
+
+  it('統一後の節名（解説・解説（世界観名）・語源・登場・メモ）が警告なしで通る（Issue #426）', () => {
+    const warnings = checkEntrySectionOrder(
+      md('概要', '解説', '解説（ダンジョン辞典）', '語源', '登場', '例文', 'フレーバーテキスト', '関連項目', '閲覧者コメント', 'メモ'),
+    );
+    expect(warnings).toHaveLength(0);
+  });
 });
