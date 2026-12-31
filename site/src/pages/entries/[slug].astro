@@ -36,6 +36,7 @@ import {
 } from '../../lib/relation-diagram.js';
 import {
   collectSynonymRedirects,
+  formatSourceDisplayUrl,
   loadWikiData,
   type SynonymRedirect,
   type WikiEntry,
@@ -107,9 +108,28 @@ const bodyHtml = bodyWithDictDefs.replace(
   },
 );
 
+// 記事骨格（関連項目 → 出典 → 閲覧者コメント → メモ）に合わせ、
+// 閲覧者コメント／メモ見出しの直前で本文 HTML と目次を分割する
+const TAIL_SECTION_HEADING_RE = /<h2 id="[^"]+">(?:閲覧者コメント|メモ|げんじゃメモ|追記メモ)<\/h2>/;
+const tailHeadingMatch = bodyHtml.match(TAIL_SECTION_HEADING_RE);
+const bodyMainHtml =
+  tailHeadingMatch && tailHeadingMatch.index !== undefined
+    ? bodyHtml.slice(0, tailHeadingMatch.index)
+    : bodyHtml;
+const bodyTailHtml =
+  tailHeadingMatch && tailHeadingMatch.index !== undefined
+    ? bodyHtml.slice(tailHeadingMatch.index)
+    : '';
+
+const TAIL_TOC_NAMES = new Set(['閲覧者コメント', 'メモ', 'げんじゃメモ', '追記メモ']);
+const firstTailTocIdx = tocHeadings.findIndex((h) => TAIL_TOC_NAMES.has(h.text));
+const tocMainHeadings = firstTailTocIdx >= 0 ? tocHeadings.slice(0, firstTailTocIdx) : tocHeadings;
+const tocTailHeadings = firstTailTocIdx >= 0 ? tocHeadings.slice(firstTailTocIdx) : [];
+
 const allSources = fm ? getEntrySources(fm) : [];
 const aiSources = allSources.filter(isAiSource);
 const aiSource = aiSources[0] ?? null;
+const hasSources = Boolean((entry && entry.resolvedWorks.length > 0) || aiSource);
 const entryAuthor = fm ? getEntryAuthor(fm) : undefined;
 const authorLabel = entryAuthor ? ENTRY_AUTHOR_LABELS[entryAuthor] : null;
 const entryContributors = fm ? getEntryContributors(fm) : [];
@@ -276,7 +296,56 @@ if (fm?.category === '世界観') {
       </section>
     )}
 
-    <div class="entry-body" set:html={bodyHtml} />
+    <div class="entry-body" set:html={bodyMainHtml} />
+
+    {hasSources && (
+      <section id="section-sources" class="entry-section" aria-label="出典">
+        <h2 class="entry-section-title">出典</h2>
+        <ul class="source-list">
+          {entry.resolvedWorks.map((w) => (
+            <li class="source-item">
+              <div class="source-item-main">
+                {w.workEntry ? (
+                  <>
+                    <a href={entryUrl(w.workEntry.id, wiki.base_path)} class="wiki-link source-label">
+                      {w.workEntry.lemma}
+                    </a>
+                    {w.url && (
+                      <>
+                        {' '}
+                        (
+                        <a href={w.url} target="_blank" rel="noopener noreferrer" class="source-ext-link">
+                          {w.url.includes('kakuyomu.jp') ? 'カクヨムで読む ↗' : '参照リンク ↗'}
+                        </a>
+                        )
+                      </>
+                    )}
+                  </>
+                ) : w.url ? (
+                  <a href={w.url} target="_blank" rel="noopener noreferrer" class="source-link">
+                    {w.label} ↗
+                  </a>
+                ) : (
+                  <span class="source-label">{w.label}</span>
+                )}
+              </div>
+              {w.url && (
+                <div class="source-url">{formatSourceDisplayUrl(w.url)}</div>
+              )}
+            </li>
+          ))}
+          {aiSource && (
+            <li class="source-item source-item-ai">
+              <div class="source-item-main">
+                AI 生成（{aiSource.generator} / {aiSource.model}）
+              </div>
+            </li>
+          )}
+        </ul>
+      </section>
+    )}
+
+    {bodyTailHtml && <div class="entry-body" set:html={bodyTailHtml} />}
 
     {relationItems.length > 0 && (
       <section id="section-relations" class="entry-section" aria-label="関係">
@@ -427,54 +496,27 @@ if (fm?.category === '世界観') {
       </div>
     </nav>
 
-    <aside id="section-sources" class="entry-source-box" aria-label="出典・更新情報">
-      <div class="entry-sources-col">
-        {entry.resolvedWorks.length > 0 && (
-          <span>
-            出典:{' '}
-            {entry.resolvedWorks.map((w, idx) => (
-              <>
-                {idx > 0 && ' / '}
-                {w.workEntry ? (
-                  <a href={entryUrl(w.workEntry.id, wiki.base_path)}>{w.workEntry.lemma}</a>
-                ) : (
-                  <span>{w.label}</span>
-                )}
-                {w.url && (
-                  <>
-                    {' '}
-                    (
-                    <a href={w.url} target="_blank" rel="noopener noreferrer">
-                      {w.url.includes('kakuyomu.jp') ? 'カクヨムで読む ↗' : '参照リンク ↗'}
-                    </a>
-                    )
-                  </>
-                )}
-              </>
-            ))}
-          </span>
-        )}
-        {aiSource && (
-          <span>
-            {entry.resolvedWorks.length > 0 ? ' · ' : '出典: '}
-            AI 生成 ({aiSource.generator} / {aiSource.model})
-          </span>
-        )}
-        {entry.resolvedWorks.length === 0 && !aiSource && <span>出典: 編纂者記述</span>}
-      </div>
+    <aside class="entry-source-box" aria-label="更新情報">
+      {!hasSources && <div class="entry-sources-col"><span>出典: 編纂者記述</span></div>}
       <div>最終更新: {getEntryUpdatedDate(fm)}</div>
     </aside>
   </article>
 
   <div slot="aside" class="aside-panel">
-    {tocHeadings.length > 0 && (
+    {(tocHeadings.length > 0 || hasSources) && (
       <nav class="aside-block" aria-label="このページの目次">
         <p class="sidebar-heading">このページの目次</p>
         <ul class="sidebar-link-list">
           {profileRows.length > 0 && (
             <li><a href="#section-profile">プロフィール</a></li>
           )}
-          {tocHeadings.map((h) => (
+          {tocMainHeadings.map((h) => (
+            <li><a href={`#${h.id}`}>{h.text}</a></li>
+          ))}
+          {hasSources && (
+            <li><a href="#section-sources">出典</a></li>
+          )}
+          {tocTailHeadings.map((h) => (
             <li><a href={`#${h.id}`}>{h.text}</a></li>
           ))}
           {relationItems.length > 0 && (
@@ -489,7 +531,6 @@ if (fm?.category === '世界観') {
           {entry.backlinks.length > 0 && (
             <li><a href="#section-backlinks">被リンク（{entry.backlinks.length}）</a></li>
           )}
-          <li><a href="#section-sources">出典・更新情報</a></li>
         </ul>
       </nav>
     )}

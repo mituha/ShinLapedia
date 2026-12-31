@@ -38,6 +38,21 @@ export interface ResolvedWorkSource {
   year?: string;
 }
 
+/**
+ * 出典 URL を表示用の「ドメイン＋パス」形式へ整形する（プロトコル除去・末尾スラッシュ整理）
+ */
+export function formatSourceDisplayUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    const pathname = parsed.pathname === '/' ? '' : parsed.pathname.replace(/\/+$/, '');
+    return `${parsed.host}${pathname}${parsed.search}`;
+  } catch {
+    return trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  }
+}
+
 export interface WikiEntry extends RawWikiEntry {
   backlinks: EntryRef[];
   resolvedWorks: ResolvedWorkSource[];
@@ -155,9 +170,10 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
         uniqueTargets.add(workEntry.id);
       }
 
+      const rawWork = src.work?.trim();
       const hasBiblio = Boolean(src.title || src.author || src.year);
-      if (workEntry || url || hasBiblio) {
-        const key = `${workEntry?.id ?? ''}|${src.title ?? ''}|${src.author ?? ''}|${src.year ?? ''}|${url ?? ''}`;
+      if (workEntry || url || hasBiblio || rawWork) {
+        const key = `${workEntry?.id ?? ''}|${src.title ?? ''}|${src.author ?? ''}|${src.year ?? ''}|${rawWork ?? ''}|${url ?? ''}`;
         if (!seenWorkKeys.has(key)) {
           seenWorkKeys.add(key);
           let label: string;
@@ -169,6 +185,8 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
             if (src.title) parts.push(`『${src.title}』`);
             const joined = parts.join(' ');
             label = src.year ? `${joined}（${src.year}）` : joined;
+          } else if (rawWork) {
+            label = rawWork;
           } else if (url && url.includes('kakuyomu.jp')) {
             label = 'カクヨム公開作品';
           } else {
