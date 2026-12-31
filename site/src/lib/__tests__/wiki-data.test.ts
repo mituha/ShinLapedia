@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildWikiIndex, collectSynonymRedirects, type RawWikiEntry } from '../wiki-data.js';
+import {
+  buildWikiIndex,
+  collectSynonymRedirects,
+  formatSourceDisplayUrl,
+  type RawWikiEntry,
+} from '../wiki-data.js';
 
 const dummyWiki = {
   title: 'ShinLapedia（万象言海）',
@@ -118,5 +123,69 @@ describe('site/src/lib/wiki-data', () => {
         year: '2018',
       },
     ]);
+  });
+
+  it('出典ラベル決定のフォールバック（作品記事 → 書誌情報 → work 文字列 → カクヨム → 参考文献）と URL 整形が正しく動作する（Issue #437）', () => {
+    const data = buildWikiIndex(dummyWiki, [
+      makeEntry({
+        id: '自作小説A',
+        lemma: '自作小説A',
+        reading: 'じさくしょうせつえー',
+        category: '作品',
+        sources: [{ url: 'https://kakuyomu.jp/works/1234567890' }],
+      }),
+      makeEntry({
+        id: 'ビーフン',
+        lemma: 'ビーフン',
+        reading: 'びーふん',
+        sources: [
+          {
+            work: '自作小説A',
+          },
+          {
+            work: 'ケンミン食品「タイの焼ビーフン工場見学」',
+            url: 'https://www.kenmin.co.jp/community/factorytour/',
+          },
+          {
+            url: 'https://kakuyomu.jp/works/9999999999',
+          },
+          {
+            url: 'https://dl.ndl.go.jp/info:ndljp/pid/12345',
+          },
+        ],
+      }),
+    ]);
+
+    const bifun = data.entries.find((e) => e.frontmatter.id === 'ビーフン');
+    expect(bifun?.resolvedWorks.map((w) => ({ label: w.label, hasWorkEntry: Boolean(w.workEntry), url: w.url }))).toEqual([
+      {
+        label: '自作小説A',
+        hasWorkEntry: true,
+        url: 'https://kakuyomu.jp/works/1234567890',
+      },
+      {
+        label: 'ケンミン食品「タイの焼ビーフン工場見学」',
+        hasWorkEntry: false,
+        url: 'https://www.kenmin.co.jp/community/factorytour/',
+      },
+      {
+        label: 'カクヨム公開作品',
+        hasWorkEntry: false,
+        url: 'https://kakuyomu.jp/works/9999999999',
+      },
+      {
+        label: '参考文献',
+        hasWorkEntry: false,
+        url: 'https://dl.ndl.go.jp/info:ndljp/pid/12345',
+      },
+    ]);
+
+    expect(formatSourceDisplayUrl('https://www.kenmin.co.jp/community/factorytour/')).toBe(
+      'www.kenmin.co.jp/community/factorytour',
+    );
+    expect(formatSourceDisplayUrl('https://kakuyomu.jp/works/16817330668565954549')).toBe(
+      'kakuyomu.jp/works/16817330668565954549',
+    );
+    expect(formatSourceDisplayUrl('https://example.org/')).toBe('example.org');
   });
 });
