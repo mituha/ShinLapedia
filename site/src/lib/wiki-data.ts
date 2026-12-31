@@ -33,6 +33,9 @@ export interface ResolvedWorkSource {
   workEntry: EntryRef | null;
   url?: string;
   label: string;
+  title?: string;
+  author?: string;
+  year?: string;
 }
 
 export interface WikiEntry extends RawWikiEntry {
@@ -152,14 +155,32 @@ export function buildWikiIndex(wiki: WikiConfig, rawEntries: RawWikiEntry[]): Wi
         uniqueTargets.add(workEntry.id);
       }
 
-      if (workEntry || url) {
-        const key = `${workEntry?.id ?? ''}|${url ?? ''}`;
+      const hasBiblio = Boolean(src.title || src.author || src.year);
+      if (workEntry || url || hasBiblio) {
+        const key = `${workEntry?.id ?? ''}|${src.title ?? ''}|${src.author ?? ''}|${src.year ?? ''}|${url ?? ''}`;
         if (!seenWorkKeys.has(key)) {
           seenWorkKeys.add(key);
+          let label: string;
+          if (workEntry) {
+            label = workEntry.lemma;
+          } else if (hasBiblio) {
+            const parts: string[] = [];
+            if (src.author) parts.push(src.author);
+            if (src.title) parts.push(`『${src.title}』`);
+            const joined = parts.join(' ');
+            label = src.year ? `${joined}（${src.year}）` : joined;
+          } else if (url && url.includes('kakuyomu.jp')) {
+            label = 'カクヨム公開作品';
+          } else {
+            label = '参考文献';
+          }
           resolvedWorks.push({
             workEntry,
             url,
-            label: workEntry ? workEntry.lemma : 'カクヨム公開作品',
+            label,
+            ...(src.title ? { title: src.title } : {}),
+            ...(src.author ? { author: src.author } : {}),
+            ...(src.year ? { year: src.year } : {}),
           });
         }
       }

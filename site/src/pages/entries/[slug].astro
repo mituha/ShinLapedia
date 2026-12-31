@@ -7,6 +7,7 @@ import {
   getEntrySources,
   getEntryUpdatedDate,
   getPrimaryEntryRuby,
+  getResolvedLexicalTags,
   isAiSource,
   normalizeEntryId,
   renderRubyNotationHtml,
@@ -85,8 +86,12 @@ const bodyWithAnchors = rawBodyHtml.replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner:
   return `<h2 id="${anchorId}">${inner}</h2>`;
 });
 
-// 「閲覧者コメント」節の箇条書きを控えめな書き込みカード風 UI へ整形
-const bodyHtml = bodyWithAnchors.replace(
+// 「概要」直後の番号付き語義リストへ辞典風クラスを付与し、「閲覧者コメント」節をカード風 UI へ整形
+const bodyWithDictDefs = bodyWithAnchors.replace(
+  /(<h2 id="[^"]+">概要<\/h2>\s*)<ol>/,
+  '$1<ol class="dict-definitions">',
+);
+const bodyHtml = bodyWithDictDefs.replace(
   /(<h2 id="[^"]+">閲覧者コメント<\/h2>\s*)<ul>([\s\S]*?)<\/ul>/,
   (_m, heading: string, listInner: string) => {
     const styledItems = listInner.replace(/<li>([\s\S]*?)<\/li>/g, (_li, content: string) => {
@@ -116,6 +121,8 @@ const primaryRuby = fm && entry ? getPrimaryEntryRuby(fm, entry.body) : null;
 const primaryReading = primaryRuby?.reading ?? '';
 const primaryRubyHtml = primaryRuby?.isRubyNotation ? renderRubyNotationHtml(primaryRuby.raw) : null;
 const altReadings = fm && entry ? getAltReadings(fm, entry.body) : [];
+const lexicalTags = fm ? getResolvedLexicalTags(fm) : [];
+const lexicalTagText = lexicalTags.length > 0 ? `〔${lexicalTags.join('・')}〕` : '';
 const worldItems = fm
   ? normalizeEntryWorlds(fm.world).map((wId) => ({
       id: wId,
@@ -187,11 +194,18 @@ if (fm?.category === '世界観') {
 
   <article>
     <header class="entry-header">
-      {!primaryRubyHtml && primaryReading && <p class="entry-reading">{primaryReading}</p>}
       {primaryRubyHtml ? (
         <h1 class="entry-lemma entry-lemma-ruby" set:html={primaryRubyHtml} />
       ) : (
         <h1 class="entry-lemma">{fm.lemma}</h1>
+      )}
+      {((!primaryRubyHtml && primaryReading) || lexicalTagText) && (
+        <p class="entry-dict-line">
+          {!primaryRubyHtml && primaryReading && (
+            <span class="entry-dict-reading">【{primaryReading}】</span>
+          )}
+          {lexicalTagText && <span class="entry-dict-lexical">{lexicalTagText}</span>}
+        </p>
       )}
       {altReadings.length > 0 && (
         <p class="entry-alt-readings">
@@ -429,7 +443,11 @@ if (fm?.category === '世界観') {
                 {w.url && (
                   <>
                     {' '}
-                    (<a href={w.url} target="_blank" rel="noopener noreferrer">カクヨムで読む ↗</a>)
+                    (
+                    <a href={w.url} target="_blank" rel="noopener noreferrer">
+                      {w.url.includes('kakuyomu.jp') ? 'カクヨムで読む ↗' : '参照リンク ↗'}
+                    </a>
+                    )
                   </>
                 )}
               </>

@@ -264,6 +264,52 @@ a:hover {
   letter-spacing: 0.06em;
 }
 
+.entry-dict-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.35rem;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  margin: 0.35rem 0 0;
+  letter-spacing: 0.04em;
+}
+
+.entry-dict-reading {
+  font-weight: 500;
+}
+
+.entry-dict-lexical {
+  font-size: 0.88em;
+  opacity: 0.92;
+}
+
+/* 概要節の番号付き語義（国語辞典風ぶら下げインデント） */
+.entry-body ol.dict-definitions {
+  list-style: none;
+  counter-reset: dict-def;
+  padding-left: 0;
+  margin: 0.5rem 0 1rem;
+}
+
+.entry-body ol.dict-definitions > li {
+  counter-increment: dict-def;
+  position: relative;
+  padding-left: 2.1em;
+  margin: 0.45rem 0;
+}
+
+.entry-body ol.dict-definitions > li::before {
+  content: counter(dict-def) ".";
+  position: absolute;
+  left: 0;
+  width: 1.75em;
+  text-align: right;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .entry-alt-readings {
   font-size: 0.88rem;
   color: var(--text-muted);
