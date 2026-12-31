@@ -160,6 +160,23 @@ async function main() {
     }
   }
 
+  console.log('\n=== 辞典メタデータ（lexical）統計 ===');
+  console.log(
+    `品詞（part_of_speech）記入: ${json.lexicalFormat.entriesWithPartOfSpeech} / ${json.entries.total} 件 (${json.lexicalFormat.partOfSpeechRate}%) / 語種（etymology_type）記入: ${json.lexicalFormat.entriesWithEtymologyType} / ${json.entries.total} 件 (${json.lexicalFormat.etymologyTypeRate}%)`,
+  );
+  if (Object.keys(json.lexicalFormat.byPartOfSpeech).length > 0) {
+    console.log('[品詞別]');
+    for (const [pos, count] of Object.entries(json.lexicalFormat.byPartOfSpeech)) {
+      console.log(`  - ${pos}: ${count} 件`);
+    }
+  }
+  if (Object.keys(json.lexicalFormat.byEtymologyType).length > 0) {
+    console.log('[語種別]');
+    for (const [et, count] of Object.entries(json.lexicalFormat.byEtymologyType)) {
+      console.log(`  - ${et}: ${count} 件`);
+    }
+  }
+
   console.log('\n=== 閲覧者コメント統計 ===');
   console.log(
     `コメント付き記事: ${json.comments.entriesWithComments} 件 / 未付与記事（公開・作品/世界観除く）: ${json.comments.entriesWithoutCommentsCount} 件 / 延べコメント数: ${json.comments.totalComments} 件 / 登録閲覧者: ${json.comments.commentersCount} 名`,

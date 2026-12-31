@@ -70,19 +70,74 @@ export const entryIdSchema = z
   });
 
 /**
- * 自作品からの取り込み出典
+ * 辞典メタデータ（lexical）の品詞統制語彙（Issue #426）
+ */
+export const PART_OF_SPEECH_VALUES = [
+  '名詞',
+  '固有名詞',
+  '動名詞',
+  '形容動詞',
+  '動詞',
+  '形容詞',
+  '副詞',
+  '感動詞',
+  '接頭辞',
+  '接尾辞',
+  '連語・慣用句',
+  'その他',
+] as const;
+
+export type PartOfSpeech = (typeof PART_OF_SPEECH_VALUES)[number];
+
+/**
+ * 辞典メタデータ（lexical）の語源の種類（語種）統制語彙（Issue #426）
+ */
+export const ETYMOLOGY_TYPE_VALUES = ['和語', '漢語', '外来語', '混種語', '造語'] as const;
+
+export type EtymologyType = (typeof ETYMOLOGY_TYPE_VALUES)[number];
+
+/**
+ * 辞典部品の任意ネスト（frontmatter.lexical）
+ * 将来の拡張（活用形・発音・派生語等）を妨げないよう .strict() にはしない
+ */
+export const entryLexicalSchema = z.object({
+  part_of_speech: z
+    .enum(PART_OF_SPEECH_VALUES, {
+      error: `lexical.part_of_speech は統制語彙（${PART_OF_SPEECH_VALUES.join(' / ')}）のいずれかを指定してください`,
+    })
+    .optional(),
+  etymology_type: z
+    .enum(ETYMOLOGY_TYPE_VALUES, {
+      error: `lexical.etymology_type は統制語彙（${ETYMOLOGY_TYPE_VALUES.join(' / ')}）のいずれかを指定してください`,
+    })
+    .optional(),
+});
+
+export type EntryLexical = z.infer<typeof entryLexicalSchema>;
+
+const sourceYearSchema = z.preprocess(
+  (value) => (typeof value === 'number' && Number.isFinite(value) ? String(value) : value),
+  z.string().min(1, 'source.year は空にできません'),
+);
+
+/**
+ * 自作品からの取り込み出典および実在文献・Web の書誌情報出典
  * - repo / path は Private リポジトリ管理用の裏側データ（公開画面には非表示）
  * - work / url は閲覧者向けの作品ページ ID およびカクヨム公開作品ページ URL
+ * - title / author / year は実在文献・Web 等の書誌情報（Issue #426、任意）
  */
 export const importSourceSchema = z
   .object({
     work: z.string().min(1).optional(),
+    title: z.string().min(1).optional(),
+    author: z.string().min(1).optional(),
+    year: sourceYearSchema.optional(),
     url: z.url('source.url は有効な URL を指定してください').optional(),
     repo: z.string().min(1).optional(),
     path: z.string().min(1).optional(),
   })
-  .refine((v) => Boolean(v.work || v.url || v.repo), {
-    message: '出典には work / url / repo のいずれか 1 つ以上を指定してください',
+  .refine((v) => Boolean(v.work || v.title || v.url || v.repo), {
+    message: '出典には work / title / url / repo のいずれか 1 つ以上を指定してください',
   });
 
 /**
@@ -198,6 +253,8 @@ export const entryFrontmatterSchema = z.object({
     })
     .optional(),
   world: entryWorldSchema.optional(),
+  /** 辞典部品の任意ネスト（品詞・語源の種類など、Issue #426） */
+  lexical: entryLexicalSchema.optional(),
   /** 人物記事フォーマット: プロフィール表データ（任意、docs/dev/09 参照） */
   profile: personProfileSchema.optional(),
   /** 人物記事フォーマット: 関係リスト構造化データ（任意、docs/dev/09 参照） */
@@ -278,6 +335,34 @@ export function getAllEntryAuthors(
   const primary = getEntryAuthor(frontmatter);
   const contributors = getEntryContributors(frontmatter);
   return primary ? [primary, ...contributors] : contributors;
+}
+
+const CATEGORY_AUTO_PROPER_NOUN: Partial<Record<EntryCategory, string>> = {
+  人物: '固有名詞・人名',
+  地名: '固有名詞・地名',
+  組織: '固有名詞・組織名',
+  作品: '固有名詞',
+  世界観: '固有名詞',
+};
+
+/**
+ * 見出し下の辞書風ラベル（品詞・語種）を解決する（Issue #426）
+ * - lexical.part_of_speech が明示されていれば最優先
+ * - 未指定時はカテゴリーから固有名詞ラベルを自動判定（人物/地名/組織/作品/世界観）
+ * - lexical.etymology_type があれば続けて並べる（例: ['名詞', '混種語'] -> 〔名詞・混種語〕）
+ */
+export function getResolvedLexicalTags(
+  frontmatter: Pick<EntryFrontmatter, 'category' | 'lexical'>,
+): string[] {
+  const tags: string[] = [];
+  const pos = frontmatter.lexical?.part_of_speech ?? CATEGORY_AUTO_PROPER_NOUN[frontmatter.category];
+  if (pos) {
+    tags.push(pos);
+  }
+  if (frontmatter.lexical?.etymology_type) {
+    tags.push(frontmatter.lexical.etymology_type);
+  }
+  return tags;
 }
 
 /** 更新日時文字列を取得する（generated.at 優先、旧 updated_at フォールバック） */

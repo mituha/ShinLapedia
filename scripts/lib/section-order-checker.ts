@@ -15,12 +15,13 @@ export interface SectionOrderWarning {
  */
 const SECTION_RANKS = new Map<string, number>([
   ['概要', 0],
+  ['解説', 1],
   ['説明', 1],
   ['意味', 1],
   ['鑑定結果', 1],
   // 各論の節（既知のもののみ。未知の見出しは警告対象外）
-  ['解説', 2],
   ['詳細', 2],
+  ['語源', 2],
   ['性格', 2],
   ['能力・特技', 2],
   ['弱点・苦手', 2],
@@ -41,26 +42,27 @@ const SECTION_RANKS = new Map<string, number>([
   ['出典', 5],
   ['参考', 5],
   ['閲覧者コメント', 6],
+  ['メモ', 7],
   ['げんじゃメモ', 7],
   ['追記メモ', 7],
 ]);
 
 const RANK_LABELS = [
   '概要',
-  '説明／意味',
+  '解説／説明',
   '各論の節',
   '例文／セリフ・口癖',
   'フレーバーテキスト',
   '関連項目',
   '閲覧者コメント',
-  'げんじゃメモ',
+  'メモ',
 ];
 
 export function sectionRank(heading: string): number | null {
   const rank = SECTION_RANKS.get(heading);
   if (rank !== undefined) return rank;
-  // 世界観ごとの語義節は「意味」と同格
-  if (heading.startsWith('意味（')) return 1;
+  // 世界観ごとの解説・語義節は「解説／説明」と同格
+  if (heading.startsWith('解説（') || heading.startsWith('意味（')) return 1;
   // モンスター／アイテム推奨項目の複合見出しは各論
   if (heading.startsWith('分類・') || heading.startsWith('種別・')) return 2;
   return null;

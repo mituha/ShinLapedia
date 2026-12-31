@@ -110,6 +110,14 @@ export interface WorkspaceStatsJson {
     relationsByType: Record<string, number>;
     personEntriesWithoutProfile: string[];
   };
+  lexicalFormat: {
+    entriesWithPartOfSpeech: number;
+    entriesWithEtymologyType: number;
+    partOfSpeechRate: number;
+    etymologyTypeRate: number;
+    byPartOfSpeech: Record<string, number>;
+    byEtymologyType: Record<string, number>;
+  };
 }
 
 export interface AnalyzedStats {
@@ -471,6 +479,36 @@ export function analyzeWorkspaceStats(
     commentersByWorldMap.set(c.world, (commentersByWorldMap.get(c.world) ?? 0) + 1);
   }
 
+  // 辞典メタデータ（lexical）の記入率集計（Issue #426）
+  let entriesWithPartOfSpeech = 0;
+  let entriesWithEtymologyType = 0;
+  const byPartOfSpeechMap = new Map<string, number>();
+  const byEtymologyTypeMap = new Map<string, number>();
+  for (const e of entries) {
+    const lex = e.frontmatter.lexical;
+    if (lex?.part_of_speech) {
+      entriesWithPartOfSpeech += 1;
+      byPartOfSpeechMap.set(
+        lex.part_of_speech,
+        (byPartOfSpeechMap.get(lex.part_of_speech) ?? 0) + 1,
+      );
+    }
+    if (lex?.etymology_type) {
+      entriesWithEtymologyType += 1;
+      byEtymologyTypeMap.set(
+        lex.etymology_type,
+        (byEtymologyTypeMap.get(lex.etymology_type) ?? 0) + 1,
+      );
+    }
+  }
+  const totalEntriesCount = entries.length;
+  const partOfSpeechRate =
+    totalEntriesCount > 0 ? Math.round((entriesWithPartOfSpeech / totalEntriesCount) * 1000) / 10 : 0;
+  const etymologyTypeRate =
+    totalEntriesCount > 0
+      ? Math.round((entriesWithEtymologyType / totalEntriesCount) * 1000) / 10
+      : 0;
+
   return {
     json: {
       entries: {
@@ -526,6 +564,14 @@ export function analyzeWorkspaceStats(
         totalRelations,
         relationsByType: mapToRecord(relationsByTypeMap),
         personEntriesWithoutProfile,
+      },
+      lexicalFormat: {
+        entriesWithPartOfSpeech,
+        entriesWithEtymologyType,
+        partOfSpeechRate,
+        etymologyTypeRate,
+        byPartOfSpeech: mapToRecord(byPartOfSpeechMap),
+        byEtymologyType: mapToRecord(byEtymologyTypeMap),
       },
     },
     sourceCounts,

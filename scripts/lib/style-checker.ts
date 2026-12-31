@@ -21,6 +21,7 @@ const SKIP_BODY_SECTIONS = new Set([
   '閲覧者コメント',
   // フレーバーテキストは通常文体（著者の語尾なし）。2026-12-13 決定、tasks/add-flavor.md
   'フレーバーテキスト',
+  'メモ',
   '追記メモ',
 ]);
 const TARGET_BODY_SECTIONS = new Set([
@@ -28,12 +29,14 @@ const TARGET_BODY_SECTIONS = new Set([
   '意味',
   '解説',
   '詳細',
+  '語源',
   // 人物記事フォーマットの本文節（docs/dev/09）
   '性格',
   '能力・特技',
   '弱点・苦手',
   '趣味・好物',
   '背景・経歴',
+  '登場',
   '登場・初登場',
   '名前の由来',
 ]);
