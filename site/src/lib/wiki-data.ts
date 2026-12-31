@@ -39,7 +39,22 @@ export interface ResolvedWorkSource {
 }
 
 /**
- * 出典 URL を表示用の「ドメイン＋パス」形式へ整形する（プロトコル除去・末尾スラッシュ整理）
+ * 表示用 URL 文字列のパーセントエンコード部分を安全にデコードする（Issue #438）
+ * - 連続する %XX シーケンス単位で decodeURI を試行し、不正な列が含まれても例外を投げず元文字列を維持する
+ */
+function safeDecodeDisplayUri(value: string): string {
+  return value.replace(/(?:%[0-9A-Fa-f]{2})+/g, (seq) => {
+    try {
+      return decodeURI(seq);
+    } catch {
+      return seq;
+    }
+  });
+}
+
+/**
+ * 出典 URL を表示用の「ドメイン＋パス」形式へ整形する（プロトコル除去・末尾スラッシュ整理・日本語デコード）
+ * - リンク先（href）には元のエンコード済み URL をそのまま使い、表示文字列のみを可読化する
  */
 export function formatSourceDisplayUrl(url: string): string {
   const trimmed = url.trim();
@@ -47,9 +62,9 @@ export function formatSourceDisplayUrl(url: string): string {
   try {
     const parsed = new URL(trimmed);
     const pathname = parsed.pathname === '/' ? '' : parsed.pathname.replace(/\/+$/, '');
-    return `${parsed.host}${pathname}${parsed.search}`;
+    return safeDecodeDisplayUri(`${parsed.host}${pathname}${parsed.search}${parsed.hash}`);
   } catch {
-    return trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    return safeDecodeDisplayUri(trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, ''));
   }
 }
 

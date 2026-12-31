@@ -187,5 +187,20 @@ describe('site/src/lib/wiki-data', () => {
       'kakuyomu.jp/works/16817330668565954549',
     );
     expect(formatSourceDisplayUrl('https://example.org/')).toBe('example.org');
+
+    // Wikipedia 等の日本語 URL をデコードして表示できる（Issue #438）
+    expect(
+      formatSourceDisplayUrl('https://ja.wikipedia.org/wiki/%E3%83%93%E3%83%BC%E3%83%95%E3%83%B3'),
+    ).toBe('ja.wikipedia.org/wiki/ビーフン');
+    expect(
+      formatSourceDisplayUrl(
+        'https://ja.wikipedia.org/wiki/%E3%83%93%E3%83%BC%E3%83%95%E3%83%B3#%E6%AD%B4%E5%8F%B2',
+      ),
+    ).toBe('ja.wikipedia.org/wiki/ビーフン#歴史');
+
+    // 不正なパーセントエンコードを含んでいても例外で落ちず安全にフォールバックする
+    expect(formatSourceDisplayUrl('https://example.org/path/%E3%83/invalid%ZZ')).toBe(
+      'example.org/path/%E3%83/invalid%ZZ',
+    );
   });
 });
