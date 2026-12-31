@@ -179,3 +179,5 @@
 {"id":"pl-186","kind":"place","text":"雪深村","reading":"ゆきふかむら","place_type":"region","culture":"ja-modern","tags":["季節","山間"],"note":"短編『猫乃わん太の事件簿～雪深村スキー場七面鳥事件～』の舞台となる、スキー場のある雪深い村","status":"published"}
 {"id":"pl-187","kind":"place","text":"クレンの町","reading":"くれんのまち","place_type":"city","culture":"fantasy-western","tags":["辺境・迷宮","魔法・幻想"],"note":"連載作品『中途半端な魔法《マジック》は手品《トリック》と区別がつかない』に登場する、石積みの外壁を持つ攻略最前線の町","status":"published"}
 {"id":"pl-188","kind":"place","text":"ヌイパパ","reading":"ぬいぱぱ","place_type":"city","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮"],"note":"連載作品『猫乃わん太 through Unmemory World Online』に登場する首都の名","status":"published"}
+{"id":"pl-189","kind":"place","text":"迷いの森","reading":"まよいのもり","place_type":"nature","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮","静寂"],"note":"連載作品『猫乃わん太 in Dungeon』に登場する森の名","status":"published"}
+{"id":"pl-190","kind":"place","text":"パウリ遺跡ダンジョン","reading":"ぱうりいせきだんじょん","place_type":"facility","culture":"fantasy-western","tags":["辺境・迷宮","魔法・幻想","歴史"],"note":"連載作品『猫乃わん太 in Dungeon』に登場する遺跡ダンジョンの名","status":"published"}
