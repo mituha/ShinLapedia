@@ -181,3 +181,5 @@
 {"id":"pl-188","kind":"place","text":"ヌイパパ","reading":"ぬいぱぱ","place_type":"city","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮"],"note":"連載作品『猫乃わん太 through Unmemory World Online』に登場する首都の名","status":"published"}
 {"id":"pl-189","kind":"place","text":"迷いの森","reading":"まよいのもり","place_type":"nature","culture":"fantasy-western","tags":["魔法・幻想","辺境・迷宮","静寂"],"note":"連載作品『猫乃わん太 in Dungeon』に登場する森の名","status":"published"}
 {"id":"pl-190","kind":"place","text":"パウリ遺跡ダンジョン","reading":"ぱうりいせきだんじょん","place_type":"facility","culture":"fantasy-western","tags":["辺境・迷宮","魔法・幻想","歴史"],"note":"連載作品『猫乃わん太 in Dungeon』に登場する遺跡ダンジョンの名","status":"published"}
+{"id":"pl-191","kind":"place","text":"清炭市","reading":"きよすみし","place_type":"city","culture":"ja-modern","tags":["静寂","自然"],"note":"連載作品『猫乃わん太 LIVE ch』に登場する市の名","status":"published"}
+{"id":"pl-192","kind":"place","text":"砂原湖","reading":"さはらこ","place_type":"nature","culture":"ja-modern","tags":["水辺","自然"],"note":"連載作品『猫乃わん太 LIVE ch』に登場する湖の名","status":"published"}
